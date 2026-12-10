@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UD7 · React por dentro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;600&display=swap">
+<script>
+  // Mismo tema que los apuntes: Material guarda la elección en «<raíz de la web>.__palette»
+  const CLAVE_TEMA = new URL("../", location.href).pathname + ".__palette";
+  function temaGuardado() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_TEMA))?.color?.scheme; } catch { return null; }
+  }
+  const esquema = temaGuardado() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "slate" : "default");
+  document.documentElement.dataset.tema = esquema === "slate" ? "oscuro" : "claro";
+</script>
+<style>
+  :root {
+    --asig: #ea4335; --asig-osc: #c5221f;
+    --franja: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%);
+    --rojo: #ea4335; --azul: #1a73e8; --verde: #188038; --ambar: #f9ab00; --morado: #8430ce;
+    --rojo-t: #a50e0e; --azul-t: #1a73e8; --verde-t: #188038; --morado-t: #8430ce; --ambar-t: #7a5200;
+    --texto: #202124; --suave: #5f6368; --borde: #dadce0; --fondo: #fff; --superficie: #fff; --gris: #f1f3f4;
+    --azul-claro: #e8f0fe; --verde-claro: #e6f4ea; --rojo-claro: #fce8e6; --ambar-claro: #fef7e0; --morado-claro: #f3e8fd;
+    --sombra: rgb(0 0 0 / .18);
+    --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  :root[data-tema="oscuro"] {
+    --rojo-t: #f28b82; --azul-t: #8ab4f8; --verde-t: #81c995; --morado-t: #d7aefb; --ambar-t: #fdd663;
+    --texto: #e3e5ea; --suave: #a0a6b4; --borde: #3d4252; --fondo: #1e2129; --superficie: #262a35; --gris: #2e3240;
+    --azul-claro: rgb(138 180 248 / .16); --verde-claro: rgb(129 201 149 / .16); --rojo-claro: rgb(242 139 130 / .16);
+    --ambar-claro: rgb(253 214 99 / .14); --morado-claro: rgb(215 174 251 / .16);
+    --sombra: rgb(0 0 0 / .5);
+    color-scheme: dark;
+  }
+  /* El contenido va en rem: a 1280 px de ancho sale a unos 16 px y a 1920 px, a unos 20 (proyector) */
+  html { font-size: clamp(15px, calc(0.6vw + 8px), 22px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.45 Roboto, system-ui, "Segoe UI", sans-serif; transition: background .2s, color .2s; color: var(--texto); background: var(--fondo); }
+  button, input, select, textarea { font: inherit; }
+  a { color: var(--azul-t); }
+  code { font-family: var(--mono); font-size: .92em; }
+
+  /* ---------- Cabecera (igual que los laboratorios) ---------- */
+  header { background: var(--asig); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .15); border-bottom: 4px solid transparent; border-image: var(--franja) 1; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; position: sticky; top: 0; z-index: 15; }
+  /* Mismas medidas que los laboratorios a 1280 px; en rem para que crezca con el resto en el proyector */
+  header h1 { font-size: 1.2rem; font-weight: 500; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav button { font: inherit; font-size: .95rem; border: 0; border-radius: 1rem; padding: .25rem .75rem; background: rgb(255 255 255 / .2); color: #fff; cursor: pointer; }
+  nav button:hover { background: rgb(255 255 255 / .3); }
+  nav button[aria-current="true"] { background: var(--superficie); color: var(--rojo-t); font-weight: 700; }
+  header .volver, header .tema { color: #fff; text-decoration: none; font-size: .95rem; display: inline-flex; align-items: center; gap: 4px; border-radius: 1rem; padding: .25rem .65rem; }
+  header .volver:hover, header .tema:hover { background: rgb(255 255 255 / .2); }
+  header .tema { border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: 2px 8px; margin-left: auto; }
+
+  main { padding: .5rem 1.2rem 0; }
+  .mando { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .mando h2 { font-size: 1.35rem; font-weight: 500; margin: 0 .6rem 0 .2rem; flex: 1 1 auto; }
+  .mando h2 small { color: var(--suave); font-weight: 400; font-size: .8em; margin-right: .3rem; }
+  .teclas { font-size: .8rem; color: var(--suave); }
+  .boton { border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 6px; padding: .25rem .8rem; cursor: pointer; }
+  .boton:hover { background: var(--gris); }
+  .boton.primario { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 500; }
+  .boton.primario:hover { background: #1765cc; }
+  .boton:disabled { opacity: .45; cursor: default; }
+  select.boton { padding: .2rem .4rem; }
+  .vel { font-size: .85rem; color: var(--suave); display: inline-flex; align-items: center; gap: .3rem; }
+  #explica { min-height: 2.9em; background: var(--gris); border-left: 6px solid var(--asig); padding: .4rem .8rem; border-radius: 4px; margin: .4rem 0 .5rem; font-size: 1.05rem; }
+
+  /* ---------- Escena ---------- */
+  .escena { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: .9rem; align-items: start; }
+  .fila-der { display: grid; gap: .8rem; margin-bottom: .8rem; }
+  .fila-der.arriba { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .fila-der.abajo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); margin-bottom: 0; }
+  .caja { border: 1px solid var(--borde); border-top: 3px solid var(--c, var(--borde)); border-radius: 8px; padding: .45rem .7rem .6rem; background: var(--superficie); min-height: 7rem; transition: box-shadow .3s; }
+  .titulo { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--suave); display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+  .titulo .chip { text-transform: none; letter-spacing: 0; }
+  .vacio { color: var(--suave); font-style: italic; font-size: .9rem; padding: .3rem 0; }
+  .chip[hidden] { display: none; }
+  .chip { display: inline-block; font: 600 .78rem var(--mono); padding: 1px .55rem; border-radius: 10px; color: #fff; background: var(--azul); white-space: nowrap; }
+
+  /* Código */
+  pre { background: #202124; color: #e8eaed; padding: .45rem 0; border-radius: 6px; margin: 0; font: .86rem/1.48 var(--mono); counter-reset: linea; }
+  :root[data-tema="oscuro"] pre, :root[data-tema="oscuro"] .consola { background: #14161c; border: 1px solid var(--borde); }
+  .l { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: start; padding-right: .5rem; border-left: 4px solid transparent; white-space: pre-wrap; word-break: break-word; transition: background .25s; }
+  .l::before { counter-increment: linea; content: counter(linea); text-align: right; padding-right: .7em; color: #80868b; }
+  .l.activa { background: #5c4a12; border-left-color: var(--ambar); }
+  .l.hecha { background: #2d3a2f; border-left-color: #81c995; }
+  .l.nueva .txt { background: rgb(197 138 249 / .25); border-radius: 3px; }
+  .l .nota-l { font: 500 .68rem Roboto, system-ui, sans-serif; color: #3c2a00; background: #fdd663; border-radius: 8px; padding: 1px .45rem; margin: .15rem 0 0 .4rem; white-space: nowrap; }
+  .l .nota-l.dentro { background: #aecbfa; color: #0b2a5c; }
+  .kw { color: #c58af9; } .str { color: #81c995; } .tag { color: #8ab4f8; }
+  .bloque-codigo + .bloque-codigo { margin-top: .6rem; }
+  .bloque-codigo .titulo { margin-bottom: .2rem; }
+  #uso { outline: 2px solid transparent; outline-offset: -2px; transition: outline-color .3s; }
+  #uso.activa { outline-color: var(--ambar); }
+  #u-hora { border-radius: 4px; }
+  .antes { font: .75rem var(--mono); color: #f28b82; text-decoration: line-through; margin-left: .4rem; }
+  .obj .antes { color: var(--rojo-t); margin-left: 0; }
+
+  /* Fuera del componente */
+  #fuera { border: 1px dashed var(--suave); background: var(--gris); }
+  .icono-fila { display: flex; justify-content: space-between; gap: .5rem; font: .92rem var(--mono); padding: .2rem .45rem; border-radius: 6px; background: var(--superficie); margin-top: .3rem; border: 1px solid var(--borde); transition: border-color .3s, background .3s; }
+  .icono-fila.encendida { border-color: var(--ambar); background: var(--ambar-claro); }
+  #fuera p { margin: .45rem 0 0; font-size: .8rem; color: var(--suave); }
+
+  /* Memoria de la llamada */
+  #memoria { --c: var(--azul); }
+  #memoria.nueva { box-shadow: 0 0 0 4px color-mix(in srgb, var(--azul) 28%, transparent); }
+  .var { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: .5rem; align-items: center; font: .92rem var(--mono); padding: .1rem .45rem; border-radius: 6px; margin-top: .2rem; background: var(--ambar-claro); }
+  .var.prop { background: var(--azul-claro); }
+  .var .nom { font-weight: 600; }
+  .var .val { word-break: break-word; }
+  .var .val small { color: var(--suave); font-size: .78em; }
+  .var .tipo { font: .72rem Roboto, system-ui, sans-serif; color: var(--suave); }
+  .var.cero { background: var(--rojo-claro); box-shadow: inset 0 0 0 2px var(--rojo); }
+  .var.cero .tipo { color: var(--rojo-t); font-weight: 700; }
+  .se-borra { animation: borrar .9s ease-in forwards; }
+  @keyframes borrar { to { opacity: 0; transform: translateY(4px); } }
+  .fin { font-size: .92rem; background: var(--gris); border-radius: 6px; padding: .4rem .6rem; }
+
+  /* El objeto que devuelve */
+  #objeto { --c: var(--morado); }
+  .obj { border: 1px solid color-mix(in srgb, var(--morado) 45%, transparent); border-radius: 6px; padding: .3rem .5rem .45rem; font: .8rem/1.3 var(--mono); background: var(--morado-claro); }
+  .lo { padding: 1px .3rem; border-radius: 4px; }
+  .lo.suave { color: var(--suave); }
+  .hijo { display: flex; flex-wrap: wrap; gap: .15rem .45rem; align-items: baseline; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--morado) 30%, transparent); border-radius: 6px; padding: .15rem .4rem; margin: .2rem 0 0 .8rem; }
+  .tipo-obj { color: var(--morado-t); font-weight: 600; }
+  .cambiado { background: var(--ambar-claro); box-shadow: inset 0 0 0 1px var(--ambar); }
+  .dif { font: 500 .68rem Roboto, system-ui, sans-serif; border-radius: 8px; padding: 0 .4rem; margin-left: auto; white-space: nowrap; }
+  .dif.igual { background: var(--gris); color: var(--suave); }
+  .dif.cambia { background: var(--ambar); color: #3c2a00; }
+  .lo .dif { margin-left: .4rem; }
+
+  /* La página (DOM real): se ve siempre en claro, como una página */
+  #dom { --c: var(--verde); }
+  .navegador { border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; }
+  .barra-nav { background: var(--gris); font: .72rem var(--mono); color: var(--suave); padding: .15rem .5rem; display: flex; gap: .3rem; align-items: center; border-bottom: 1px solid var(--borde); }
+  .barra-nav i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--borde); display: inline-block; }
+  .lienzo { padding: .6rem; min-height: 7.5rem; background: #fff; color: #202124; }
+  .lienzo .vacio { color: #5f6368; }
+  .t-dom { position: relative; border: 1px solid #dadce0; border-radius: 8px; padding: .5rem .7rem .6rem; background: #fff8e7; transition: background .6s, color .6s, border-color .6s; }
+  .t-dom.noche { background: #1f2a4d; border-color: #1f2a4d; color: #fff; }
+  .t-dom.noche::after { content: "☾"; position: absolute; right: .55rem; bottom: .3rem; font-size: 1.3rem; color: #fdd663; }
+  .t-dom h3 { margin: 0 0 .15rem; font-size: 1.15rem; font-weight: 500; position: relative; }
+  .t-dom time { display: block; font: 600 1.05rem var(--mono); position: relative; width: max-content; }
+  .t-dom button { margin-top: .4rem; border: 0; border-radius: 6px; padding: .2rem .7rem; background: var(--rojo); color: #fff; font-weight: 500; position: relative; }
+  .marca { position: absolute; left: calc(100% + .4rem); top: 50%; transform: translateY(-50%); font: 500 .66rem Roboto, system-ui, sans-serif; white-space: nowrap; border-radius: 8px; padding: 0 .35rem; }
+  .t-dom > .marca { left: auto; right: .4rem; top: -.65rem; transform: none; }
+  .t-dom h3 .marca { left: auto; right: -.3rem; }
+  .marca.cambia { background: var(--ambar); color: #3c2a00; }
+  .marca.igual { background: #c4eed0; color: #0d652d; }
+  .destello { animation: destello 1.6s; }
+  @keyframes destello { 0%, 45% { outline: 3px solid var(--ambar); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
+  /* El clic en el botón de la página: un anillo que se abre y el botón que se hunde un poco */
+  .clic { animation: clic .6s ease-out; }
+  @keyframes clic { 0% { box-shadow: 0 0 0 0 rgb(26 115 232 / .7); transform: scale(.95); } 30% { transform: none; } 100% { box-shadow: 0 0 0 10px rgb(26 115 232 / 0); } }
+  .resumen-dom { font-size: .85rem; margin: .4rem 0 0; }
+  .resumen-dom.ojo { background: var(--rojo-claro); color: var(--rojo-t); border-radius: 6px; padding: .3rem .5rem; }
+  .consola { margin-top: .4rem; background: #202124; color: #e8eaed; border-radius: 6px; padding: .2rem .6rem; font: .9rem var(--mono); }
+  .consola[hidden] { display: none; }
+  .consola div::before { content: "› "; color: #9aa0a6; }
+  .consola .nuevo { color: #fdd663; }
+
+  .aparece { animation: aparece .35s ease-out; }
+  @keyframes aparece { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .oculto { visibility: hidden; }
+
+  /* Ficha que vuela de un sitio a otro */
+  .ficha-vuela { position: fixed; z-index: 30; pointer-events: none; font: 600 .9rem var(--mono); padding: .25rem .6rem; border-radius: 6px; background: var(--azul); color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / .3); white-space: nowrap; }
+  .ficha-vuela.props { background: var(--superficie); color: var(--texto); border: 2px solid var(--azul); font-size: 1rem; }
+  .ficha-vuela.icono { background: var(--superficie); border: 1px solid var(--ambar); font-size: 1.4rem; }
+  .ficha-vuela.react { background: var(--morado); }
+
+  /* Explicación para el alumnado (tecla E) */
+  .guia > summary { cursor: pointer; padding: .25rem .8rem; font-weight: 700; color: var(--azul-t); background: var(--azul-claro); border: 1px solid color-mix(in srgb, var(--azul) 45%, transparent); border-radius: 6px; list-style: none; }
+  .guia > summary::-webkit-details-marker { display: none; }
+  .guia > summary small { font-weight: 400; color: var(--suave); }
+  .guia[open] > summary { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .guia[open] > summary small { color: #fff; }
+  .guia-cuerpo { position: fixed; z-index: 20; left: 1.2rem; right: 1.2rem; top: calc(var(--alto-cab, 50px) + 3.2rem); max-height: calc(100vh - var(--alto-cab, 50px) - 4.2rem); overflow: auto; background: var(--superficie); border: 1px solid var(--borde); border-top: 3px solid var(--azul); border-radius: 8px; box-shadow: 0 12px 40px var(--sombra); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .3rem 1.6rem; padding: .3rem 1.1rem .8rem; font-size: 1rem; }
+  @media (max-width: 860px) { .guia-cuerpo, .escena, .fila-der.arriba, .fila-der.abajo { grid-template-columns: 1fr; } }
+  .guia h4 { margin: .7rem 0 .2rem; font-size: 1rem; }
+  .guia p { margin: .2rem 0 .5rem; }
+  .guia ul, .guia ol { margin: .2rem 0 .5rem; padding-left: 1.3rem; }
+  .guia li { margin-bottom: .3rem; }
+  .respuesta > summary { cursor: pointer; color: var(--azul-t); font-size: .9rem; }
+  .respuesta[open] { background: var(--verde-claro); border-radius: 6px; padding: 2px 10px 4px; }
+  .respuesta[open] > summary { color: var(--verde-t); }
+  .llevas { grid-column: 1 / -1; background: var(--ambar-claro); border-left: 6px solid var(--ambar); border-radius: 4px; padding: .45rem .7rem; }
+  .llevas .apuntes { display: block; margin-top: .2rem; color: var(--suave); font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="volver" id="volver" href="../unidades/ud07/" title="Volver a los apuntes de la UD7">← Apuntes</a>
+  <h1>UD7 · React por dentro</h1>
+  <nav aria-label="Pasos">
+    <button type="button" data-ir="0">0 · Inicio</button>
+    <button type="button" data-ir="1">1 · La llamada</button>
+    <button type="button" data-ir="2">2 · El cuerpo</button>
+    <button type="button" data-ir="3">3 · return</button>
+    <button type="button" data-ir="4">4 · Otro dato</button>
+    <button type="button" data-ir="5">5 · ¿Un let?</button>
+    <button type="button" data-ir="6">6 · Otra vez 0</button>
+  </nav>
+  <button class="tema" id="tema" type="button"></button>
+</header>
+
+<main>
+  <div class="mando">
+    <h2 id="titulo"></h2>
+    <span class="teclas">← → o espacio</span>
+    <details class="guia">
+      <summary>📖 Qué estás viendo <small>(E)</small></summary>
+      <div class="guia-cuerpo">
+        <div>
+          <h4>💡 La idea</h4>
+          <p>Un componente es una <b>función</b>, pero <b>tú no la llamas</b>: la llama React. Le pasa <b>un solo objeto</b> con todos los atributos (las <i>props</i>), la función se ejecuta de arriba abajo como cualquier otra y devuelve JSX, que en realidad es un <b>objeto</b> que describe lo que hay que pintar.</p>
+          <p>Cada vez que cambia un dato, React <b>vuelve a llamar</b> a la función. Todo lo que hay dentro se crea otra vez desde cero. React compara el objeto nuevo con el anterior y en la página solo cambia <b>lo que es distinto</b>.</p>
+          <h4>🎨 Qué significa cada dibujo</h4>
+          <ul>
+            <li><b>Línea amarilla</b> del código: la que se está ejecutando. <b>Verde</b>: ya ejecutada.</li>
+            <li><b>Fuera del componente</b>: lo que está fuera de la función. Existe antes de la primera llamada y no se repite.</li>
+            <li><b>Memoria de esta llamada</b>: las variables de una llamada. Azul, las que llegan por props; amarillo, las que se calculan dentro.</li>
+            <li><b>Lo que devuelve</b>: lo que devuelve el <code>return</code>. Las etiquetas <i>= igual</i> y <i>≠ cambia</i> son la comparación de React.</li>
+            <li><b>La página</b>: el DOM de verdad. Lo que React toca se ilumina.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>🧪 Piensa la respuesta antes de abrirla</h4>
+          <ol>
+            <li><p>Si el cartel tiene 30 tarjetas, ¿cuántas veces se ejecuta la línea de <code>ICONOS</code>? ¿Y la de <code>esNoche</code>?</p><details class="respuesta"><summary>Ver la respuesta</summary><p><code>ICONOS</code>, una vez: está fuera y se ejecuta al cargar el fichero. <code>esNoche</code>, 30 veces, una por llamada, y otra más cada vez que React vuelva a llamar a una tarjeta.</p></details></li>
+            <li><p>Antes del paso 4: al cambiar la hora a las 23:30, ¿qué toca React en la página?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>Solo la clase del <code>&lt;article&gt;</code> y el <code>&lt;time&gt;</code> (su atributo y su texto). El <code>&lt;h3&gt;</code> y el botón no se tocan: en los dos objetos son iguales.</p></details></li>
+            <li><p>Antes del paso 5: si <code>avisar</code> hace <code>avisos++</code>, ¿qué número enseña el botón después de dos clics?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>Sigue en <b>(0)</b>. La variable sube (la consola lo dice), pero cambiar una variable no hace que React vuelva a llamar a la función. Y cuando la llama por otro motivo, <code>avisos</code> empieza otra vez en 0.</p></details></li>
+          </ol>
+        </div>
+        <div class="llevas"><b>🎒 Lo que te tienes que llevar.</b> Tu componente es una función que React llama con un objeto de props, <b>cada vez</b> que hace falta. Lo de dentro no sobrevive entre llamadas; lo que se repite y no cambia, fuera. Para que algo se recuerde entre llamadas y además avise a React, <code>useState</code> (UD8).
+          <span class="apuntes">📚 Apuntes de la UD7: apartados 2.2 (DOM virtual y reconciliación), 4.1 (en qué se convierte el JSX), 5 (componentes) y 6 (props). UD8: apartado 3.1.</span></div>
+      </div>
+    </details>
+    <label class="vel">Animaciones <select class="boton" id="vel"><option value="1.7">lentas</option><option value="1" selected>normales</option><option value="0.5">rápidas</option></select></label>
+    <button class="boton" type="button" id="b-inicio" title="Volver al principio (Inicio)">⏮</button>
+    <button class="boton" type="button" id="b-atras">◀ Atrás</button>
+    <button class="boton primario" type="button" id="b-siguiente">Siguiente ▶</button>
+  </div>
+  <p id="explica"></p>
+
+  <div class="escena">
+    <div>
+      <div class="bloque-codigo">
+        <h3 class="titulo">App.jsx · quien usa el componente</h3>
+        <pre id="uso"></pre>
+      </div>
+      <div class="bloque-codigo">
+        <h3 class="titulo">TarjetaGrupo.jsx · el componente</h3>
+        <pre id="codigo"></pre>
+      </div>
+    </div>
+
+    <div>
+      <div class="fila-der arriba">
+        <div class="caja" id="fuera">
+          <h3 class="titulo">Fuera del componente</h3>
+          <code>ICONOS</code>
+          <div class="icono-fila" id="i-rock"><span>Rock:</span><span>"🎸"</span></div>
+          <div class="icono-fila"><span>Pop:</span><span>"🎤"</span></div>
+          <p>Se creó <b>una vez</b>, al cargar el fichero.</p>
+        </div>
+        <div class="caja" id="memoria">
+          <h3 class="titulo">Memoria de esta llamada <span class="chip" id="m-num" hidden></span></h3>
+          <div id="m-cuerpo"></div>
+        </div>
+      </div>
+      <div class="fila-der abajo">
+        <div class="caja" id="objeto">
+          <h3 class="titulo">Lo que devuelve: un objeto</h3>
+          <div id="o-cuerpo"></div>
+        </div>
+        <div class="caja" id="dom">
+          <h3 class="titulo">La página (DOM real)</h3>
+          <div class="navegador">
+            <div class="barra-nav"><i></i><i></i><i></i> localhost:5173</div>
+            <div class="lienzo" id="lienzo"></div>
+          </div>
+          <p class="resumen-dom" id="d-resumen"></p>
+          <div class="consola" id="consola" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+
+// ---------- El código que se enseña ----------
+const CODIGO = {
+  base: [
+    'const ICONOS = { Rock: "🎸", Pop: "🎤" };',
+    "",
+    "function TarjetaGrupo({ nombre, genero, hora }) {",
+    '  const esNoche = hora >= "22:00";',
+    "  const icono = ICONOS[genero];",
+    "  function avisar() { console.log(`Avisado: ${nombre}`); }",
+    "  return (",
+    '    <article className={esNoche ? "tarjeta noche" : "tarjeta"}>',
+    "      <h3>{icono} {nombre}</h3>",
+    "      <time dateTime={hora}>{hora}</time>",
+    '      <button type="button" onClick={avisar}>Avísame</button>',
+    "    </article>",
+    "  );",
+    "}",
+  ],
+  let: [
+    'const ICONOS = { Rock: "🎸", Pop: "🎤" };',
+    "",
+    "function TarjetaGrupo({ nombre, genero, hora }) {",
+    '  const esNoche = hora >= "22:00";',
+    "  const icono = ICONOS[genero];",
+    "  let avisos = 0;",
+    "  function avisar() { avisos++; console.log(avisos); }",
+    "  return (",
+    '    <article className={esNoche ? "tarjeta noche" : "tarjeta"}>',
+    "      <h3>{icono} {nombre}</h3>",
+    "      <time dateTime={hora}>{hora}</time>",
+    '      <button type="button" onClick={avisar}>Avísame ({avisos})</button>',
+    "    </article>",
+    "  );",
+    "}",
+  ],
+};
+const NUEVAS = { base: [], let: [6, 7, 12] };
+const RETURN = { base: [7, 8, 9, 10, 11, 12, 13], let: [8, 9, 10, 11, 12, 13, 14] };
+// En qué línea se crea cada variable
+const LINEA_VAR = { base: { esNoche: 4, icono: 5, avisar: 6 }, let: { esNoche: 4, icono: 5, avisos: 6, avisar: 7 } };
+
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const TOKEN = /("[^"]*"|`[^`]*`)|\b(const|let|function|return)\b|(<\/?[A-Za-z]\w*|\/?>(?!=))/g;
+function colorear(texto) {
+  let html = "";
+  let desde = 0;
+  for (const m of texto.matchAll(TOKEN)) {
+    html += esc(texto.slice(desde, m.index));
+    const clase = m[1] ? "str" : m[2] ? "kw" : "tag";
+    html += `<span class="${clase}">${esc(m[0])}</span>`;
+    desde = m.index + m[0].length;
+  }
+  return html + esc(texto.slice(desde));
+}
+
+let variante = "base";
+function pintarCodigo(v, activas = [], hechas = []) {
+  variante = v;
+  $("#codigo").innerHTML = CODIGO[v].map((texto, i) => {
+    const n = i + 1;
+    const clases = ["l"];
+    if (activas.includes(n)) clases.push("activa");
+    else if (hechas.includes(n)) clases.push("hecha");
+    if (NUEVAS[v].includes(n)) clases.push("nueva");
+    let nota = "";
+    if (n === 1) nota = '<span class="nota-l">se crea UNA vez</span>';
+    if (n === 4) nota = '<span class="nota-l dentro">en CADA llamada</span>';
+    return `<span class="${clases.join(" ")}" data-n="${n}"><span class="txt">${colorear(texto) || " "}</span>${nota}</span>`;
+  }).join("");
+}
+const linea = (n) => $(`#codigo [data-n="${n}"]`);
+
+function pintarUso(hora, horaAntes = null, activa = false) {
+  const antes = horaAntes ? `<span class="antes">"${horaAntes}"</span>` : "";
+  $("#uso").innerHTML =
+    `<span class="l"><span class="txt">${colorear('<TarjetaGrupo nombre="Levante"')}</span></span>` +
+    `<span class="l"><span class="txt">${colorear('  genero="Rock" ')}<span id="u-hora">hora=<span class="str">"${hora}"</span></span>${antes}${colorear(" />")}</span></span>`;
+  $("#uso").classList.toggle("activa", activa);
+}
+
+// ---------- Memoria de la llamada ----------
+function variables(hora, v) {
+  const lista = [
+    { nom: "nombre", val: '"Levante"', prop: true },
+    { nom: "genero", val: '"Rock"', prop: true },
+    { nom: "hora", val: `"${hora}"`, prop: true },
+    { nom: "esNoche", val: `${hora >= "22:00"} <small>("${hora}" >= "22:00")</small>` },
+    { nom: "icono", val: '"🎸"' },
+    { nom: "avisar", val: "ƒ avisar()", tipo: "función nueva" },
+  ];
+  if (v === "let") lista.splice(5, 0, { nom: "avisos", val: "0" });
+  return lista;
+}
+
+function pintarMemoria(m) {
+  const num = $("#m-num");
+  const cuerpo = $("#m-cuerpo");
+  $("#memoria").classList.remove("nueva");
+  num.hidden = !m.num;
+  if (m.vacia) {
+    cuerpo.innerHTML = `<p class="vacio">${m.vacia}</p>`;
+  } else if (m.fin) {
+    cuerpo.innerHTML = `<p class="fin aparece">La llamada nº ${m.fin} ha terminado y sus variables no se guardan. React se queda con el <b>objeto</b> que devolvió. La próxima llamada empezará con la memoria vacía.</p>`;
+  } else {
+    num.textContent = `llamada nº ${m.num}`;
+    cuerpo.innerHTML = "";
+    for (const v of m.vars) agregarVar(v, false);
+  }
+}
+
+function agregarVar(v, animar = true) {
+  const fila = document.createElement("div");
+  fila.className = "var" + (v.prop ? " prop" : "") + (v.cero ? " cero" : "") + (animar ? " aparece" : "");
+  const tipo = v.cero ? "¡otra vez 0!" : v.tipo || (v.prop ? "llega en props" : "se calcula");
+  fila.innerHTML = `<span class="nom">${v.nom}</span><span class="val">${v.val}</span><span class="tipo">${tipo}</span>`;
+  $("#m-cuerpo").append(fila);
+  return fila;
+}
+
+// ---------- El objeto que devuelve el JSX ----------
+// o = { clase, hora, boton, antes: { clase?, hora? } }
+function pintarObjeto(o) {
+  const cuerpo = $("#o-cuerpo");
+  if (!o) {
+    cuerpo.innerHTML = '<p class="vacio">Todavía no ha devuelto nada.</p>';
+    return;
+  }
+  const antes = o.antes;
+  const marca = (cambia) => (antes ? `<span class="dif ${cambia ? "cambia" : "igual"}">${cambia ? "≠ cambia" : "= igual"}</span>` : "");
+  const viejo = (v) => `<span class="antes">${esc(v)}</span> `;
+  const claseCambia = antes && antes.clase !== undefined;
+  const horaCambia = antes && antes.hora !== undefined;
+  const boton = o.boton === "contador" ? '["Avísame (", 0, ")"]' : '"Avísame"';
+  cuerpo.innerHTML = `
+    <div class="obj">
+      <div class="lo"><span class="tipo-obj">type: "article"</span>${marca(false)}</div>
+      <div class="lo${claseCambia ? " cambiado" : ""}" data-k="clase">className: ${claseCambia ? viejo(`"${antes.clase}"`) : ""}"${o.clase}"${claseCambia ? marca(true) : ""}</div>
+      <div class="lo suave">children: [</div>
+      <div class="hijo" data-k="h3"><span class="tipo-obj">type: "h3"</span><span>children: ["🎸", " ", "Levante"]</span>${marca(false)}</div>
+      <div class="hijo${horaCambia ? " cambiado" : ""}" data-k="time"><span class="tipo-obj">type: "time"</span><span>dateTime: ${horaCambia ? viejo(`"${antes.hora}"`) : ""}"${o.hora}"</span><span>children: "${o.hora}"</span>${marca(horaCambia)}</div>
+      <div class="hijo" data-k="button"><span class="tipo-obj">type: "button"</span><span>onClick: avisar</span><span>children: ${boton}</span>${marca(false)}</div>
+      <div class="lo suave">]</div>
+    </div>`;
+}
+
+// ---------- La página ----------
+// d = { noche, hora, boton, cambios: ["clase", "time"], nota, ojo }
+function pintarDom(d) {
+  const lienzo = $("#lienzo");
+  const resumen = $("#d-resumen");
+  resumen.className = "resumen-dom";
+  if (!d) {
+    lienzo.innerHTML = '<p class="vacio">&lt;div id="root"&gt; vacío: aún no hay nada pintado.</p>';
+    resumen.textContent = "";
+    return;
+  }
+  const cambios = d.cambios;
+  const marca = (k) => (cambios ? `<span class="marca ${cambios.includes(k) ? "cambia" : "igual"}">${cambios.includes(k) ? "cambiado" : "✓ sin tocar"}</span>` : "");
+  lienzo.innerHTML = `
+    <article class="t-dom${d.noche ? " noche" : ""}" data-k="clase">${marca("clase")}
+      <h3 data-k="h3">🎸 Levante${marca("h3")}</h3>
+      <time data-k="time">${d.hora}${marca("time")}</time>
+      <button type="button" data-k="button" tabindex="-1">${d.boton === "contador" ? "Avísame (0)" : "Avísame"}${marca("button")}</button>
+    </article>`;
+  resumen.innerHTML = d.nota || "";
+  if (d.ojo) resumen.classList.add("ojo");
+}
+
+function pintarConsola(lineas) {
+  const consola = $("#consola");
+  consola.hidden = lineas.length === 0;
+  consola.innerHTML = lineas.map((t) => `<div>${t}</div>`).join("");
+}
+
+// ---------- Los pasos ----------
+const PASOS = [
+  { titulo: "Punto de partida",
+    texto: "Tenemos una función, <code>TarjetaGrupo</code>, y un sitio que la usa, <code>App.jsx</code>. Fijaos: <b>nadie escribe <code>TarjetaGrupo(…)</code></b>. Entonces, ¿quién la llama, y cuándo?" },
+  { titulo: "React llama a tu función",
+    texto: "Al encontrar <code>&lt;TarjetaGrupo … /&gt;</code>, <b>React llama a la función</b> y le pasa <b>un solo objeto</b> con todos los atributos: las <i>props</i>. Las llaves de <code>{ nombre, genero, hora }</code> lo desestructuran en tres variables." },
+  { titulo: "El cuerpo se ejecuta de arriba abajo",
+    texto: "Como en cualquier función, línea a línea. Lo que se declara dentro (<code>esNoche</code>, <code>icono</code>, <code>avisar</code>) se crea en la <b>memoria de esta llamada</b>. <code>ICONOS</code> no: está fuera, ya existía y solo se consulta." },
+  { titulo: "return: un objeto, y React lo pinta",
+    texto: "El JSX no es HTML: es un <b>objeto</b> <code>{ type, props }</code> que <b>describe</b> la tarjeta. React lo recibe y crea los elementos en la página. La llamada termina y su memoria se tira: React solo se queda con el objeto." },
+  { titulo: "Cambia un dato: React vuelve a llamar",
+    texto: "La hora pasa de <code>\"21:00\"</code> a <code>\"23:30\"</code>. React <b>vuelve a llamar</b> a la función: memoria <b>nueva</b>, desde cero, y un objeto nuevo. Lo compara con el anterior (el juego de las diferencias) y en la página <b>solo toca lo que cambia</b>." },
+  { titulo: "¿Y si guardo un contador en un let?",
+    texto: "Añadimos <code>let avisos = 0</code> y lo subimos en cada clic. La consola cuenta 1, 2… pero el botón sigue en <b>(0)</b>: cambiar una variable <b>no hace que React vuelva a llamar</b> a la función." },
+  { titulo: "…y en la siguiente llamada vuelve a 0",
+    texto: "Cuando React vuelve a llamar (ahora cambia la hora), la memoria se crea otra vez y <code>avisos</code> <b>empieza en 0</b>. Para recordar algo entre llamadas y avisar a React existe <code>useState</code>: lo vemos en la <b>UD8</b>." },
+];
+const ULTIMO = PASOS.length - 1;
+const NOTA_4 = "React solo ha tocado la <b>clase</b> del &lt;article&gt; y el <b>&lt;time&gt;</b> (atributo y texto). El resto, igual que estaba.";
+const NOTA_5 = "Dos clics y el botón sigue en (0): nadie ha vuelto a llamar a TarjetaGrupo.";
+const NOTA_6 = "Nueva llamada: <code>avisos</code> vale 0 otra vez. Los dos clics se han perdido.";
+
+// Cómo queda todo al terminar cada paso (lo que se ve al ir hacia atrás o saltar)
+function montarEstado(n) {
+  const hora = n >= 6 ? "23:45" : n >= 4 ? "23:30" : "21:00";
+  const v = n >= 5 ? "let" : "base";
+  pintarUso(hora, n === 4 ? "21:00" : n === 6 ? "23:30" : null, n === 1);
+  const lineas = [[], [[3], []], [[6], [3, 4, 5]], [RETURN.base, [3, 4, 5, 6]], [[], []], [[], []], [[6], []]][n];
+  pintarCodigo(v, ...lineas);
+  $("#i-rock").classList.toggle("encendida", n === 2);
+
+  const vars = variables(hora, v);
+  if (n === 0) pintarMemoria({ vacia: "Aún no se ha llamado a TarjetaGrupo." });
+  if (n === 1) pintarMemoria({ num: 1, vars: vars.slice(0, 3) });
+  if (n === 2) pintarMemoria({ num: 1, vars });
+  if (n === 3) pintarMemoria({ fin: 1 });
+  if (n === 4) pintarMemoria({ fin: 2 });
+  if (n === 5) pintarMemoria({ fin: 3 });
+  if (n === 6) pintarMemoria({ num: 4, vars: vars.map((x) => (x.nom === "avisos" ? { ...x, cero: true } : x)) });
+
+  const boton = v === "let" ? "contador" : "normal";
+  const clase = n >= 4 ? "tarjeta noche" : "tarjeta";
+  if (n < 3) pintarObjeto(null);
+  if (n === 3 || n === 5) pintarObjeto({ clase, hora, boton });
+  if (n === 4) pintarObjeto({ clase, hora, boton, antes: { clase: "tarjeta", hora: "21:00" } });
+  if (n === 6) pintarObjeto({ clase, hora, boton, antes: { hora: "23:30" } });
+
+  if (n < 3) pintarDom(null);
+  if (n === 3) pintarDom({ noche: false, hora, boton });
+  if (n === 4) pintarDom({ noche: true, hora, boton, cambios: ["clase", "time"], nota: NOTA_4 });
+  if (n === 5) pintarDom({ noche: true, hora, boton, nota: NOTA_5, ojo: true });
+  if (n === 6) pintarDom({ noche: true, hora, boton, cambios: ["time"], nota: NOTA_6, ojo: true });
+  pintarConsola(n >= 5 ? ["1", "2"] : []);
+}
+
+// ---------- Animaciones ----------
+let VEL = 1;
+$("#vel").addEventListener("change", (e) => { VEL = Number(e.target.value); e.target.blur(); });
+
+// Si el profesor pulsa otra tecla a mitad de animación, la animación se corta
+class Cortada extends Error {}
+let turno = 0;
+function espera(ms) {
+  const mio = turno;
+  return new Promise((ok, mal) => setTimeout(() => (mio === turno ? ok() : mal(new Cortada())), ms * VEL));
+}
+
+async function volar(desde, hacia, html, clase = "", ms = 900) {
+  const mio = turno;
+  const a = desde.getBoundingClientRect();
+  const b = hacia.getBoundingClientRect();
+  const ficha = document.createElement("div");
+  ficha.className = "ficha-vuela " + clase;
+  ficha.innerHTML = html;
+  ficha.style.left = a.left + "px";
+  ficha.style.top = a.top + "px";
+  document.body.append(ficha);
+  const dx = b.left - a.left;
+  const dy = b.top - a.top;
+  const vuelo = ficha.animate([
+    { transform: "translate(0, 0) scale(1)" },
+    { transform: `translate(${dx / 2}px, ${dy / 2 - 24}px) scale(1.05)`, offset: 0.5 },
+    { transform: `translate(${dx}px, ${dy}px) scale(1)` },
+  ], { duration: ms * VEL, easing: "ease-in-out" });
+  await vuelo.finished.catch(() => {});
+  ficha.remove();
+  if (mio !== turno) throw new Cortada();
+}
+
+function destellar(el) {
+  el.classList.remove("destello");
+  void el.offsetWidth;
+  el.classList.add("destello");
+}
+
+// Las props viajan de App.jsx a los parámetros y se abre la memoria de la llamada
+async function llegaLaLlamada(num, hora, v, despacio) {
+  $("#uso").classList.add("activa");
+  await espera(despacio ? 600 : 300);
+  const props = `{ nombre: "Levante", genero: "Rock", hora: "${hora}" }`;
+  await volar($("#u-hora"), linea(3), `<b>props</b> = ${esc(props)}`, "props", despacio ? 1500 : 900);
+  $("#uso").classList.remove("activa");
+  pintarCodigo(v, [3]);
+  pintarMemoria({ num, vars: [] });
+  $("#memoria").classList.add("nueva", "aparece");
+  setTimeout(() => $("#memoria").classList.remove("aparece"), 400);
+  await espera(despacio ? 700 : 300);
+  for (const x of variables(hora, v).slice(0, 3)) {
+    if (despacio) await volar(linea(3), $("#m-cuerpo"), `${x.nom} = ${x.val}`, "", 650);
+    agregarVar(x);
+    await espera(despacio ? 250 : 200);
+  }
+  $("#memoria").classList.remove("nueva");
+}
+
+// Las líneas del cuerpo, una a una
+async function cuerpo(hora, v, despacio) {
+  const hechas = [3];
+  for (const x of variables(hora, v).slice(3)) {
+    const n = LINEA_VAR[v][x.nom];
+    pintarCodigo(v, [n], hechas);
+    await espera(despacio ? 900 : 350);
+    if (x.nom === "icono") {
+      $("#i-rock").classList.add("encendida");
+      if (despacio) await volar($("#i-rock"), $("#m-cuerpo"), "🎸", "icono", 900);
+      else await espera(250);
+    }
+    agregarVar(x);
+    hechas.push(n);
+    await espera(despacio ? 700 : 250);
+  }
+  $("#i-rock").classList.remove("encendida");
+}
+
+// return: el objeto aparece pieza a pieza
+async function devuelve(v, o, despacio) {
+  pintarCodigo(v, RETURN[v], [3, 4, 5, 6, 7].filter((n) => !RETURN[v].includes(n)));
+  await espera(despacio ? 800 : 400);
+  pintarObjeto(o);
+  const piezas = [...document.querySelectorAll("#o-cuerpo .lo, #o-cuerpo .hijo")];
+  piezas.forEach((p) => p.classList.add("oculto"));
+  for (const p of piezas) {
+    p.classList.remove("oculto");
+    p.classList.add("aparece");
+    if (p.classList.contains("cambiado")) destellar(p);
+    await espera(despacio ? 380 : 220);
+  }
+}
+
+async function terminaLaLlamada(num) {
+  await espera(500);
+  $("#m-cuerpo").classList.add("se-borra");
+  await espera(900);
+  $("#m-cuerpo").classList.remove("se-borra");
+  pintarMemoria({ fin: num });
+}
+
+async function cambiaLaHora(nueva, vieja) {
+  pintarUso(nueva, vieja);
+  destellar($("#u-hora"));
+  await espera(1400);
+}
+
+const ANIMAR = [
+  null,
+  async () => {
+    await llegaLaLlamada(1, "21:00", "base", true);
+  },
+  async () => {
+    await cuerpo("21:00", "base", true);
+  },
+  async () => {
+    await devuelve("base", { clase: "tarjeta", hora: "21:00", boton: "normal" }, true);
+    await espera(600);
+    await volar($("#o-cuerpo"), $("#lienzo"), "React crea los elementos", "react", 1100);
+    pintarDom({ noche: false, hora: "21:00", boton: "normal" });
+    $("#lienzo").firstElementChild.classList.add("aparece");
+    pintarCodigo("base", [], [3, 4, 5, 6, ...RETURN.base]);
+    await terminaLaLlamada(1);
+  },
+  async () => {
+    await cambiaLaHora("23:30", "21:00");
+    await llegaLaLlamada(2, "23:30", "base", false);
+    await cuerpo("23:30", "base", false);
+    await devuelve("base", { clase: "tarjeta noche", hora: "23:30", boton: "normal", antes: { clase: "tarjeta", hora: "21:00" } }, false);
+    await espera(1500);
+    await volar($("#o-cuerpo"), $("#lienzo"), "Solo las diferencias", "react", 1000);
+    pintarDom({ noche: true, hora: "23:30", boton: "normal", cambios: ["clase", "time"], nota: NOTA_4 });
+    destellar($('#lienzo [data-k="clase"]'));
+    destellar($('#lienzo [data-k="time"]'));
+    pintarCodigo("base", [], [3, 4, 5, 6, ...RETURN.base]);
+    await terminaLaLlamada(2);
+  },
+  async () => {
+    pintarCodigo("let");
+    pintarDom({ noche: true, hora: "23:30", boton: "normal" });
+    NUEVAS.let.forEach((n) => destellar(linea(n)));
+    await espera(1600);
+    await llegaLaLlamada(3, "23:30", "let", false);
+    await cuerpo("23:30", "let", false);
+    await devuelve("let", { clase: "tarjeta noche", hora: "23:30", boton: "contador" }, false);
+    pintarDom({ noche: true, hora: "23:30", boton: "contador" });
+    destellar($('#lienzo [data-k="button"]'));
+    pintarCodigo("let");
+    await terminaLaLlamada(3);
+    await espera(600);
+    const boton = $('#lienzo [data-k="button"]');
+    const consola = [];
+    for (const clic of ["1", "2"]) {
+      await espera(400);
+      boton.classList.remove("clic"); void boton.offsetWidth; boton.classList.add("clic");
+      consola.push(clic);
+      pintarConsola(consola);
+      $("#consola").lastElementChild.classList.add("nuevo", "aparece");
+      await espera(900);
+    }
+    $("#d-resumen").innerHTML = NOTA_5;
+    $("#d-resumen").classList.add("ojo", "aparece");
+  },
+  async () => {
+    await cambiaLaHora("23:45", "23:30");
+    await llegaLaLlamada(4, "23:45", "let", false);
+    await cuerpo("23:45", "let", false);
+    montarEstado(6);
+    destellar($("#m-cuerpo .var.cero"));
+    destellar($('#lienzo [data-k="time"]'));
+  },
+];
+
+// ---------- Navegación ----------
+let paso = 0;
+let animando = false;
+
+function mostrar(n) {
+  turno++;
+  animando = false;
+  document.querySelectorAll(".ficha-vuela").forEach((f) => f.remove());
+  paso = n;
+  $("#titulo").innerHTML = `<small>Paso ${n} de ${ULTIMO} ·</small> ${PASOS[n].titulo}`;
+  $("#explica").innerHTML = PASOS[n].texto;
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.ir === String(n)));
+  $("#b-atras").disabled = n === 0;
+  $("#b-siguiente").disabled = n === ULTIMO;
+  history.replaceState(null, "", "#" + n);
+}
+
+function irA(n) {
+  mostrar(n);
+  montarEstado(n);
+}
+
+async function siguiente() {
+  if (animando) return irA(paso);            // a mitad de animación: la termina de golpe
+  if (paso === ULTIMO) return;
+  const n = paso + 1;
+  irA(paso);                                 // parte del estado limpio del paso actual
+  mostrar(n);
+  animando = true;
+  const mio = turno;
+  try {
+    await ANIMAR[n]();
+    montarEstado(n);
+  } catch (e) {
+    if (!(e instanceof Cortada)) throw e;
+  }
+  if (mio === turno) animando = false;
+}
+
+function anterior() {
+  if (paso > 0) irA(paso - 1);
+}
+
+$("#b-siguiente").addEventListener("click", siguiente);
+$("#b-atras").addEventListener("click", anterior);
+$("#b-inicio").addEventListener("click", () => irA(0));
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+  const n = Number(b.dataset.ir);
+  if (n === paso + 1 && !animando) siguiente();
+  else irA(n);
+}));
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); siguiente(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
+  else if (e.key === "Home") { e.preventDefault(); irA(0); }
+  else if (e.key >= "0" && e.key <= String(ULTIMO)) irA(Number(e.key));
+  else if (e.key === "Escape") $(".guia").open = false;
+  else if (e.key === "e" || e.key === "E") {
+    const guia = $(".guia");
+    guia.open = !guia.open;
+  }
+});
+// Que el espacio no vuelva a pulsar el último botón con foco
+document.querySelectorAll("button").forEach((b) => b.addEventListener("keydown", (e) => { if (e.key === " ") e.preventDefault(); }));
+
+// ---------- Tema claro / oscuro, compartido con los apuntes ----------
+{
+  const boton = $("#tema");
+  const pintar = () => {
+    const oscuro = document.documentElement.dataset.tema === "oscuro";
+    boton.textContent = oscuro ? "☀️" : "🌙";
+    boton.title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+  };
+  boton.addEventListener("click", () => {
+    const oscuro = document.documentElement.dataset.tema !== "oscuro";
+    document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+    const scheme = oscuro ? "slate" : "default";
+    try { localStorage.setItem(CLAVE_TEMA, JSON.stringify({ index: oscuro ? 1 : 0, color: { media: "", scheme, primary: "custom", accent: "custom" } })); } catch {}
+    pintar();
+    boton.blur();
+  });
+  pintar();
+}
+
+// La explicación (E) se abre justo debajo de la cabecera, mida lo que mida
+const altoCabecera = () => document.documentElement.style.setProperty("--alto-cab", $("header").offsetHeight + "px");
+addEventListener("resize", altoCabecera);
+altoCabecera();
+
+const pasoDeLaUrl = () => (/^#[0-6]$/.test(location.hash) ? Number(location.hash.slice(1)) : 0);
+// Los apuntes enlazan pasos concretos: …/ud7-react-por-dentro.html#4
+addEventListener("hashchange", () => irA(pasoDeLaUrl()));
+irA(pasoDeLaUrl());
+</script>
+</body>
+</html>
