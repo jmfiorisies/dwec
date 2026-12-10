@@ -1,0 +1,3055 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../ud07/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>UD 8: Eventos y estado con useState (RA5) - Apuntes DWEC - Desarrollo Web en Entorno Cliente</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/ud6-animaciones.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/mapas-dwec.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/ud6-graficas.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ud-8-eventos-y-estado-con-usestate-ra5" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="Apuntes DWEC - Desarrollo Web en Entorno Cliente" class="md-header__button md-logo" aria-label="Apuntes DWEC - Desarrollo Web en Entorno Cliente" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Apuntes DWEC - Desarrollo Web en Entorno Cliente
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              UD 8: Eventos y estado con useState (RA5)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Apuntes DWEC - Desarrollo Web en Entorno Cliente" class="md-nav__button md-logo" aria-label="Apuntes DWEC - Desarrollo Web en Entorno Cliente" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Apuntes DWEC - Desarrollo Web en Entorno Cliente
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../planificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planificación Docente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.ª Evaluación
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1.ª Evaluación
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 1: Arquitecturas Web y Herramientas de Desarrollo (RA1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 2: Sintaxis, Tipos y Funciones (RA2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 3: Control de Flujo, Bucles y Arrays (RA2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 4: Objetos y Programación Orientada a Objetos (RA3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 5: DOM Nativo y Gestión de Eventos (RA4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 6: Asincronía y Almacenamiento (Storage/Vite) (RA4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.ª Evaluación (React)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2.ª Evaluación (React)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 7: React Core, JSX y Arquitectura Frontend (RA5)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 8: Eventos y estado con useState (RA5)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 8: Eventos y estado con useState (RA5)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-donde-estamos-de-una-pagina-que-se-pinta-a-una-que-responde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Dónde estamos: de una página que se pinta a una que responde
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-eventos-sinteticos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Eventos sintéticos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Eventos sintéticos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-el-manejador-y-el-objeto-evento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1. El manejador y el objeto evento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-pasar-datos-al-manejador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2. Pasar datos al manejador
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-el-estado-la-memoria-de-un-componente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. El estado: la memoria de un componente
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. El estado: la memoria de un componente">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-por-que-una-variable-normal-no-sirve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1. Por qué una variable normal no sirve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-usestate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2. useState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-las-reglas-de-los-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3. Las reglas de los hooks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-como-funciona-el-render" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Cómo funciona el render
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Cómo funciona el render">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-el-ciclo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. El ciclo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-el-estado-es-una-foto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. El estado es una foto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-el-actualizador-cuando-el-nuevo-valor-depende-del-anterior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3. El actualizador: cuando el nuevo valor depende del anterior
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-inmutabilidad-nunca-cambies-el-estado-sustituyelo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Inmutabilidad: nunca cambies el estado, sustitúyelo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-estado-derivado-lo-que-se-calcula-no-se-guarda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Estado derivado: lo que se calcula no se guarda
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-levantar-el-estado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Levantar el estado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-formularios-con-eventos-controlar-validar-y-enviar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Formularios con eventos: controlar, validar y enviar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Formularios con eventos: controlar, validar y enviar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-inputs-controlados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1. Inputs controlados
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.1. Inputs controlados">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#un-desplegable-select-controlado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un desplegable (&lt;select&gt;) controlado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#una-casilla-checkbox-controlada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Una casilla (checkbox) controlada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#un-manejador-para-varios-campos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un manejador para varios campos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-los-eventos-de-un-formulario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2. Los eventos de un formulario
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-expresiones-regulares-para-validar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3. Expresiones regulares para validar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84-mostrar-los-errores-bien" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4. Mostrar los errores bien
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-hooks-propios-reutilizar-logica-con-estado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Hooks propios: reutilizar lógica con estado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-probar-y-documentar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Probar y documentar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Probar y documentar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-probar-un-componente-con-testing-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1. Probar un componente con Testing Library
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-documentar-un-componente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2. Documentar un componente
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-verificar-el-estado-en-react-devtools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Verificar: el estado en React DevTools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-errores-comunes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Errores comunes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-ejercicio-practico-guiado-mi-festival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Ejercicio práctico guiado: mi festival
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-comprueba-lo-aprendido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Comprueba lo aprendido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-glosario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Glosario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-resumen-y-conexion-con-la-siguiente-unidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Resumen y conexión con la siguiente unidad
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-referencias-y-fuentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Referencias y fuentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏋️ Practicar (con contraseña)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🏋️ Practicar (con contraseña)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baterías de ejercicios
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Baterías de ejercicios
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud00-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🌱 UD0 · Programar desde cero
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud03-1-ejercicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD1–UD3 · Ejercicios de control de flujo, bucles y arrays
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud03-2-bateria-repaso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD1–UD3 · Repaso con comprobador
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud04-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD4 · Objetos y clases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud05-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD5 · DOM y eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud06-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD6 · Asincronía y almacenamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Repaso Parcial 2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎯 Repaso Parcial 2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud04-2-repaso-examen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD4 · Objetos y clases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud05-2-repaso-examen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD5 · DOM y eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud06-2-repaso-examen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD6 · Asincronía y almacenamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practicas/p2-tablero/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P2 · Tablero de tareas (kanban)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia Tecnológica
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia Tecnológica
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://jmfiorisies.github.io/tech/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Árbol tecnológico completo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://jmfiorisies.github.io/tech/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://jmfiorisies.github.io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏠 Portal docente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-donde-estamos-de-una-pagina-que-se-pinta-a-una-que-responde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Dónde estamos: de una página que se pinta a una que responde
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-eventos-sinteticos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Eventos sintéticos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Eventos sintéticos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-el-manejador-y-el-objeto-evento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1. El manejador y el objeto evento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-pasar-datos-al-manejador" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2. Pasar datos al manejador
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-el-estado-la-memoria-de-un-componente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. El estado: la memoria de un componente
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. El estado: la memoria de un componente">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-por-que-una-variable-normal-no-sirve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1. Por qué una variable normal no sirve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-usestate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2. useState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-las-reglas-de-los-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3. Las reglas de los hooks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-como-funciona-el-render" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Cómo funciona el render
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Cómo funciona el render">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-el-ciclo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. El ciclo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-el-estado-es-una-foto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. El estado es una foto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-el-actualizador-cuando-el-nuevo-valor-depende-del-anterior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3. El actualizador: cuando el nuevo valor depende del anterior
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-inmutabilidad-nunca-cambies-el-estado-sustituyelo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Inmutabilidad: nunca cambies el estado, sustitúyelo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-estado-derivado-lo-que-se-calcula-no-se-guarda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Estado derivado: lo que se calcula no se guarda
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-levantar-el-estado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Levantar el estado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-formularios-con-eventos-controlar-validar-y-enviar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Formularios con eventos: controlar, validar y enviar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Formularios con eventos: controlar, validar y enviar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-inputs-controlados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1. Inputs controlados
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.1. Inputs controlados">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#un-desplegable-select-controlado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un desplegable (&lt;select&gt;) controlado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#una-casilla-checkbox-controlada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Una casilla (checkbox) controlada
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#un-manejador-para-varios-campos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un manejador para varios campos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-los-eventos-de-un-formulario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2. Los eventos de un formulario
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-expresiones-regulares-para-validar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3. Expresiones regulares para validar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84-mostrar-los-errores-bien" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4. Mostrar los errores bien
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-hooks-propios-reutilizar-logica-con-estado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Hooks propios: reutilizar lógica con estado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-probar-y-documentar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Probar y documentar
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10. Probar y documentar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-probar-un-componente-con-testing-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1. Probar un componente con Testing Library
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102-documentar-un-componente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2. Documentar un componente
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-verificar-el-estado-en-react-devtools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Verificar: el estado en React DevTools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-errores-comunes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Errores comunes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-ejercicio-practico-guiado-mi-festival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Ejercicio práctico guiado: mi festival
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-comprueba-lo-aprendido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Comprueba lo aprendido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-glosario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Glosario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-resumen-y-conexion-con-la-siguiente-unidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Resumen y conexión con la siguiente unidad
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-referencias-y-fuentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Referencias y fuentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="ud-8-eventos-y-estado-con-usestate-ra5">UD 8: Eventos y estado con <code>useState</code> (RA5)</h1>
+<div class="presentacion">
+<p><span class="twemoji presentacion__icono"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3h8a2 2 0 0 1 2-2 2 2 0 0 1 2 2h8v2h-1v11h-5.75L17 22h-2l-1.75-6h-2.5L9 22H7l1.75-6H3V5H2zm3 2v9h14V5zm6.85 6.85a.5.5 0 0 1-.35.15.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5c.14 0 .26.06.35.15l1.4 1.39c.32.32.64.64.64.96s-.32.64-.64.96z"/></svg></span> <strong>Presentación de clase</strong> · la UD7 y la UD8 se dan juntas: 26 diapositivas</p>
+<p><a class="md-button md-button--primary" href="../../assets/presentaciones/DWEC-UD7-8.pdf" target="_blank"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9.5 8.5c0 .8-.7 1.5-1.5 1.5H7v2H5.5V9H8c.8 0 1.5.7 1.5 1.5zm5 2c0 .8-.7 1.5-1.5 1.5h-2.5V9H13c.8 0 1.5.7 1.5 1.5zm4-3H17v1h1.5V13H17v2h-1.5V9h3zm-6.5 0h1v3h-1zm-5 0h1v1H7z"/></svg></span> Abrir o descargar el PDF</a>
+<a class="md-button" href="../../assets/presentaciones/DWEC-UD8.pdf" target="_blank"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9.5 8.5c0 .8-.7 1.5-1.5 1.5H7v2H5.5V9H8c.8 0 1.5.7 1.5 1.5zm5 2c0 .8-.7 1.5-1.5 1.5h-2.5V9H13c.8 0 1.5.7 1.5 1.5zm4-3H17v1h1.5V13H17v2h-1.5V9h3zm-6.5 0h1v3h-1zm-5 0h1v1H7z"/></svg></span> Presentación ampliada de la UD8 (para consultar)</a></p>
+</div>
+<blockquote>
+<p><strong>Referencia Módulo DWEC:</strong> Resultado de Aprendizaje 5 (RA5), criterios e–h — Desarrolla aplicaciones Web interactivas integrando mecanismos de manejo de eventos: (e) gestión de formularios, (f) validación de formularios con eventos, (g) expresiones regulares para validar y (h) código probado y documentado.</p>
+</blockquote>
+<hr />
+<h2 id="1-donde-estamos-de-una-pagina-que-se-pinta-a-una-que-responde">1. Dónde estamos: de una página que se pinta a una que responde <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 15a3 3 0 0 1 3 3 3 3 0 0 1-3 3 2.99 2.99 0 0 1-2.83-2H14v-2h1.17c.41-1.17 1.52-2 2.83-2m0 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m0-9a1.43 1.43 0 0 0 1.43-1.43 1.43 1.43 0 1 0-2.86 0A1.43 1.43 0 0 0 18 8m0-5.43a4 4 0 0 1 4 4C22 9.56 18 14 18 14s-4-4.44-4-7.43a4 4 0 0 1 4-4M8.83 17H10v2H8.83A2.99 2.99 0 0 1 6 21a3 3 0 0 1-3-3c0-1.31.83-2.42 2-2.83V14h2v1.17c.85.3 1.53.98 1.83 1.83M6 17a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1M6 3a3 3 0 0 1 3 3c0 1.31-.83 2.42-2 2.83V10H5V8.83A2.99 2.99 0 0 1 3 6a3 3 0 0 1 3-3m0 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m5 14v-2h2v2zm-4-6H5v-2h2z"/></svg></span></h2>
+<table>
+<thead>
+<tr>
+<th>Unidad</th>
+<th>Qué aprendimos</th>
+<th>Qué aporta hoy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UD5</td>
+<td>Eventos del DOM, formularios y validación</td>
+<td>Las mismas ideas, ahora en React</td>
+</tr>
+<tr>
+<td>UD7</td>
+<td>JSX, componentes, props y <code>onClick</code></td>
+<td>Los componentes que hoy cobran vida</td>
+</tr>
+<tr>
+<td><strong>UD8 (hoy)</strong></td>
+<td><strong>Eventos sintéticos y estado con <code>useState</code></strong></td>
+<td><strong>Que el clic cambie la página</strong></td>
+</tr>
+<tr>
+<td>UD9</td>
+<td>Formularios con React Hook Form y Zod</td>
+<td>Formularios grandes sin escribir tanto</td>
+</tr>
+</tbody>
+</table>
+<p>En la UD7 un botón solo podía <strong>avisar</strong> (<code>alert</code>, <code>console.log</code>): la página se pintaba una vez y ya. En la UD5, para que algo cambiase, cambiabas el modelo y llamabas a <code>render()</code> a mano.</p>
+<p>La pregunta de la unidad: <strong>¿cómo hago que un componente recuerde algo (cuántas entradas llevo, qué grupos me gustan) y que la página se vuelva a pintar sola cuando eso cambia?</strong> La respuesta es el <strong>estado</strong>.</p>
+<hr />
+<h2 id="2-eventos-sinteticos">2. Eventos sintéticos <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 9a1 1 0 0 1 1-1 1 1 0 0 1 1 1v4.47l1.21.13 4.94 2.19c.53.24.85.77.85 1.35v4.36c-.03.82-.68 1.47-1.5 1.5H11c-.38 0-.74-.15-1-.43l-4.9-4.2.74-.77c.19-.21.46-.32.74-.32h.22L10 19zm1-4a4 4 0 0 1 4 4c0 1.5-.8 2.77-2 3.46v-1.22c.61-.55 1-1.35 1-2.24a3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .89.39 1.69 1 2.24v1.22C7.8 11.77 7 10.5 7 9a4 4 0 0 1 4-4"/></svg></span></h2>
+<h3 id="21-el-manejador-y-el-objeto-evento">2.1. El manejador y el objeto evento</h3>
+<p>Como en la UD7, el evento se declara en el JSX con <code>on</code> + Evento. La función que se ejecuta (el <strong>manejador</strong>) recibe un objeto evento:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">Buscador</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">alEscribir</span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">type</span><span class="p">,</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">);</span><span class="w"> </span><span class="c1">// &quot;change&quot; &quot;lev&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{</span><span class="nx">alEscribir</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Ese objeto es un <strong>evento sintético</strong> (<code>SyntheticEvent</code>): un envoltorio que React crea sobre el evento del navegador para que se comporte <strong>igual en todos los navegadores</strong>. Tiene las mismas propiedades que el de la UD5:</p>
+<table>
+<thead>
+<tr>
+<th>Propiedad / método</th>
+<th>Qué da</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>e.type</code></td>
+<td>El tipo de evento</td>
+<td><code>"click"</code>, <code>"change"</code>, <code>"submit"</code></td>
+</tr>
+<tr>
+<td><code>e.target</code></td>
+<td>El elemento donde <strong>ocurrió</strong></td>
+<td>el <code>input</code>; <code>e.target.value</code> es lo escrito</td>
+</tr>
+<tr>
+<td><code>e.currentTarget</code></td>
+<td>El elemento que <strong>tiene</strong> el manejador</td>
+<td>el <code>button</code>, aunque se pulse el <code>span</code> de dentro</td>
+</tr>
+<tr>
+<td><code>e.key</code></td>
+<td>La tecla (eventos de teclado)</td>
+<td><code>"Escape"</code>, <code>"Enter"</code>, <code>"a"</code></td>
+</tr>
+<tr>
+<td><code>e.preventDefault()</code></td>
+<td>Cancela lo que hace el navegador por defecto</td>
+<td>que un <code>submit</code> recargue la página</td>
+</tr>
+<tr>
+<td><code>e.stopPropagation()</code></td>
+<td>Para la burbuja (no llega a los padres)</td>
+<td>un botón dentro de una tarjeta pulsable</td>
+</tr>
+<tr>
+<td><code>e.nativeEvent</code></td>
+<td>El evento original del navegador</td>
+<td>casi nunca hace falta</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition info">
+<p class="admonition-title">¿Y la delegación de la UD5?</p>
+<p>React ya la hace por ti: no engancha un listener en cada botón, sino <strong>uno por tipo de evento en la raíz</strong> (<code>#root</code>) y desde ahí reparte. Por eso puedes poner <code>onClick</code> en mil tarjetas sin coste.</p>
+</div>
+<h3 id="22-pasar-datos-al-manejador">2.2. Pasar datos al manejador</h3>
+<div class="highlight"><pre><span></span><code><span class="c1">// ✅ Una flecha que LLAMA a la función con el dato</span>
+<span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">onAlternar</span><span class="p">(</span><span class="nx">grupo</span><span class="p">.</span><span class="nx">id</span><span class="p">)}&gt;</span><span class="err">★</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+
+<span class="c1">// ✅ Si necesitas también el evento</span>
+<span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">stopPropagation</span><span class="p">();</span><span class="w"> </span><span class="nx">onAlternar</span><span class="p">(</span><span class="nx">grupo</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span><span class="w"> </span><span class="p">}}&gt;</span><span class="err">★</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+
+<span class="c1">// ❌ Con paréntesis se llama AL PINTAR (UD7, apartado 10)</span>
+<span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{</span><span class="nx">onAlternar</span><span class="p">(</span><span class="nx">grupo</span><span class="p">.</span><span class="nx">id</span><span class="p">)}&gt;</span><span class="err">★</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Nombres: el componente que <strong>define</strong> el manejador lo llama <code>alPulsar</code>, <code>alEnviar</code>, <code>alternarFavorito</code>…; la <strong>prop</strong> que recibe una función para avisar al padre empieza por <code>on</code>: <code>onAlternar</code>, <code>onCambiar</code>, <code>onEnviar</code>.</p>
+<hr />
+<h2 id="3-el-estado-la-memoria-de-un-componente">3. El estado: la memoria de un componente <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 17H7V7h10m4 4V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9v2H7c-1.11 0-2 .89-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2m-6 2h-2v-2h2m2-2H9v6h6z"/></svg></span></h2>
+<h3 id="31-por-que-una-variable-normal-no-sirve">3.1. Por qué una variable normal no sirve</h3>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">SelectorEntradas</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">cantidad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w">                       </span><span class="c1">// ❌</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">output</span><span class="p">&gt;{</span><span class="nx">cantidad</span><span class="p">}&lt;/</span><span class="nt">output</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">cantidad</span><span class="o">++</span><span class="p">;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">cantidad</span><span class="p">);</span><span class="w"> </span><span class="p">}}&gt;</span><span class="o">+</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>En la consola sale 1, 2, 3… pero <strong>en la página sigue el 0</strong>. Dos motivos:</p>
+<ol>
+<li>Cambiar una variable <strong>no avisa a React</strong>: no sabe que tiene que volver a pintar.</li>
+<li>Aunque volviera a pintar, la función empieza otra vez desde arriba y <code>let cantidad = 0</code> la pondría a 0.</li>
+</ol>
+<h3 id="32-usestate">3.2. <code>useState</code></h3>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;react&quot;</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">SelectorEntradas</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">cantidad</span><span class="p">,</span><span class="w"> </span><span class="nx">setCantidad</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span><span class="w">   </span><span class="c1">// valor inicial: 0</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">output</span><span class="p">&gt;{</span><span class="nx">cantidad</span><span class="p">}&lt;/</span><span class="nt">output</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">&quot;button&quot;</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setCantidad</span><span class="p">(</span><span class="nx">cantidad</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)}&gt;</span><span class="o">+</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>useState(inicial)</code> devuelve un array de <strong>dos cosas</strong>, que se desestructuran (UD2):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Qué es</th>
+<th>Convenio de nombre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cantidad</code></td>
+<td>El valor <strong>en este render</strong></td>
+<td>un sustantivo</td>
+</tr>
+<tr>
+<td><code>setCantidad</code></td>
+<td>La función para cambiarlo <strong>y pedir otro render</strong></td>
+<td><code>set</code> + el nombre</td>
+</tr>
+</tbody>
+</table>
+<p>React <strong>guarda</strong> el valor entre un render y el siguiente (por eso no vuelve a 0) y, al llamar a <code>setCantidad</code>, <strong>vuelve a llamar al componente</strong> con el valor nuevo.</p>
+<h3 id="33-las-reglas-de-los-hooks">3.3. Las reglas de los hooks</h3>
+<p><code>useState</code> es un <strong>hook</strong>: una función de React que empieza por <code>use</code> y «engancha» tu componente a algo de React (la memoria, en este caso). Dos reglas:</p>
+<ol>
+<li><strong>Solo arriba del todo</strong> del componente: nunca dentro de un <code>if</code>, un bucle o una función interna. React reconoce cada estado <strong>por su orden</strong> de llamada.</li>
+<li><strong>Solo en componentes</strong> (o en hooks propios, apartado 9), nunca en funciones normales.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">Mal</span><span class="p">({</span><span class="w"> </span><span class="nx">vip</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">vip</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">setX</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span><span class="w">   </span><span class="c1">// ❌ a veces se llama y a veces no: React se descuadra</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="4-como-funciona-el-render">4. Cómo funciona el render <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18a6 6 0 0 1-6-6c0-1 .25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12a8 8 0 0 0 8 8v3l4-4-4-4m0-11V1L8 5l4 4V6a6 6 0 0 1 6 6c0 1-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12a8 8 0 0 0-8-8"/></svg></span></h2>
+<h3 id="41-el-ciclo">4.1. El ciclo</h3>
+<pre class="mermaid"><code>flowchart LR
+    E["1 · Evento&lt;br/&gt;clic en +"] --&gt; S["2 · setCantidad(1)&lt;br/&gt;pide un render"]
+    S --&gt; R["3 · React llama otra vez&lt;br/&gt;a SelectorEntradas()"]
+    R --&gt; J["4 · Con cantidad = 1&lt;br/&gt;devuelve JSX nuevo"]
+    J --&gt; D["5 · Compara y toca&lt;br/&gt;solo el output"]
+    D --&gt;|espera| E</code></pre>
+<p>Es el ciclo <strong>evento → modelo → render</strong> de la UD5, pero el render lo hace React solo.</p>
+<h3 id="42-el-estado-es-una-foto">4.2. El estado es una foto</h3>
+<p>Dentro de un render, <code>cantidad</code> <strong>no cambia</strong>: es una foto del valor en ese momento. El <code>set</code> no cambia la variable, <strong>pide</strong> un render nuevo con otro valor. Comprobado:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">n</span><span class="p">,</span><span class="w"> </span><span class="nx">setN</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">alPulsar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">setN</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">setN</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">setN</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">n</span><span class="p">);</span><span class="w">   </span><span class="c1">// 0  ← sigue siendo la foto de este render</span>
+<span class="p">}</span>
+<span class="c1">// Tras el clic, n vale 1, no 3</span>
+</code></pre></div>
+<p>Salida real (registro de cada render, con React 19):</p>
+<div class="highlight"><pre><span></span><code>render n=0
+tras set n=0
+render n=1
+</code></pre></div>
+<p>Los tres <code>setN(n + 1)</code> son <code>setN(0 + 1)</code>: tres veces «ponlo a 1». Además, React <strong>agrupa</strong> los <code>set</code> de un mismo evento (<em>batching</em>) y hace <strong>un solo</strong> render.</p>
+<h3 id="43-el-actualizador-cuando-el-nuevo-valor-depende-del-anterior">4.3. El actualizador: cuando el nuevo valor depende del anterior</h3>
+<p>Si pasas una <strong>función</strong> al <code>set</code>, React le da el valor más reciente:</p>
+<div class="highlight"><pre><span></span><code><span class="nx">setN</span><span class="p">((</span><span class="nx">v</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="nx">setN</span><span class="p">((</span><span class="nx">v</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="nx">setN</span><span class="p">((</span><span class="nx">v</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span><span class="w">   </span><span class="c1">// tras el clic, n vale 3 (comprobado: si n empieza en 0, el siguiente render es «render n=3»)</span>
+</code></pre></div>
+<p>React pone las tres funciones en cola y a cada una le da lo que dejó la anterior: la primera recibe 0 y devuelve 1, la
+segunda recibe 1 y devuelve 2, y la tercera recibe 2 y devuelve 3.</p>
+<div class="admonition tip">
+<p class="admonition-title">Regla práctica</p>
+<p>Si el valor nuevo <strong>se calcula a partir del anterior</strong> (sumar, añadir a una lista, alternar), usa el actualizador: <code>setCantidad((c) =&gt; c + 1)</code>, <code>setFavoritos((fs) =&gt; [...fs, id])</code>. Si es un valor nuevo sin más (lo escrito en un input), <code>setTexto(e.target.value)</code>.</p>
+</div>
+<hr />
+<h2 id="5-inmutabilidad-nunca-cambies-el-estado-sustituyelo">5. Inmutabilidad: nunca cambies el estado, sustitúyelo <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17a2 2 0 0 1-2-2c0-1.11.89-2 2-2a2 2 0 0 1 2 2 2 2 0 0 1-2 2m6 3V10H6v10zm0-12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3"/></svg></span></h2>
+<p>React decide si vuelve a pintar comparando el valor nuevo con el anterior con <code>Object.is</code>. Si le pasas <strong>el mismo array</strong> (aunque le hayas hecho <code>push</code>), para React no ha cambiado nada.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">lista</span><span class="p">,</span><span class="w"> </span><span class="nx">setLista</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">([</span><span class="s2">&quot;a&quot;</span><span class="p">]);</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">añadir</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">lista</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s2">&quot;b&quot;</span><span class="p">);</span><span class="w">     </span><span class="c1">// ❌ cambias el array del estado…</span>
+<span class="w">  </span><span class="nx">setLista</span><span class="p">(</span><span class="nx">lista</span><span class="p">);</span><span class="w">     </span><span class="c1">// …y le pasas EL MISMO: React no repinta</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Comprobado: tras tres clics en ese botón, la lista de la página sigue con <strong>1</strong> elemento (<code>1, 1, 1</code>). La forma correcta es crear <strong>un array u objeto nuevo</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Quiero…</th>
+<th>❌ Muta</th>
+<th>✅ Crea uno nuevo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Añadir al final</td>
+<td><code>lista.push(x)</code></td>
+<td><code>[...lista, x]</code></td>
+</tr>
+<tr>
+<td>Añadir al principio</td>
+<td><code>lista.unshift(x)</code></td>
+<td><code>[x, ...lista]</code></td>
+</tr>
+<tr>
+<td>Quitar</td>
+<td><code>lista.splice(i, 1)</code></td>
+<td><code>lista.filter((e) =&gt; e.id !== id)</code></td>
+</tr>
+<tr>
+<td>Cambiar uno</td>
+<td><code>lista[i].hecha = true</code></td>
+<td><code>lista.map((e) =&gt; e.id === id ? { ...e, hecha: true } : e)</code></td>
+</tr>
+<tr>
+<td>Ordenar</td>
+<td><code>lista.sort(…)</code></td>
+<td><code>lista.toSorted(…)</code></td>
+</tr>
+<tr>
+<td>Cambiar un campo de un objeto</td>
+<td><code>usuario.nombre = "Ana"</code></td>
+<td><code>{ ...usuario, nombre: "Ana" }</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">// Alternar un favorito, sin mutar y con el actualizador</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">alternarFavorito</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">setFavoritos</span><span class="p">((</span><span class="nx">fs</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">[...</span><span class="nx">fs</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">]));</span>
+<span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="6-estado-derivado-lo-que-se-calcula-no-se-guarda">6. Estado derivado: lo que se calcula no se guarda <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-6 4.1L14.1 6l1.4 1.4L16.9 6 18 7.1l-1.4 1.4L18 9.9 16.9 11l-1.4-1.4-1.4 1.4L13 9.9l1.4-1.4zm-6.8.6h5v1.5h-5zm5.3 8.3h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2zm6.5 1.2h-5v-1.5h5zm0-2.4h-5v-1.5h5z"/></svg></span></h2>
+<p>Si un dato se puede <strong>calcular</strong> a partir del estado o de las props, <strong>no es estado</strong>: se calcula en cada render.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// ❌ Dos estados que hay que mantener de acuerdo a mano</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">cantidad</span><span class="p">,</span><span class="w"> </span><span class="nx">setCantidad</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">total</span><span class="p">,</span><span class="w"> </span><span class="nx">setTotal</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="c1">// …y en cada clic: setCantidad(c + 1); setTotal((c + 1) * 45);  ← el día que se te olvide, mienten</span>
+
+<span class="c1">// ✅ Un estado; lo demás, derivado</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">cantidad</span><span class="p">,</span><span class="w"> </span><span class="nx">setCantidad</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">cantidad</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">PRECIO_ENTRADA</span><span class="p">;</span>
+</code></pre></div>
+<p>Lo mismo con las listas filtradas: se guarda <strong>el texto</strong> del buscador y los grupos visibles se calculan.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">texto</span><span class="p">,</span><span class="w"> </span><span class="nx">setTexto</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">buscado</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">texto</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">visibles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">GRUPOS</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">g</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">g</span><span class="p">.</span><span class="nx">nombre</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">includes</span><span class="p">(</span><span class="nx">buscado</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">g</span><span class="p">.</span><span class="nx">genero</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">includes</span><span class="p">(</span><span class="nx">buscado</span><span class="p">));</span>
+</code></pre></div>
+<p>Calcular en cada render es muy barato para listas como estas. Cuando de verdad cueste (miles de elementos), en la UD10 veremos <code>useMemo</code>.</p>
+<hr />
+<h2 id="7-levantar-el-estado">7. Levantar el estado <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 7 5 5h-3v4h-4v-4H7zm7 14H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2m0-2V5H5v14z"/></svg></span></h2>
+<p>Si <strong>dos componentes</strong> necesitan el mismo dato, el estado no puede vivir en ninguno de los dos: se <strong>sube</strong> al padre común, que se lo pasa a los dos por props. Si un hijo tiene que <strong>cambiarlo</strong>, el padre le pasa también <strong>una función</strong> (<code>onAlgo</code>) para que le avise.</p>
+<pre class="mermaid"><code>flowchart TD
+    A["App&lt;br/&gt;const [favoritos, setFavoritos] = useState([])"]
+    A --&gt;|"favorito={…} · onAlternar={alternarFavorito}"| T["TarjetaGrupo&lt;br/&gt;pinta ★/☆ y al pulsar llama a onAlternar(id)"]
+    A --&gt;|"favoritos.length"| C["contador «★ 2»"]
+    T -. "onAlternar(2)  (avisa)" .-&gt; A</code></pre>
+<div class="highlight"><span class="filename">App.jsx</span><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">favoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">setFavoritos</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">([]);</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">alternarFavorito</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* apartado 5 */</span><span class="w"> </span><span class="p">}</span>
+
+<span class="p">&lt;</span><span class="nt">TarjetaGrupo</span><span class="w"> </span><span class="p">{</span><span class="na">...g</span><span class="p">}</span><span class="w"> </span><span class="na">favorito</span><span class="o">=</span><span class="p">{</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">g</span><span class="p">.</span><span class="nx">id</span><span class="p">)}</span><span class="w"> </span><span class="na">onAlternar</span><span class="o">=</span><span class="p">{</span><span class="nx">alternarFavorito</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;contador&quot;</span><span class="p">&gt;</span><span class="err">★</span><span class="w"> </span><span class="p">{</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">length</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">TarjetaGrupo.jsx</span><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">TarjetaGrupo</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">nombre</span><span class="p">,</span><span class="w"> </span><span class="nx">favorito</span><span class="p">,</span><span class="w"> </span><span class="nx">onAlternar</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">&quot;button&quot;</span><span class="w"> </span><span class="na">aria-pressed</span><span class="o">=</span><span class="p">{</span><span class="nx">favorito</span><span class="p">}</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">onAlternar</span><span class="p">(</span><span class="nx">id</span><span class="p">)}&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">favorito</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">&quot;★&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;☆&quot;</span><span class="p">}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>La tarjeta <strong>no guarda</strong> si es favorito: lo <strong>recibe</strong> y <strong>avisa</strong>. Los datos siguen bajando (UD7) y los avisos suben por funciones. Así hay <strong>una sola fuente de verdad</strong>.</p>
+<div class="admonition warning">
+<p class="admonition-title">La trampa típica: el estado en el sitio equivocado</p>
+<p>Si cada tarjeta tuviera su propio <code>useState(false)</code>, el contador de <code>App</code> no se enteraría y, al filtrar con el buscador, las tarjetas que desaparecen <strong>pierden su estado</strong> (cuando vuelven, empiezan otra vez en <code>false</code>). Antes de escribir un <code>useState</code>, pregúntate: <strong>¿quién más necesita este dato?</strong></p>
+</div>
+<hr />
+<h2 id="8-formularios-con-eventos-controlar-validar-y-enviar">8. Formularios con eventos: controlar, validar y enviar <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 5h3l-1.5 2zM5 2h14a2 2 0 0 1 2 2v16c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2m0 2v4h14V4zm0 16h14V10H5zm2-8h10v2H7zm0 4h10v2H7z"/></svg></span></h2>
+<h3 id="81-inputs-controlados">8.1. Inputs controlados</h3>
+<p>Un input es <strong>controlado</strong> cuando su valor lo manda el estado: <code>value={estado}</code> y, al escribir, <code>onChange</code> actualiza el estado.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">setEmail</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">);</span>
+<span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">&quot;email&quot;</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">&quot;email&quot;</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">email</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setEmail</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)}</span><span class="w"> </span><span class="p">/&gt;</span>
+</code></pre></div>
+<p>El estado es la <strong>única fuente de verdad</strong>: puedes vaciarlo (<code>setEmail("")</code>), validarlo o pasarlo a otro componente cuando quieras. Si pones <code>value</code> <strong>sin</strong> <code>onChange</code>, el campo queda bloqueado (no se puede escribir) y React avisa en la consola.</p>
+<h4 id="un-desplegable-select-controlado">Un desplegable (<code>&lt;select&gt;</code>) controlado</h4>
+<p>Un <code>&lt;select&gt;</code> se controla <strong>igual</strong> que un input: <code>value</code> y <code>onChange</code> van en el propio <code>&lt;select&gt;</code>, y cada <code>&lt;option&gt;</code>
+lleva su <code>value</code>. La opción elegida es la que tiene el mismo <code>value</code> que el estado. Para que al principio no haya nada
+elegido, la primera opción tiene <code>value=""</code> y el estado empieza en <code>""</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">ESCENARIOS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;Escenario Mar&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Carpa Poniente&quot;</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">escenario</span><span class="p">,</span><span class="w"> </span><span class="nx">setEscenario</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">);</span>
+
+<span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">&quot;escenario&quot;</span><span class="p">&gt;</span><span class="nx">Escenario</span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">select</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">&quot;escenario&quot;</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">escenario</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setEscenario</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)}&gt;</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">option</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="s">&quot;&quot;</span><span class="p">&gt;</span><span class="err">—</span><span class="w"> </span><span class="nx">Elige</span><span class="w"> </span><span class="err">—</span><span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">{</span><span class="nx">ESCENARIOS</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">nombre</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">option</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">nombre</span><span class="p">}</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">nombre</span><span class="p">}&gt;{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">))}</span>
+<span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">Has</span><span class="w"> </span><span class="nx">elegido</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">escenario</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">&quot;nada&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">escenario</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Al elegir «Carpa Poniente», <code>e.target.value</code> es <code>"Carpa Poniente"</code>, el estado lo guarda y el párrafo dice «Has elegido:
+Carpa Poniente». Para comprobar si han elegido algo al enviar, basta con <code>escenario === ""</code>. Y para vaciarlo,
+<code>setEscenario("")</code>: vuelve a salir «— Elige —».</p>
+<div class="admonition warning">
+<p class="admonition-title">El error típico: <code>selected</code> en la opción</p>
+<p>En HTML se marca la opción elegida con <code>selected</code>. En React no: si pones <code>selected</code> en una <code>&lt;option&gt;</code>, React avisa
+en la consola (<em>Use the <code>defaultValue</code> or <code>value</code> props on <select> instead of setting <code>selected</code> on <option></em>). La
+opción elegida la decide <strong>el <code>value</code> del <code>&lt;select&gt;</code></strong>.</p>
+</div>
+<h4 id="una-casilla-checkbox-controlada">Una casilla (<code>checkbox</code>) controlada</h4>
+<p>Una casilla no tiene texto, sino «marcada o no»: por eso se controla con <strong><code>checked</code></strong> (un booleano) en vez de <code>value</code>,
+y lo que se lee en el <code>onChange</code> es <strong><code>e.target.checked</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">soloFavoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">setSoloFavoritos</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+
+<span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">&quot;checkbox&quot;</span><span class="w"> </span><span class="na">checked</span><span class="o">=</span><span class="p">{</span><span class="nx">soloFavoritos</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setSoloFavoritos</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">checked</span><span class="p">)}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">  </span><span class="nx">Solo</span><span class="w"> </span><span class="nx">favoritos</span>
+<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Al marcarla, <code>soloFavoritos</code> pasa a <code>true</code>; al desmarcarla, a <code>false</code>. El error típico es leer <code>e.target.value</code>: en una
+casilla vale siempre <code>"on"</code>, esté marcada o no, y el estado nunca vuelve a <code>false</code>.</p>
+<h4 id="un-manejador-para-varios-campos">Un manejador para varios campos</h4>
+<p>Con varios campos, en vez de un estado y un <code>onChange</code> por campo, se puede guardar <strong>un objeto</strong> con todos y escribir
+<strong>un solo</strong> manejador. Cada campo lleva un <code>name</code> igual a su clave en el objeto, y el manejador usa ese <code>name</code> para saber
+qué cambiar:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">datos</span><span class="p">,</span><span class="w"> </span><span class="nx">setDatos</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">({</span><span class="w"> </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">escenario</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="w"> </span><span class="p">});</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">cambiar</span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">setDatos</span><span class="p">({</span><span class="w"> </span><span class="p">...</span><span class="nx">datos</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">name</span><span class="p">]</span><span class="o">:</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">name</span><span class="o">=</span><span class="s">&quot;nombre&quot;</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">datos</span><span class="p">.</span><span class="nx">nombre</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{</span><span class="nx">cambiar</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">select</span><span class="w"> </span><span class="na">name</span><span class="o">=</span><span class="s">&quot;escenario&quot;</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">datos</span><span class="p">.</span><span class="nx">escenario</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{</span><span class="nx">cambiar</span><span class="p">}&gt;</span><span class="err">…</span><span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+</code></pre></div>
+<p><code>[e.target.name]</code> es una <strong>clave calculada</strong>: si el campo se llama <code>escenario</code>, el objeto nuevo es <code>{ ...datos, escenario:
+"lo elegido" }</code>. El <code>...datos</code> es imprescindible: sin él, el objeto nuevo solo tendría el campo que acabas de tocar y los
+demás desaparecerían (React avisa entonces de que un campo pasa de <em>controlled</em> a <em>uncontrolled</em>).</p>
+<h3 id="82-los-eventos-de-un-formulario">8.2. Los eventos de un formulario</h3>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Cuándo salta</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onChange</code></td>
+<td>En cada tecla (en React, como el <code>input</code> del DOM)</td>
+<td>Actualizar el estado</td>
+</tr>
+<tr>
+<td><code>onBlur</code></td>
+<td>Al salir del campo</td>
+<td>Validar sin molestar mientras se escribe</td>
+</tr>
+<tr>
+<td><code>onFocus</code></td>
+<td>Al entrar en el campo</td>
+<td>Borrar un aviso, mostrar ayuda</td>
+</tr>
+<tr>
+<td><code>onKeyDown</code></td>
+<td>Al pulsar una tecla</td>
+<td>Escape para vaciar, Enter para algo especial</td>
+</tr>
+<tr>
+<td><code>onSubmit</code> (en el <code>form</code>)</td>
+<td>Al enviar (botón <code>submit</code> o Enter)</td>
+<td>Validar todo y enviar</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">alEnviar</span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">e</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span><span class="w">          </span><span class="c1">// ¡sin esto el navegador recarga la página!</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">mensaje</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validar</span><span class="p">(</span><span class="nx">email</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">setError</span><span class="p">(</span><span class="nx">mensaje</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">mensaje</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w">         </span><span class="c1">// hay error: no se envía</span>
+<span class="w">  </span><span class="nx">setApuntado</span><span class="p">(</span><span class="nx">email</span><span class="p">.</span><span class="nx">trim</span><span class="p">());</span>
+<span class="w">  </span><span class="nx">setEmail</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">);</span><span class="w">                </span><span class="c1">// vaciar el campo: basta con cambiar el estado</span>
+<span class="p">}</span>
+
+<span class="p">&lt;</span><span class="nt">form</span><span class="w"> </span><span class="na">noValidate</span><span class="w"> </span><span class="na">onSubmit</span><span class="o">=</span><span class="p">{</span><span class="nx">alEnviar</span><span class="p">}&gt;</span><span class="err">…</span><span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+</code></pre></div>
+<p><code>noValidate</code> desactiva los globos del navegador (UD5, apartado 12): los errores los pintamos nosotros, con el mismo aspecto en todos los navegadores.</p>
+<h3 id="83-expresiones-regulares-para-validar">8.3. Expresiones regulares para validar</h3>
+<p>Una <strong>expresión regular</strong> (<em>regex</em>) es un patrón que describe cómo tiene que ser un texto. En JavaScript se escribe entre barras y se prueba con <code>test</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">EMAIL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sr">/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i</span><span class="p">;</span>
+<span class="nx">EMAIL</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="s2">&quot;ana@correo.es&quot;</span><span class="p">);</span><span class="w">   </span><span class="c1">// true</span>
+<span class="nx">EMAIL</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="s2">&quot;ana@correo&quot;</span><span class="p">);</span><span class="w">      </span><span class="c1">// false</span>
+<span class="nx">EMAIL</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="s2">&quot;an a@correo.es&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// false</span>
+</code></pre></div>
+<p>Lo que significa cada trozo:</p>
+<table>
+<thead>
+<tr>
+<th>Trozo</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^</code> y <code>$</code></td>
+<td>Principio y final del texto: <strong>todo</strong> el texto tiene que cumplir el patrón, no solo un trozo</td>
+</tr>
+<tr>
+<td><code>[^\s@]+</code></td>
+<td>Uno o más caracteres que <strong>no</strong> sean espacio ni <code>@</code></td>
+</tr>
+<tr>
+<td><code>@</code></td>
+<td>Una arroba, literal</td>
+</tr>
+<tr>
+<td><code>\.</code></td>
+<td>Un punto literal (sin <code>\</code>, el <code>.</code> significa «cualquier carácter»)</td>
+</tr>
+<tr>
+<td><code>[a-z]{2,}</code></td>
+<td>Dos o más letras (el dominio: <code>es</code>, <code>com</code>, <code>info</code>)</td>
+</tr>
+<tr>
+<td><code>i</code> (bandera)</td>
+<td>Sin distinguir mayúsculas y minúsculas</td>
+</tr>
+</tbody>
+</table>
+<p>Otros patrones útiles:</p>
+<table>
+<thead>
+<tr>
+<th>Para</th>
+<th>Regex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Código postal español</td>
+<td><code>/^\d{5}$/</code></td>
+</tr>
+<tr>
+<td>Móvil español</td>
+<td><code>/^[67]\d{8}$/</code></td>
+</tr>
+<tr>
+<td>DNI (formato)</td>
+<td><code>/^\d{8}[A-Z]$/</code></td>
+</tr>
+<tr>
+<td>Contraseña: 8+, una mayúscula y un número</td>
+<td><code>/^(?=.*[A-Z])(?=.*\d).{8,}$/</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">La trampa típica: olvidar <code>^</code> y <code>$</code></p>
+<p>Sin anclas, <code>/[^\s@]+@[^\s@]+\.[a-z]{2,}/i</code> da <code>true</code> con <code>"an a@correo.es"</code> o con <code>"¡hola ana@correo.es!"</code> porque <strong>un trozo</strong> del texto cumple el patrón (comprobado en Node). El laboratorio lo comprueba.</p>
+</div>
+<h3 id="84-mostrar-los-errores-bien">8.4. Mostrar los errores bien</h3>
+<p>Igual que en la UD5: el mensaje junto al campo, unido con <code>aria-describedby</code>, el campo marcado con <code>aria-invalid</code> y <code>role="alert"</code> para que un lector de pantalla lo lea al aparecer.</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">&quot;email&quot;</span><span class="w"> </span><span class="na">aria-invalid</span><span class="o">=</span><span class="p">{</span><span class="nx">error</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">}</span><span class="w"> </span><span class="na">aria-describedby</span><span class="o">=</span><span class="s">&quot;email-error&quot;</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="p">{</span><span class="nx">error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">&quot;email-error&quot;</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;error&quot;</span><span class="w"> </span><span class="na">role</span><span class="o">=</span><span class="s">&quot;alert&quot;</span><span class="p">&gt;{</span><span class="nx">error</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;}</span>
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Validar en el cliente no es seguridad</p>
+<p>La validación del navegador ayuda al usuario; el servidor tiene que <strong>volver a validar</strong> siempre (lo veréis con las API en la UD11). En la UD9, los formularios grandes se validan con React Hook Form y Zod.</p>
+</div>
+<hr />
+<h2 id="9-hooks-propios-reutilizar-logica-con-estado">9. Hooks propios: reutilizar lógica con estado <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 6a3.99 3.99 0 0 1-3 3.86V17a5 5 0 0 1-5 5 5 5 0 0 1-5-5v-5l5 5H7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V9.86c-1.77-.46-3-2.06-3-3.89C10 3.76 11.8 2 14 2c2.22 0 4 1.79 4 4m-4 2a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2"/></svg></span></h2>
+<p>Cuando la misma lógica con estado aparece en varios sitios, o un componente se llena de funciones, se saca a un <strong>hook propio</strong>: una función que <strong>empieza por <code>use</code></strong> y usa otros hooks.</p>
+<div class="highlight"><span class="filename">src/hooks/useFavoritos.js</span><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;react&quot;</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">useFavoritos</span><span class="p">(</span><span class="nx">iniciales</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">favoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">setFavoritos</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="nx">iniciales</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">alternar</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setFavoritos</span><span class="p">((</span><span class="nx">fs</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">[...</span><span class="nx">fs</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">]));</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">esFavorito</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">favoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">alternar</span><span class="p">,</span><span class="w"> </span><span class="nx">esFavorito</span><span class="w"> </span><span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><span class="filename">App.jsx</span><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">favoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">alternar</span><span class="p">,</span><span class="w"> </span><span class="nx">esFavorito</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useFavoritos</span><span class="p">();</span>
+</code></pre></div>
+<ul>
+<li>Cada componente que llame a <code>useFavoritos()</code> tiene <strong>su propio</strong> estado: un hook comparte <strong>la lógica</strong>, no los datos (para compartir datos entre componentes lejanos está el Context, UD12).</li>
+<li>El nombre con <code>use</code> es obligatorio: así React (y ESLint) saben que dentro hay hooks y aplican sus reglas.</li>
+</ul>
+<hr />
+<h2 id="10-probar-y-documentar">10. Probar y documentar <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 2v2h1v14a4 4 0 0 0 4 4 4 4 0 0 0 4-4V4h1V2zm4 14c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m2-4c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1m1-5h-4V4h4z"/></svg></span></h2>
+<h3 id="101-probar-un-componente-con-testing-library">10.1. Probar un componente con Testing Library</h3>
+<p>Las pruebas del comprobador del laboratorio están escritas con <strong>Vitest</strong> y <strong>Testing Library</strong>, que monta el componente en un navegador sin ventana y lo usa <strong>como lo usaría una persona</strong>: busca botones por su nombre, escribe y pulsa.</p>
+<div class="highlight"><span class="filename">comprobador/paso1.test.jsx (simplificado)</span><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">render</span><span class="p">,</span><span class="w"> </span><span class="nx">screen</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;@testing-library/react&quot;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">userEvent</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;@testing-library/user-event&quot;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">test</span><span class="p">,</span><span class="w"> </span><span class="nx">expect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;vitest&quot;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">SelectorEntradas</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;../src/componentes/SelectorEntradas.jsx&quot;</span><span class="p">;</span>
+
+<span class="nx">test</span><span class="p">(</span><span class="s2">&quot;al pulsar + dos veces, 2 entradas y 90 €&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">render</span><span class="p">(&lt;</span><span class="nt">SelectorEntradas</span><span class="w"> </span><span class="p">/&gt;);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">mas</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByRole</span><span class="p">(</span><span class="s2">&quot;button&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Añadir una entrada&quot;</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">userEvent</span><span class="p">.</span><span class="nx">click</span><span class="p">(</span><span class="nx">mas</span><span class="p">);</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">userEvent</span><span class="p">.</span><span class="nx">click</span><span class="p">(</span><span class="nx">mas</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">expect</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByText</span><span class="p">(</span><span class="s2">&quot;Total: 90 €&quot;</span><span class="p">)).</span><span class="nx">toBeTruthy</span><span class="p">();</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Fíjate en que la prueba busca el botón por su <strong>nombre accesible</strong> (el <code>aria-label</code>): si es accesible para un lector de pantalla, es fácil de probar. En la UD12 veremos cómo se lanzan las pruebas solas en cada <code>push</code> (integración continua).</p>
+<h3 id="102-documentar-un-componente">10.2. Documentar un componente</h3>
+<p>Un comentario JSDoc encima del componente dice qué props recibe; VS Code lo enseña al pasar el ratón por encima de <code>&lt;TarjetaGrupo</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/**</span>
+<span class="cm"> * Tarjeta de un grupo con su botón de favorito.</span>
+<span class="cm"> * @param {object} props</span>
+<span class="cm"> * @param {number} props.id - Id del grupo (se le pasa a onAlternar)</span>
+<span class="cm"> * @param {string} props.nombre</span>
+<span class="cm"> * @param {boolean} props.favorito - Si está marcado (lo decide el padre)</span>
+<span class="cm"> * @param {(id: number) =&gt; void} props.onAlternar - Se llama al pulsar la estrella</span>
+<span class="cm"> */</span>
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">TarjetaGrupo</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">nombre</span><span class="p">,</span><span class="w"> </span><span class="nx">favorito</span><span class="p">,</span><span class="w"> </span><span class="nx">onAlternar</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="11-verificar-el-estado-en-react-devtools">11. Verificar: el estado en React DevTools <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 7h-2.81c-.45-.8-1.07-1.5-1.82-2L16 3.41 14.59 2l-2.17 2.17a6 6 0 0 0-2.83 0L7.41 2 6 3.41 7.62 5c-.75.5-1.36 1.21-1.81 2H3v2h2.09c-.06.33-.09.66-.09 1v1H3v2h2v1c0 .34.03.67.09 1H3v2h2.81A6 6 0 0 0 13 19.65V19c0-.57.09-1.14.25-1.69-.66.45-1.45.69-2.25.69-2.21 0-4-1.79-4-4v-4c0-2.21 1.79-4 4-4s4 1.79 4 4v4c0 .19 0 .39-.05.58.59-.54 1.29-.96 2.05-1.23V13h2v-2h-2v-1c0-.34-.03-.67-.09-1H19zm2.34 9-3.59 3.59L16.16 18 15 19.16l2.75 3 4.75-4.75zM13 9v2H9V9zm0 4v2H9v-2z"/></svg></span></h2>
+<ol>
+<li>En <strong>⚛️ Components</strong>, selecciona <code>SelectorEntradas</code>: en el panel de la derecha aparece <strong>hooks → State: 0</strong>. Pulsa + en la página y cambia a 1.</li>
+<li>Puedes <strong>editar el estado</strong> desde ahí (escribe 3 y pulsa Enter): la página se repinta. Sirve para probar casos sin tener que llegar a ellos a mano.</li>
+<li>Activa <strong>«Highlight updates when components render»</strong> (engranaje de ⚛️ Components): cada componente que se repinta parpadea. Al marcar un favorito, parpadean <code>App</code> y las tarjetas: el estado está en <code>App</code>.</li>
+<li>En desarrollo, <code>StrictMode</code> llama a cada componente <strong>dos veces</strong> por render (los <code>console.log</code> del cuerpo salen dobles, el segundo atenuado). Es a propósito: si tu componente no es puro, se nota. En producción no pasa.</li>
+</ol>
+<hr />
+<h2 id="12-errores-comunes">12. Errores comunes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 18a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8"/></svg></span></h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Síntoma</th>
+<th>Arreglo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variable normal en vez de estado</td>
+<td>En consola cambia, en la página no</td>
+<td><code>useState</code></td>
+</tr>
+<tr>
+<td><code>push</code>, <code>splice</code> o asignar a un campo</td>
+<td>La página no cambia (o cambia tarde y mal)</td>
+<td>Array u objeto <strong>nuevo</strong>: <code>[...a, x]</code>, <code>filter</code>, <code>map</code>, <code>{ ...o }</code></td>
+</tr>
+<tr>
+<td><code>onClick={set(x)}</code></td>
+<td><em>Too many re-renders</em> o bucle infinito</td>
+<td><code>onClick={() =&gt; set(x)}</code></td>
+</tr>
+<tr>
+<td><code>console.log(estado)</code> justo después del <code>set</code></td>
+<td>Sale el valor viejo</td>
+<td>Es una foto: el nuevo valor llega en el siguiente render</td>
+</tr>
+<tr>
+<td><code>setN(n + 1)</code> varias veces</td>
+<td>Suma 1, no 3</td>
+<td><code>setN((v) =&gt; v + 1)</code></td>
+</tr>
+<tr>
+<td><code>useState</code> dentro de un <code>if</code></td>
+<td><em>Rendered more hooks than during the previous render</em></td>
+<td>Siempre arriba del componente</td>
+</tr>
+<tr>
+<td>Guardar el total o la lista filtrada en otro estado</td>
+<td>Se desincroniza</td>
+<td>Calcularlo (estado derivado)</td>
+</tr>
+<tr>
+<td>Estado en el hijo que necesitan dos</td>
+<td>El contador no se entera; se pierde al filtrar</td>
+<td>Levantarlo al padre y pasar <code>onAlgo</code></td>
+</tr>
+<tr>
+<td><code>value</code> sin <code>onChange</code></td>
+<td>No se puede escribir; aviso en la consola</td>
+<td>Añadir <code>onChange</code> (o usar <code>defaultValue</code>)</td>
+</tr>
+<tr>
+<td><code>selected</code> en una <code>&lt;option&gt;</code></td>
+<td>Aviso <em>Use the <code>defaultValue</code> or <code>value</code> props on <select></em></td>
+<td><code>value={estado}</code> en el <code>&lt;select&gt;</code></td>
+</tr>
+<tr>
+<td>Leer <code>e.target.value</code> en una casilla</td>
+<td>Vale siempre <code>"on"</code>: el estado no vuelve a <code>false</code></td>
+<td><code>checked={estado}</code> y <code>e.target.checked</code></td>
+</tr>
+<tr>
+<td>Un manejador para varios campos sin <code>...datos</code></td>
+<td>Al escribir en uno, los otros se vacían; aviso <em>controlled … to be uncontrolled</em></td>
+<td><code>setDatos({ ...datos, [e.target.name]: e.target.value })</code></td>
+</tr>
+<tr>
+<td>Sin <code>preventDefault</code> en <code>onSubmit</code></td>
+<td>La página se recarga y se pierde todo</td>
+<td><code>e.preventDefault()</code></td>
+</tr>
+<tr>
+<td>Regex sin <code>^</code> y <code>$</code></td>
+<td>Acepta textos que solo contienen un email</td>
+<td>Anclar el patrón</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-ejercicio-practico-guiado-mi-festival">13. Ejercicio práctico guiado: mi festival <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m10 17-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9m-6-6a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m7 0h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2"/></svg></span></h2>
+<p>Seguimos con el festival Brisa Sur de la UD7, ahora <strong>interactivo</strong>: elegir entradas, marcar grupos favoritos, buscar y apuntarse al boletín.</p>
+<p><img alt="Mi festival resuelto: buscador, lista de grupos con estrellas (Levante y Neón Atlántico marcados, «★ 2»), selector de 2 entradas con «Total: 90 €» y el boletín" src="../../assets/img/dwec-ud8-festival.png" /></p>
+<p><a class="md-button" href="../../assets/descargas/kit-dwec-ud8-laboratorio.zip"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></span> Descargar el kit del laboratorio</a></p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>npm<span class="w"> </span>install<span class="w">        </span><span class="c1"># 1 vez</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w">                               </span><span class="c1"># → http://localhost:5178</span>
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>comprobar<span class="w">   </span><span class="c1"># 0 de 19 al empezar</span>
+</code></pre></div>
+<ol>
+<li><strong><code>SelectorEntradas</code></strong> (estado local): 0 a 4 entradas con − y +, botones desactivados en los límites, «Total: N €» <strong>derivado</strong> y el aviso «Máximo 4 entradas por persona» (apartados 3, 4 y 6).</li>
+<li><strong>Favoritos</strong> (estado levantado): la tarjeta pinta ☆/★ con <code>aria-pressed</code> y avisa con <code>onAlternar(id)</code>; <code>App</code> guarda el array de ids sin mutarlo y el contador termina en «★ N» (apartados 5 y 7).</li>
+<li><strong>Buscador</strong> (input controlado): <code>value</code> + <code>onChange</code>, Escape lo vacía, y <code>App</code> pinta solo los grupos cuyo nombre o género contienen el texto, sin distinguir mayúsculas: «1 de 6 grupos» (apartados 6 y 8.1).</li>
+<li><strong>Boletín</strong> (formulario validado): <code>EMAIL</code> exportada, <code>noValidate</code>, <code>preventDefault</code>, error al salir del campo o al enviar, <code>role="alert"</code> + <code>aria-invalid</code>, y «¡Apuntado: …!» con el campo vacío (apartados 8.2–8.4).</li>
+<li><strong><code>useFavoritos</code></strong>: saca la lógica de los favoritos a un hook propio y haz que <code>App</code> lo use (apartado 9).</li>
+</ol>
+<div class="admonition success">
+<p class="admonition-title">Criterio de éxito</p>
+<p>19 de 19 en el comprobador, ningún aviso en la consola y, en ⚛️ Components, el estado de los favoritos <strong>solo</strong> en <code>App</code> (o en su hook).</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Si terminas</p>
+<ol>
+<li>Un botón «Solo favoritos» que alterne entre ver todos y ver solo los marcados (¿estado nuevo o derivado?).</li>
+<li>Un hook <code>useContador(inicial, min, max)</code> que devuelva <code>{ valor, sumar, restar }</code> y úsalo en <code>SelectorEntradas</code>.</li>
+</ol>
+</div>
+<hr />
+<h2 id="14-comprueba-lo-aprendido">14. Comprueba lo aprendido <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span></h2>
+<details class="question">
+<summary>1. ¿Por qué <code>let contador = 0; contador++</code> no cambia la página?</summary>
+<p>Porque cambiar una variable no avisa a React de que tiene que volver a pintar, y aunque lo hiciera, la función empieza de nuevo y la variable vuelve a 0. <code>useState</code> guarda el valor entre renders y su <code>set</code> pide el render.</p>
+</details>
+<details class="question">
+<summary>2. ¿Qué imprime el <code>console.log</code>? <code>setN(n + 1); console.log(n);</code> con <code>n</code> en 5</summary>
+<p><code>5</code>. El estado es una foto de ese render: <code>setN</code> no cambia <code>n</code>, pide un render nuevo en el que <code>n</code> valdrá 6.</p>
+</details>
+<details class="question">
+<summary>3. Tras <code>setN(n + 1); setN(n + 1);</code> con <code>n</code> en 0, ¿cuánto vale <code>n</code> en el siguiente render? ¿Y con <code>setN((v) =&gt; v + 1)</code> dos veces?</summary>
+<p>1 en el primer caso (las dos son «ponlo a 0 + 1»); 2 en el segundo (el actualizador recibe el valor más reciente).</p>
+</details>
+<details class="question">
+<summary>4. Un compañero hace <code>favoritos.push(id); setFavoritos(favoritos);</code> y no se ve nada. ¿Por qué?</summary>
+<p>Porque le pasa a React <strong>el mismo array</strong>: <code>Object.is</code> dice que no ha cambiado y React no repinta. Hay que crear uno nuevo: <code>setFavoritos([...favoritos, id])</code>.</p>
+</details>
+<details class="question">
+<summary>5. ¿Guardarías el total del carrito en un <code>useState</code>?</summary>
+<p>No: se calcula a partir de la cantidad (estado derivado). Guardarlo aparte obliga a mantener dos datos de acuerdo, y el día que se olvide uno, mienten.</p>
+</details>
+<details class="question">
+<summary>6. La tarjeta y el contador de favoritos necesitan saber qué grupos son favoritos. ¿Dónde va el estado?</summary>
+<p>En su padre común (<code>App</code>). Se lo pasa a la tarjeta como <code>favorito</code> y le da <code>onAlternar</code> para que avise; el contador lo calcula con <code>favoritos.length</code>.</p>
+</details>
+<details class="question">
+<summary>7. ¿Qué pasa si quitas <code>e.preventDefault()</code> del <code>onSubmit</code>?</summary>
+<p>El navegador hace el envío por defecto: recarga la página, y se pierde todo el estado.</p>
+</details>
+<details class="question">
+<summary>8. ¿Por qué <code>/[^\s@]+@[^\s@]+\.[a-z]{2,}/i</code> acepta <code>an a@correo.es</code>, con un espacio?</summary>
+<p>Porque sin <code>^</code> y <code>$</code> basta con que <strong>un trozo</strong> del texto cumpla el patrón (<code>a@correo.es</code> está dentro). Con anclas, todo el texto tiene que cumplirlo.</p>
+</details>
+<details class="question">
+<summary>9. ¿Dos componentes que llaman a <code>useFavoritos()</code> comparten los favoritos?</summary>
+<p>No: cada uno tiene su propio estado. Un hook propio comparte la <strong>lógica</strong>. Para compartir los <strong>datos</strong>, se levanta el estado o se usa Context (UD12).</p>
+</details>
+<details class="question">
+<summary>10. ¿Por qué <code>useState</code> no puede ir dentro de un <code>if</code>?</summary>
+<p>React identifica cada estado por el <strong>orden</strong> en que se llaman los hooks. Si un render llama a uno y el siguiente no, los demás se descuadran.</p>
+</details>
+<hr />
+<h2 id="15-glosario">15. Glosario <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.81 2C4.83 2.09 4 3 4 4v16c0 1.05.95 2 2 2h12c1.05 0 2-.95 2-2V4a2 2 0 0 0-2-2h-6v7L9.5 7.5 7 9V2H5.81M12 13h1a1 1 0 0 1 1 1v4h-1v-2h-1v2h-1v-4a1 1 0 0 1 1-1m0 1v1h1v-1zm3 1h3v1l-2 3h2v1h-3v-1l2-3h-2z"/></svg></span></h2>
+<table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Definición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Estado</strong></td>
+<td>Datos que un componente recuerda entre renders y que, al cambiar, hacen que se vuelva a pintar</td>
+</tr>
+<tr>
+<td><strong><code>useState</code></strong></td>
+<td>Hook que devuelve <code>[valor, setValor]</code>: el valor de este render y la función para cambiarlo</td>
+</tr>
+<tr>
+<td><strong>Hook</strong></td>
+<td>Función de React que empieza por <code>use</code> y solo se llama arriba del todo de un componente</td>
+</tr>
+<tr>
+<td><strong>Hook propio</strong></td>
+<td>Función tuya que empieza por <code>use</code> y usa otros hooks, para reutilizar lógica</td>
+</tr>
+<tr>
+<td><strong>Render</strong></td>
+<td>Llamada de React a tu componente para obtener el JSX con los datos actuales</td>
+</tr>
+<tr>
+<td><strong>Foto (<em>snapshot</em>)</strong></td>
+<td>El estado no cambia dentro de un render; el <code>set</code> pide uno nuevo</td>
+</tr>
+<tr>
+<td><strong>Actualizador</strong></td>
+<td>Función que se pasa al <code>set</code> (<code>v =&gt; v + 1</code>) para calcular a partir del valor más reciente</td>
+</tr>
+<tr>
+<td><strong>Batching</strong></td>
+<td>React agrupa los <code>set</code> de un mismo evento en un solo render</td>
+</tr>
+<tr>
+<td><strong>Inmutabilidad</strong></td>
+<td>No cambiar el estado: crear arrays u objetos nuevos con <code>...</code>, <code>map</code>, <code>filter</code></td>
+</tr>
+<tr>
+<td><strong>Estado derivado</strong></td>
+<td>Lo que se calcula a partir del estado o las props; no se guarda</td>
+</tr>
+<tr>
+<td><strong>Levantar el estado</strong></td>
+<td>Subirlo al padre común de quienes lo necesitan, que lo pasa por props</td>
+</tr>
+<tr>
+<td><strong>Evento sintético</strong></td>
+<td>Objeto evento de React, igual en todos los navegadores</td>
+</tr>
+<tr>
+<td><strong>Input controlado</strong></td>
+<td>Campo cuyo <code>value</code> lo manda el estado, actualizado con <code>onChange</code></td>
+</tr>
+<tr>
+<td><strong><code>preventDefault</code></strong></td>
+<td>Cancela la acción por defecto del navegador (recargar al enviar)</td>
+</tr>
+<tr>
+<td><strong>Expresión regular</strong></td>
+<td>Patrón que describe un texto; <code>regex.test(texto)</code> dice si lo cumple</td>
+</tr>
+<tr>
+<td><strong>Testing Library</strong></td>
+<td>Librería para probar componentes usándolos como una persona (roles, nombres, clics)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="16-resumen-y-conexion-con-la-siguiente-unidad">16. Resumen y conexión con la siguiente unidad <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></span></h2>
+<ul>
+<li>El <strong>estado</strong> (<code>useState</code>) es la memoria del componente: su <code>set</code> pide un render nuevo.</li>
+<li>El estado es <strong>una foto</strong>: para calcular a partir del anterior, el <strong>actualizador</strong>.</li>
+<li><strong>Nunca mutes</strong> el estado: arrays y objetos nuevos.</li>
+<li>Lo que se calcula, <strong>se calcula</strong> (estado derivado); lo que comparten varios, <strong>se levanta</strong> al padre, que pasa valores y funciones <code>onAlgo</code>.</li>
+<li>Formularios: <strong>inputs controlados</strong>, <code>onBlur</code>/<code>onSubmit</code> + <code>preventDefault</code>, <strong>regex</strong> ancladas y errores accesibles.</li>
+<li><strong>Hooks propios</strong> para reutilizar lógica; <strong>Testing Library</strong> para probarla.</li>
+</ul>
+<p><strong>Lo que viene:</strong> en la <strong>práctica del trimestre</strong> (Forja de héroes), los apartados A2 (subir de nivel) y A3 (el formulario para forjar un héroe, con su <code>&lt;select&gt;</code> de clases) son esta unidad aplicada; el avance del bloque A es el <strong>martes 22/12</strong>. Para practicar antes, la <strong>batería opcional de la UD8</strong> en «🏋️ Practicar». En la <strong>UD9</strong>, formularios que se leen del DOM, sin escribir un estado por campo.</p>
+<hr />
+<h2 id="17-referencias-y-fuentes">17. Referencias y fuentes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19 2-5 4.5v11l5-4.5zM6.5 5C4.55 5 2.45 5.4 1 6.5v14.66c0 .25.25.5.5.5.1 0 .15-.07.25-.07 1.35-.65 3.3-1.09 4.75-1.09 1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.31 4.75 1.06.1.05.15.03.25.03.25 0 .5-.25.5-.5V6.5c-.6-.45-1.25-.75-2-1V19c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V6.5C10.55 5.4 8.45 5 6.5 5"/></svg></span></h2>
+<ul>
+<li>React. <em>Adding Interactivity</em>: eventos, estado, render, actualizaciones en cola, objetos y arrays en el estado: <a href="https://react.dev/learn/adding-interactivity">react.dev/learn/adding-interactivity</a></li>
+<li>React. <em>Managing State</em>: estructura del estado, levantar el estado: <a href="https://react.dev/learn/managing-state">react.dev/learn/managing-state</a></li>
+<li>React. <em>Reusing Logic with Custom Hooks</em>: <a href="https://react.dev/learn/reusing-logic-with-custom-hooks">react.dev/learn/reusing-logic-with-custom-hooks</a></li>
+<li>React. Referencia de <code>useState</code> y de los eventos (<code>SyntheticEvent</code>): <a href="https://react.dev/reference/react/useState">react.dev/reference/react/useState</a> · <a href="https://react.dev/reference/react-dom/components/common">react.dev/reference/react-dom/components/common</a></li>
+<li>MDN. Expresiones regulares: <a href="https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Regular_expressions">developer.mozilla.org/es/docs/Web/JavaScript/Guide/Regular_expressions</a></li>
+<li>Testing Library. <em>React Testing Library</em> y <em>user-event</em>: <a href="https://testing-library.com/docs/react-testing-library/intro/">testing-library.com/docs/react-testing-library/intro</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/ud6-animaciones.js"></script>
+      
+        <script src="../../javascripts/mapas-dwec.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="https://unpkg.com/mermaid@10/dist/mermaid.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,3232 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../ud06/">
+      
+      
+        <link rel="next" href="../ud08/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>UD 7: React Core, JSX y Arquitectura Frontend (RA5) - Apuntes DWEC - Desarrollo Web en Entorno Cliente</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/ud6-animaciones.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/mapas-dwec.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/ud6-graficas.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ud-7-react-core-jsx-y-arquitectura-frontend-ra5" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="Apuntes DWEC - Desarrollo Web en Entorno Cliente" class="md-header__button md-logo" aria-label="Apuntes DWEC - Desarrollo Web en Entorno Cliente" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Apuntes DWEC - Desarrollo Web en Entorno Cliente
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              UD 7: React Core, JSX y Arquitectura Frontend (RA5)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Apuntes DWEC - Desarrollo Web en Entorno Cliente" class="md-nav__button md-logo" aria-label="Apuntes DWEC - Desarrollo Web en Entorno Cliente" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Apuntes DWEC - Desarrollo Web en Entorno Cliente
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../planificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planificación Docente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1.ª Evaluación
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1.ª Evaluación
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 1: Arquitecturas Web y Herramientas de Desarrollo (RA1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 2: Sintaxis, Tipos y Funciones (RA2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 3: Control de Flujo, Bucles y Arrays (RA2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 4: Objetos y Programación Orientada a Objetos (RA3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 5: DOM Nativo y Gestión de Eventos (RA4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 6: Asincronía y Almacenamiento (Storage/Vite) (RA4)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.ª Evaluación (React)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2.ª Evaluación (React)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 7: React Core, JSX y Arquitectura Frontend (RA5)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 7: React Core, JSX y Arquitectura Frontend (RA5)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-donde-estamos-del-dom-a-mano-a-describir-la-pagina" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Dónde estamos: del DOM a mano a describir la página
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-que-es-react-y-por-que" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Qué es React y por qué
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Qué es React y por qué">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-imperativo-frente-a-declarativo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1. Imperativo frente a declarativo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-como-lo-hace-el-dom-virtual-y-la-reconciliacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2. Cómo lo hace: el DOM virtual y la reconciliación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-libreria-no-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3. Librería, no framework
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-el-proyecto-vite-react-en-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. El proyecto: Vite + React en Docker
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. El proyecto: Vite + React en Docker">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-que-trae-el-proyecto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1. Qué trae el proyecto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-como-arranca-una-aplicacion-react" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2. Cómo arranca una aplicación React
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-jsx-html-dentro-de-javascript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. JSX: HTML dentro de JavaScript
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. JSX: HTML dentro de JavaScript">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-en-que-se-convierte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. En qué se convierte
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-las-reglas-de-jsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. Las reglas de JSX
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-llaves-meter-javascript-en-el-jsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3. Llaves: meter JavaScript en el JSX
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-jsx-te-protege-del-xss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4. JSX te protege del XSS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-componentes-funciones-que-devuelven-jsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Componentes: funciones que devuelven JSX
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-props-los-datos-que-recibe-un-componente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Props: los datos que recibe un componente
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Props: los datos que recibe un componente">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-que-se-puede-pasar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1. Qué se puede pasar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-valores-por-defecto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2. Valores por defecto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-las-props-son-de-solo-lectura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3. Las props son de solo lectura
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-children-y-composicion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. children y composición
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-renderizado-condicional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Renderizado condicional
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-listas-y-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Listas y key
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Listas y key">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-para-que-sirve-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1. ¿Para qué sirve key?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-filtrar-y-ordenar-antes-de-pintar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2. Filtrar y ordenar antes de pintar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-un-map-que-calcula-antes-de-devolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3. Un map que calcula antes de devolver
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-eventos-en-jsx-la-captura-desde-el-marcado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Eventos en JSX: la captura desde el marcado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-pensar-en-componentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Pensar en componentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-estilos-y-organizacion-de-carpetas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Estilos y organización de carpetas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. Estilos y organización de carpetas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121-css" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1. CSS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-carpetas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2. Carpetas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-verificar-la-consola-y-react-devtools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Verificar: la consola y React DevTools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-errores-comunes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Errores comunes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-ejercicio-practico-guiado-el-cartel-del-festival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Ejercicio práctico guiado: el cartel del festival
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-comprueba-lo-aprendido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Comprueba lo aprendido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-glosario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Glosario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#18-resumen-y-conexion-con-la-siguiente-unidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18. Resumen y conexión con la siguiente unidad
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#19-referencias-y-fuentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        19. Referencias y fuentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD 8: Eventos y estado con useState (RA5)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏋️ Practicar (con contraseña)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🏋️ Practicar (con contraseña)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Baterías de ejercicios
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Baterías de ejercicios
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud00-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🌱 UD0 · Programar desde cero
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud03-1-ejercicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD1–UD3 · Ejercicios de control de flujo, bucles y arrays
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud03-2-bateria-repaso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD1–UD3 · Repaso con comprobador
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud04-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD4 · Objetos y clases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud05-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD5 · DOM y eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud06-1-bateria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD6 · Asincronía y almacenamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Repaso Parcial 2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🎯 Repaso Parcial 2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud04-2-repaso-examen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD4 · Objetos y clases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud05-2-repaso-examen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD5 · DOM y eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ud06-2-repaso-examen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UD6 · Asincronía y almacenamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prácticas
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Prácticas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../practicas/p2-tablero/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P2 · Tablero de tareas (kanban)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia Tecnológica
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia Tecnológica
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://jmfiorisies.github.io/tech/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Árbol tecnológico completo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://jmfiorisies.github.io/tech/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://jmfiorisies.github.io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏠 Portal docente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-donde-estamos-del-dom-a-mano-a-describir-la-pagina" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Dónde estamos: del DOM a mano a describir la página
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-que-es-react-y-por-que" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Qué es React y por qué
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Qué es React y por qué">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-imperativo-frente-a-declarativo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1. Imperativo frente a declarativo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-como-lo-hace-el-dom-virtual-y-la-reconciliacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2. Cómo lo hace: el DOM virtual y la reconciliación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-libreria-no-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3. Librería, no framework
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-el-proyecto-vite-react-en-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. El proyecto: Vite + React en Docker
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. El proyecto: Vite + React en Docker">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-que-trae-el-proyecto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1. Qué trae el proyecto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-como-arranca-una-aplicacion-react" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2. Cómo arranca una aplicación React
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-jsx-html-dentro-de-javascript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. JSX: HTML dentro de JavaScript
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. JSX: HTML dentro de JavaScript">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-en-que-se-convierte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1. En qué se convierte
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-las-reglas-de-jsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2. Las reglas de JSX
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-llaves-meter-javascript-en-el-jsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3. Llaves: meter JavaScript en el JSX
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-jsx-te-protege-del-xss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4. JSX te protege del XSS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-componentes-funciones-que-devuelven-jsx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Componentes: funciones que devuelven JSX
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-props-los-datos-que-recibe-un-componente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Props: los datos que recibe un componente
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Props: los datos que recibe un componente">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-que-se-puede-pasar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1. Qué se puede pasar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-valores-por-defecto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2. Valores por defecto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-las-props-son-de-solo-lectura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3. Las props son de solo lectura
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-children-y-composicion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. children y composición
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-renderizado-condicional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Renderizado condicional
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-listas-y-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Listas y key
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Listas y key">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-para-que-sirve-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1. ¿Para qué sirve key?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-filtrar-y-ordenar-antes-de-pintar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2. Filtrar y ordenar antes de pintar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-un-map-que-calcula-antes-de-devolver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3. Un map que calcula antes de devolver
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-eventos-en-jsx-la-captura-desde-el-marcado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Eventos en JSX: la captura desde el marcado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-pensar-en-componentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Pensar en componentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-estilos-y-organizacion-de-carpetas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Estilos y organización de carpetas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12. Estilos y organización de carpetas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121-css" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1. CSS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122-carpetas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2. Carpetas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-verificar-la-consola-y-react-devtools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Verificar: la consola y React DevTools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-errores-comunes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. Errores comunes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-ejercicio-practico-guiado-el-cartel-del-festival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. Ejercicio práctico guiado: el cartel del festival
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-comprueba-lo-aprendido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. Comprueba lo aprendido
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-glosario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. Glosario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#18-resumen-y-conexion-con-la-siguiente-unidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18. Resumen y conexión con la siguiente unidad
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#19-referencias-y-fuentes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        19. Referencias y fuentes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="ud-7-react-core-jsx-y-arquitectura-frontend-ra5">UD 7: React Core, JSX y arquitectura frontend (RA5)</h1>
+<div class="presentacion">
+<p><span class="twemoji presentacion__icono"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3h8a2 2 0 0 1 2-2 2 2 0 0 1 2 2h8v2h-1v11h-5.75L17 22h-2l-1.75-6h-2.5L9 22H7l1.75-6H3V5H2zm3 2v9h14V5zm6.85 6.85a.5.5 0 0 1-.35.15.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5c.14 0 .26.06.35.15l1.4 1.39c.32.32.64.64.64.96s-.32.64-.64.96z"/></svg></span> <strong>Presentación de clase</strong> · la UD7 y la UD8 se dan juntas: 26 diapositivas</p>
+<p><a class="md-button md-button--primary" href="../../assets/presentaciones/DWEC-UD7-8.pdf" target="_blank"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9.5 8.5c0 .8-.7 1.5-1.5 1.5H7v2H5.5V9H8c.8 0 1.5.7 1.5 1.5zm5 2c0 .8-.7 1.5-1.5 1.5h-2.5V9H13c.8 0 1.5.7 1.5 1.5zm4-3H17v1h1.5V13H17v2h-1.5V9h3zm-6.5 0h1v3h-1zm-5 0h1v1H7z"/></svg></span> Abrir o descargar el PDF</a>
+<a class="md-button" href="../../assets/presentaciones/DWEC-UD7.pdf" target="_blank"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9.5 8.5c0 .8-.7 1.5-1.5 1.5H7v2H5.5V9H8c.8 0 1.5.7 1.5 1.5zm5 2c0 .8-.7 1.5-1.5 1.5h-2.5V9H13c.8 0 1.5.7 1.5 1.5zm4-3H17v1h1.5V13H17v2h-1.5V9h3zm-6.5 0h1v3h-1zm-5 0h1v1H7z"/></svg></span> Presentación ampliada de la UD7 (para consultar)</a></p>
+</div>
+<blockquote>
+<p><strong>Referencia Módulo DWEC:</strong> Resultado de Aprendizaje 5 (RA5), criterios a–d — Desarrolla aplicaciones Web interactivas integrando mecanismos de manejo de eventos: (a) posibilidades del lenguaje de marcas para capturar eventos, (b) gestión de eventos en el lenguaje, (c) tipos de eventos y (d) código que captura y usa eventos.</p>
+</blockquote>
+<hr />
+<h2 id="1-donde-estamos-del-dom-a-mano-a-describir-la-pagina">1. Dónde estamos: del DOM a mano a describir la página <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 15a3 3 0 0 1 3 3 3 3 0 0 1-3 3 2.99 2.99 0 0 1-2.83-2H14v-2h1.17c.41-1.17 1.52-2 2.83-2m0 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m0-9a1.43 1.43 0 0 0 1.43-1.43 1.43 1.43 0 1 0-2.86 0A1.43 1.43 0 0 0 18 8m0-5.43a4 4 0 0 1 4 4C22 9.56 18 14 18 14s-4-4.44-4-7.43a4 4 0 0 1 4-4M8.83 17H10v2H8.83A2.99 2.99 0 0 1 6 21a3 3 0 0 1-3-3c0-1.31.83-2.42 2-2.83V14h2v1.17c.85.3 1.53.98 1.83 1.83M6 17a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1M6 3a3 3 0 0 1 3 3c0 1.31-.83 2.42-2 2.83V10H5V8.83A2.99 2.99 0 0 1 3 6a3 3 0 0 1 3-3m0 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m5 14v-2h2v2zm-4-6H5v-2h2z"/></svg></span></h2>
+<table>
+<thead>
+<tr>
+<th>Unidad</th>
+<th>Qué aprendimos</th>
+<th>Qué aporta hoy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UD3</td>
+<td>Arrays: <code>map</code>, <code>filter</code>, <code>sort</code></td>
+<td>Pintar listas a partir de datos</td>
+</tr>
+<tr>
+<td>UD4</td>
+<td>Objetos, clases y módulos (<code>import</code>/<code>export</code>)</td>
+<td>Cada componente es un módulo</td>
+</tr>
+<tr>
+<td>UD5</td>
+<td>DOM y eventos <strong>a mano</strong>: <code>createElement</code>, <code>append</code>, <code>addEventListener</code></td>
+<td>Lo que React va a hacer <strong>por ti</strong></td>
+</tr>
+<tr>
+<td>UD6</td>
+<td>Asincronía, <code>localStorage</code> y Vite</td>
+<td>El mismo Vite, ahora con React</td>
+</tr>
+<tr>
+<td><strong>UD7 (hoy)</strong></td>
+<td><strong>React: JSX, componentes y props</strong></td>
+<td><strong>Describir la página a partir de los datos</strong></td>
+</tr>
+<tr>
+<td>UD8</td>
+<td>Eventos y estado con <code>useState</code></td>
+<td>Que la página cambie cuando el usuario actúa</td>
+</tr>
+</tbody>
+</table>
+<p>En la UD5 cada cambio en el modelo obligaba a <strong>repintar a mano</strong>: buscar el <code>ul</code>, vaciarlo, crear cada <code>li</code>, ponerle el texto, la clase y el listener… y no equivocarse en ningún paso. En una aplicación con decenas de listas, contadores y formularios, eso se vuelve inmanejable.</p>
+<p>La pregunta de la unidad: <strong>¿y si, en vez de dar las órdenes para cambiar la página, describo cómo tiene que ser la página para unos datos y dejo que alguien se encargue de los cambios?</strong> Eso es React.</p>
+<hr />
+<h2 id="2-que-es-react-y-por-que">2. Qué es React y por qué <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 10.11c1.03 0 1.87.84 1.87 1.89 0 1-.84 1.85-1.87 1.85S10.13 13 10.13 12c0-1.05.84-1.89 1.87-1.89M7.37 20c.63.38 2.01-.2 3.6-1.7-.52-.59-1.03-1.23-1.51-1.9a23 23 0 0 1-2.4-.36c-.51 2.14-.32 3.61.31 3.96m.71-5.74-.29-.51c-.11.29-.22.58-.29.86.27.06.57.11.88.16zm6.54-.76.81-1.5-.81-1.5c-.3-.53-.62-1-.91-1.47C13.17 9 12.6 9 12 9s-1.17 0-1.71.03c-.29.47-.61.94-.91 1.47L8.57 12l.81 1.5c.3.53.62 1 .91 1.47.54.03 1.11.03 1.71.03s1.17 0 1.71-.03c.29-.47.61-.94.91-1.47M12 6.78c-.19.22-.39.45-.59.72h1.18c-.2-.27-.4-.5-.59-.72m0 10.44c.19-.22.39-.45.59-.72h-1.18c.2.27.4.5.59.72M16.62 4c-.62-.38-2 .2-3.59 1.7.52.59 1.03 1.23 1.51 1.9.82.08 1.63.2 2.4.36.51-2.14.32-3.61-.32-3.96m-.7 5.74.29.51c.11-.29.22-.58.29-.86-.27-.06-.57-.11-.88-.16zm1.45-7.05c1.47.84 1.63 3.05 1.01 5.63 2.54.75 4.37 1.99 4.37 3.68s-1.83 2.93-4.37 3.68c.62 2.58.46 4.79-1.01 5.63-1.46.84-3.45-.12-5.37-1.95-1.92 1.83-3.91 2.79-5.38 1.95-1.46-.84-1.62-3.05-1-5.63-2.54-.75-4.37-1.99-4.37-3.68s1.83-2.93 4.37-3.68c-.62-2.58-.46-4.79 1-5.63 1.47-.84 3.46.12 5.38 1.95 1.92-1.83 3.91-2.79 5.37-1.95M17.08 12c.34.75.64 1.5.89 2.26 2.1-.63 3.28-1.53 3.28-2.26s-1.18-1.63-3.28-2.26c-.25.76-.55 1.51-.89 2.26M6.92 12c-.34-.75-.64-1.5-.89-2.26-2.1.63-3.28 1.53-3.28 2.26s1.18 1.63 3.28 2.26c.25-.76.55-1.51.89-2.26m9 2.26-.3.51c.31-.05.61-.1.88-.16-.07-.28-.18-.57-.29-.86zm-2.89 4.04c1.59 1.5 2.97 2.08 3.59 1.7.64-.35.83-1.82.32-3.96-.77.16-1.58.28-2.4.36-.48.67-.99 1.31-1.51 1.9M8.08 9.74l.3-.51c-.31.05-.61.1-.88.16.07.28.18.57.29.86zm2.89-4.04C9.38 4.2 8 3.62 7.37 4c-.63.35-.82 1.82-.31 3.96a23 23 0 0 1 2.4-.36c.48-.67.99-1.31 1.51-1.9"/></svg></span></h2>
+<p><strong>React</strong> es una <strong>librería</strong> de JavaScript para construir interfaces de usuario, creada por Meta (Facebook) en 2013 y de código abierto. No es un lenguaje nuevo: es JavaScript, con una forma de escribir el HTML dentro del código (JSX, apartado 4).</p>
+<h3 id="21-imperativo-frente-a-declarativo">2.1. Imperativo frente a declarativo</h3>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">UD5 · imperativo (cómo hacerlo)</label><label for="__tabbed_1_2">UD7 · declarativo (qué tiene que salir)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="c1">// Le digo al navegador CADA PASO</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ul</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">&quot;#grupos&quot;</span><span class="p">);</span>
+<span class="nx">ul</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">g</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">grupos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">li</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s2">&quot;li&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">li</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">g</span><span class="p">.</span><span class="nx">nombre</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">g</span><span class="p">.</span><span class="nx">cabeza</span><span class="p">)</span><span class="w"> </span><span class="nx">li</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s2">&quot;cabeza&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">ul</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">li</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="c1">// Describo el RESULTADO para estos datos</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">ListaGrupos</span><span class="p">({</span><span class="w"> </span><span class="nx">grupos</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">grupos</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">g</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">li</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">cabeza</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">&quot;cabeza&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">}&gt;{</span><span class="nx">g</span><span class="p">.</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">))}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>La idea que hay que llevarse de toda la unidad:</p>
+<div class="admonition info">
+<p class="admonition-title">La interfaz es una función de los datos</p>
+<p><strong>UI = f(datos).</strong> Un componente recibe datos y devuelve <strong>cómo tiene que verse</strong> la página para esos datos. Si los datos cambian (UD8), React vuelve a llamar a la función, compara el resultado nuevo con el anterior y <strong>toca en el DOM solo lo que ha cambiado</strong>. Tú nunca escribes <code>createElement</code> ni <code>append</code>.</p>
+</div>
+<h3 id="22-como-lo-hace-el-dom-virtual-y-la-reconciliacion">2.2. Cómo lo hace: el DOM virtual y la reconciliación</h3>
+<p>React no pinta directamente: cada componente devuelve una <strong>descripción</strong> de la página (objetos JavaScript ligeros, lo que se llama el <strong>DOM virtual</strong>). Cuando algo cambia:</p>
+<ol>
+<li><strong>Render:</strong> React llama otra vez a tus componentes y obtiene la descripción nueva.</li>
+<li><strong>Reconciliación:</strong> la compara con la anterior y calcula las diferencias.</li>
+<li><strong>Commit:</strong> aplica en el DOM real <strong>solo</strong> esas diferencias.</li>
+</ol>
+<pre class="mermaid"><code>flowchart LR
+    D["Datos&lt;br/&gt;(props, estado)"] --&gt; R["1 · Render&lt;br/&gt;tus componentes devuelven JSX"]
+    R --&gt; C["2 · Reconciliación&lt;br/&gt;¿qué ha cambiado?"]
+    C --&gt; M["3 · Commit&lt;br/&gt;React toca el DOM real"]</code></pre>
+<p>El motor que hace este trabajo se llama <strong>React Fiber</strong>; lo veremos por dentro en la UD10. Por ahora basta con saber que <strong>el DOM real es el mismo de la UD5</strong>: React lo maneja por ti.</p>
+<h3 id="23-libreria-no-framework">2.3. Librería, no framework</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>React</th>
+<th>Angular / Vue / Svelte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué es</td>
+<td>Librería: solo la <strong>vista</strong></td>
+<td>Frameworks: vista + rutas + formularios + …</td>
+</tr>
+<tr>
+<td>Lo demás</td>
+<td>Lo eliges tú: React Router (UD11), React Hook Form (UD9)…</td>
+<td>Viene incluido (Angular) o oficial (Vue)</td>
+</tr>
+<tr>
+<td>Lenguaje</td>
+<td>JavaScript + JSX</td>
+<td>TypeScript + plantillas (Angular), plantillas <code>.vue</code> (Vue)</td>
+</tr>
+</tbody>
+</table>
+<p>React es una de las librerías de interfaz más pedidas en las ofertas de <em>frontend</em>, y lo que aprendas (componentes, props, estado) se traslada casi igual a Vue o Svelte.</p>
+<hr />
+<h2 id="3-el-proyecto-vite-react-en-docker">3. El proyecto: Vite + React en Docker <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21.81 10.25c-.06-.04-.56-.43-1.64-.43-.28 0-.56.03-.84.08-.21-1.4-1.38-2.11-1.43-2.14l-.29-.17-.18.27c-.24.36-.43.77-.51 1.19-.2.8-.08 1.56.33 2.21-.49.28-1.29.35-1.46.35H2.62c-.34 0-.62.28-.62.63 0 1.15.18 2.3.58 3.38.45 1.19 1.13 2.07 2 2.61.98.6 2.59.94 4.42.94.79 0 1.61-.07 2.42-.22 1.12-.2 2.2-.59 3.19-1.16A8.3 8.3 0 0 0 16.78 16c1.05-1.17 1.67-2.5 2.12-3.65h.19c1.14 0 1.85-.46 2.24-.85.26-.24.45-.53.59-.87l.08-.24zm-17.96.99h1.76c.08 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16H3.85c-.09 0-.16.07-.16.16v1.58c.01.09.07.16.16.16m2.43 0h1.76c.08 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16H6.28c-.09 0-.16.07-.16.16v1.58c.01.09.07.16.16.16m2.47 0h1.75c.1 0 .17-.07.17-.16V9.5c0-.08-.06-.16-.17-.16H8.75c-.08 0-.15.07-.15.16v1.58c0 .09.06.16.15.16m2.44 0h1.77c.08 0 .15-.07.15-.16V9.5c0-.08-.06-.16-.15-.16h-1.77c-.08 0-.15.07-.15.16v1.58c0 .09.07.16.15.16M6.28 9h1.76c.08 0 .16-.09.16-.18V7.25c0-.09-.07-.16-.16-.16H6.28c-.09 0-.16.06-.16.16v1.57c.01.09.07.18.16.18m2.47 0h1.75c.1 0 .17-.09.17-.18V7.25c0-.09-.06-.16-.17-.16H8.75c-.08 0-.15.06-.15.16v1.57c0 .09.06.18.15.18m2.44 0h1.77c.08 0 .15-.09.15-.18V7.25c0-.09-.07-.16-.15-.16h-1.77c-.08 0-.15.06-.15.16v1.57c0 .09.07.18.15.18m0-2.28h1.77c.08 0 .15-.07.15-.16V5c0-.1-.07-.17-.15-.17h-1.77c-.08 0-.15.06-.15.17v1.56c0 .08.07.16.15.16m2.46 4.52h1.76c.09 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16h-1.76c-.08 0-.15.07-.15.16v1.58c0 .09.07.16.15.16"/></svg></span></h2>
+<p>Como en la UD6, <strong>en tu ordenador no se instala nada</strong>: Node, Vite y React viven en un contenedor. El proyecto de clase trae este <code>compose.yaml</code> (el mismo patrón que las baterías):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">node:22-alpine</span>
+<span class="w">    </span><span class="nt">init</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">working_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/app</span>
+<span class="w">    </span><span class="nt">entrypoint</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;node&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;docker/como-tu.mjs&quot;</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># las órdenes se ejecutan con TU usuario</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.:/app</span><span class="w">                                    </span><span class="c1"># tu carpeta, dentro del contenedor</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;5177:5173&quot;</span><span class="w">                               </span><span class="c1"># http://localhost:5177</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;npm&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;run&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;dev&quot;</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p>Las tres órdenes que vas a usar:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>npm<span class="w"> </span>install<span class="w">        </span><span class="c1"># la primera vez (con internet): descarga React, Vite…</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w">                               </span><span class="c1"># arranca Vite → http://localhost:5177 (Ctrl+C para parar)</span>
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>comprobar<span class="w">   </span><span class="c1"># el comprobador del laboratorio</span>
+</code></pre></div>
+<h3 id="31-que-trae-el-proyecto">3.1. Qué trae el proyecto</h3>
+<div class="highlight"><pre><span></span><code>dwec-ud7-laboratorio/
+├── compose.yaml          ← el entorno (no se toca)
+├── package.json          ← dependencias: react, react-dom, vite, @vitejs/plugin-react
+├── vite.config.js        ← activa el plugin de React (entiende JSX)
+├── index.html            ← UN div vacío: &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+└── src/
+    ├── main.jsx          ← el punto de entrada: monta &lt;App /&gt; en #root
+    ├── App.jsx           ← el componente raíz
+    ├── datos.js          ← los datos (un array de objetos)
+    ├── estilos.css       ← el aspecto
+    └── componentes/      ← un fichero por componente: Cabecera.jsx, TarjetaGrupo.jsx…
+</code></pre></div>
+<p>Las dependencias clave del <code>package.json</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Paquete</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>react</code></td>
+<td>El núcleo: componentes, JSX, hooks (UD8)</td>
+</tr>
+<tr>
+<td><code>react-dom</code></td>
+<td>El «puente» con el DOM del navegador (<code>createRoot</code>)</td>
+</tr>
+<tr>
+<td><code>vite</code></td>
+<td>El servidor de desarrollo y el empaquetado (<code>vite build</code>)</td>
+</tr>
+<tr>
+<td><code>@vitejs/plugin-react</code></td>
+<td>Enseña a Vite a entender JSX y recarga al guardar</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">¿Y para empezar un proyecto desde cero?</p>
+<p>Vite tiene una plantilla oficial de React: <code>docker run --rm -it -v "$PWD":/app -w /app node:22-alpine npm create vite@latest mi-app -- --template react</code>. Crea la misma estructura. En clase partimos siempre del kit, que ya trae el <code>compose.yaml</code>.</p>
+</div>
+<h3 id="32-como-arranca-una-aplicacion-react">3.2. Cómo arranca una aplicación React</h3>
+<pre class="mermaid"><code>flowchart LR
+    H["index.html&lt;br/&gt;&amp;lt;div id='root'&amp;gt;"] --&gt; M["src/main.jsx&lt;br/&gt;createRoot(#root).render(&amp;lt;App /&amp;gt;)"]
+    M --&gt; A["App.jsx&lt;br/&gt;&amp;lt;Cabecera /&amp;gt; &amp;lt;Cartel /&amp;gt;"]
+    A --&gt; C["Cartel → Escenario → ListaGrupos → TarjetaGrupo"]</code></pre>
+<div class="highlight"><span class="filename">src/main.jsx</span><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">StrictMode</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;react&quot;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRoot</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;react-dom/client&quot;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">App</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;./App.jsx&quot;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="s2">&quot;./estilos.css&quot;</span><span class="p">;</span><span class="w">                       </span><span class="c1">// Vite mete el CSS en la página</span>
+
+<span class="nx">createRoot</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s2">&quot;root&quot;</span><span class="p">)).</span><span class="nx">render</span><span class="p">(</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">App</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">  </span><span class="p">&lt;/</span><span class="nt">StrictMode</span><span class="p">&gt;,</span>
+<span class="p">);</span>
+</code></pre></div>
+<ul>
+<li><code>createRoot(elemento)</code> le dice a React <strong>dónde</strong> pintar. Es lo <strong>único</strong> que se busca con <code>getElementById</code> en toda la aplicación.</li>
+<li><code>.render(&lt;App /&gt;)</code> le dice <strong>qué</strong> pintar: el componente raíz. Desde ahí, cada componente pinta a sus hijos.</li>
+<li><code>&lt;StrictMode&gt;</code> activa comprobaciones extra <strong>solo en desarrollo</strong> (avisos de cosas peligrosas). No se ve en la página.</li>
+</ul>
+<hr />
+<h2 id="4-jsx-html-dentro-de-javascript">4. JSX: HTML dentro de JavaScript <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.6 16.6 4.6-4.6-4.6-4.6L16 6l6 6-6 6zm-5.2 0L4.8 12l4.6-4.6L8 6l-6 6 6 6z"/></svg></span></h2>
+<p><strong>JSX</strong> (<em>JavaScript XML</em>) es una extensión de la sintaxis de JavaScript que permite escribir etiquetas parecidas a HTML dentro del código. <strong>El navegador no entiende JSX</strong>: Vite (con su plugin) lo traduce a JavaScript normal antes de mandarlo.</p>
+<h3 id="41-en-que-se-convierte">4.1. En qué se convierte</h3>
+<p>Esto es lo que sale de verdad al compilar dos líneas de JSX (con el compilador que usa Vite 8):</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">h1</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;titulo&quot;</span><span class="p">&gt;</span><span class="nx">Hola</span><span class="w"> </span><span class="p">{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">h1</span><span class="p">&gt;;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">Tarjeta</span><span class="w"> </span><span class="na">nombre</span><span class="o">=</span><span class="s">&quot;Levante&quot;</span><span class="w"> </span><span class="na">cabeza</span><span class="o">=</span><span class="p">{</span><span class="kc">true</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1">// Lo que llega al navegador</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">_reactJsxRuntime</span><span class="p">.</span><span class="nx">jsxs</span><span class="p">(</span><span class="s2">&quot;h1&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">className</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;titulo&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">children</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;Hola &quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">nombre</span><span class="p">]</span>
+<span class="p">});</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">_reactJsxRuntime</span><span class="p">.</span><span class="nx">jsx</span><span class="p">(</span><span class="nx">Tarjeta</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Levante&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">cabeza</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Cada etiqueta es una <strong>llamada a una función</strong> que crea un objeto: el tipo (<code>"h1"</code> o el componente <code>Tarjeta</code>) y sus <strong>props</strong> (los atributos, y lo de dentro en <code>children</code>). Por eso:</p>
+<ul>
+<li>el JSX es una <strong>expresión</strong>: se puede guardar en una variable, devolver con <code>return</code> o meter en un array;</li>
+<li>los atributos son <strong>propiedades de un objeto</strong>, con sus nombres de JavaScript (<code>className</code>, no <code>class</code>).</li>
+</ul>
+<h3 id="42-las-reglas-de-jsx">4.2. Las reglas de JSX</h3>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Mal</th>
+<th>Bien</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un solo elemento raíz</td>
+<td><code>return &lt;h1/&gt;&lt;p/&gt;;</code></td>
+<td><code>return &lt;&gt;&lt;h1/&gt;&lt;p/&gt;&lt;/&gt;;</code></td>
+<td>Una función devuelve <strong>un</strong> valor. <code>&lt;&gt;…&lt;/&gt;</code> es un <strong>fragmento</strong>: agrupa sin añadir nada al DOM</td>
+</tr>
+<tr>
+<td>Todo se cierra</td>
+<td><code>&lt;img src="a.png"&gt;</code> · <code>&lt;br&gt;</code></td>
+<td><code>&lt;img src="a.png" /&gt;</code> · <code>&lt;br /&gt;</code></td>
+<td>JSX es XML: no hay etiquetas sin cerrar</td>
+</tr>
+<tr>
+<td><code>className</code> y <code>htmlFor</code></td>
+<td><code>&lt;p class="x"&gt;</code> · <code>&lt;label for="email"&gt;</code></td>
+<td><code>&lt;p className="x"&gt;</code> · <code>&lt;label htmlFor="email"&gt;</code></td>
+<td><code>class</code> y <code>for</code> son palabras reservadas de JavaScript</td>
+</tr>
+<tr>
+<td>Atributos en camelCase</td>
+<td><code>onclick</code> · <code>tabindex</code></td>
+<td><code>onClick</code> · <code>tabIndex</code></td>
+<td>Son propiedades del DOM (<code>elemento.tabIndex</code>)</td>
+</tr>
+<tr>
+<td><code>style</code> es un objeto</td>
+<td><code>style="font-size: 20px"</code></td>
+<td><code>style={{ fontSize: 20 }}</code></td>
+<td>Un objeto JS con propiedades camelCase; los números son píxeles</td>
+</tr>
+<tr>
+<td><code>{}</code> = expresión JavaScript</td>
+<td><code>{if (x) …}</code> · <code>{for …}</code></td>
+<td><code>{x ? … : …}</code> · <code>{lista.map(…)}</code></td>
+<td>Dentro de llaves solo caben <strong>expresiones</strong> (algo que da un valor), no sentencias</td>
+</tr>
+<tr>
+<td>Comentarios</td>
+<td><code>&lt;!-- nota --&gt;</code></td>
+<td><code>{/* nota */}</code></td>
+<td>Un comentario de JS dentro de llaves</td>
+</tr>
+</tbody>
+</table>
+<p><code>style</code> y <code>htmlFor</code> en la página real (salida de React):</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">&quot;email&quot;</span><span class="w"> </span><span class="na">style</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">fontSize</span><span class="o">:</span><span class="w"> </span><span class="mf">20</span><span class="p">,</span><span class="w"> </span><span class="nx">backgroundColor</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;gold&quot;</span><span class="w"> </span><span class="p">}}&gt;</span><span class="nx">Email</span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">&quot;email&quot;</span> <span class="na">style</span><span class="o">=</span><span class="s">&quot;font-size:20px;background-color:gold&quot;</span><span class="p">&gt;</span>Email<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+</code></pre></div>
+<h3 id="43-llaves-meter-javascript-en-el-jsx">4.3. Llaves: meter JavaScript en el JSX</h3>
+<p>Entre <code>{</code> y <code>}</code> puede ir <strong>cualquier expresión</strong>: una variable, una operación, una llamada, un ternario, un <code>map</code>…</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">festival</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Brisa Sur&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">dias</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">precio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">45</span><span class="p">;</span>
+
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">{</span><span class="nx">festival</span><span class="p">.</span><span class="nx">nombre</span><span class="p">}</span><span class="w"> </span><span class="nx">dura</span><span class="w"> </span><span class="p">{</span><span class="nx">festival</span><span class="p">.</span><span class="nx">dias</span><span class="p">}</span><span class="w"> </span><span class="nx">días</span><span class="w"> </span><span class="nx">y</span><span class="w"> </span><span class="nx">la</span><span class="w"> </span><span class="nx">entrada</span><span class="w"> </span><span class="nx">cuesta</span><span class="w"> </span><span class="p">{</span><span class="nx">precio</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1.21</span><span class="p">}</span><span class="w"> </span><span class="err">€</span><span class="w"> </span><span class="nx">con</span><span class="w"> </span><span class="nx">IVA</span><span class="p">.</span>
+<span class="w">  </span><span class="nx">Hoy</span><span class="w"> </span><span class="nx">es</span><span class="w"> </span><span class="p">{</span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toLocaleDateString</span><span class="p">(</span><span class="s2">&quot;es-ES&quot;</span><span class="p">)}.</span>
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Qué pinta React con cada tipo de valor (comprobado con <code>react-dom</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Valor entre llaves</th>
+<th>Se ve</th>
+<th>Ojo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"texto"</code>, <code>42</code></td>
+<td><code>texto</code>, <code>42</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td><strong><code>0</code></strong></td>
+<td>¡El cero sí se pinta! (apartado 8)</td>
+</tr>
+<tr>
+<td><code>true</code>, <code>false</code>, <code>null</code>, <code>undefined</code></td>
+<td>nada</td>
+<td>Por eso sirven para «no pintar nada»</td>
+</tr>
+<tr>
+<td>Un array de JSX</td>
+<td>cada elemento</td>
+<td>Así se pintan las listas (apartado 9)</td>
+</tr>
+<tr>
+<td>Un objeto <code>{…}</code></td>
+<td>💥 error</td>
+<td><em>Objects are not valid as a React child</em>: pinta sus propiedades, no el objeto</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-jsx-te-protege-del-xss">4.4. JSX te protege del XSS</h3>
+<p>En la UD5 vimos que meter datos del usuario con <code>innerHTML</code> abre la puerta a inyectar código (XSS). En JSX, <strong>todo lo que va entre llaves se escapa</strong>: se pinta como texto, nunca como HTML.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">nombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;&lt;img src=x onerror=alert(1)&gt;&quot;</span><span class="p">;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="ni">&amp;lt;</span>img src=x onerror=alert(1)<span class="ni">&amp;gt;</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>      ← salida real: se ve el texto, no se ejecuta nada
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">La única puerta trasera</p>
+<p>React tiene <code>dangerouslySetInnerHTML={{ __html: … }}</code>. El nombre ya lo dice: <strong>peligroso</strong>. En este módulo no se usa nunca con datos del usuario.</p>
+</div>
+<hr />
+<h2 id="5-componentes-funciones-que-devuelven-jsx">5. Componentes: funciones que devuelven JSX <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5A2.5 2.5 0 0 0 10.5 1 2.5 2.5 0 0 0 8 3.5V5H4a2 2 0 0 0-2 2v3.8h1.5c1.5 0 2.7 1.2 2.7 2.7S5 16.2 3.5 16.2H2V20a2 2 0 0 0 2 2h3.8v-1.5c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5"/></svg></span></h2>
+<p>Un <strong>componente</strong> es una <strong>función de JavaScript</strong> que devuelve JSX. Es la pieza básica de React: una parte de la página con nombre propio, que se puede reutilizar.</p>
+<div class="highlight"><span class="filename">src/componentes/Cabecera.jsx</span><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">Cabecera</span><span class="p">({</span><span class="w"> </span><span class="nx">nombre</span><span class="p">,</span><span class="w"> </span><span class="nx">fechas</span><span class="p">,</span><span class="w"> </span><span class="nx">lugar</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">header</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;cabecera&quot;</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">Festival</span><span class="w"> </span><span class="p">{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">fechas</span><span class="p">}</span><span class="w"> </span><span class="err">·</span><span class="w"> </span><span class="p">{</span><span class="nx">lugar</span><span class="p">}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Y se <strong>usa</strong> como si fuera una etiqueta nueva:</p>
+<div class="highlight"><span class="filename">src/App.jsx</span><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="nx">Cabecera</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;./componentes/Cabecera.jsx&quot;</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">App</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">Cabecera</span><span class="w"> </span><span class="na">nombre</span><span class="o">=</span><span class="s">&quot;Brisa Sur&quot;</span><span class="w"> </span><span class="na">fechas</span><span class="o">=</span><span class="s">&quot;17 y 18 de julio&quot;</span><span class="w"> </span><span class="na">lugar</span><span class="o">=</span><span class="s">&quot;Cádiz&quot;</span><span class="w"> </span><span class="p">/&gt;;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Las reglas:</p>
+<ol>
+<li><strong>Nombre con mayúscula</strong> (<code>Cabecera</code>, <code>TarjetaGrupo</code>). Con minúscula, React cree que es una etiqueta HTML: <code>&lt;cabecera&gt;</code> pinta un elemento <code>&lt;cabecera&gt;</code> desconocido y no llama a tu función.</li>
+<li><strong>Devuelve JSX</strong> (o <code>null</code> si no hay nada que pintar).</li>
+<li><strong>Un componente por fichero</strong>, con el mismo nombre (<code>TarjetaGrupo.jsx</code>), exportado con <code>export default</code> e importado donde se use (los <strong>módulos ES</strong> de la UD4).</li>
+<li><strong>Es una función pura</strong> respecto a sus props: con los mismos datos, devuelve siempre lo mismo y <strong>no cambia nada de fuera</strong> (ni variables globales, ni el DOM, ni los arrays que recibe).</li>
+<li><strong>Nunca se define un componente dentro de otro</strong>: cada vez que el de fuera se pinta, el de dentro sería una función nueva y React lo destruiría y crearía otra vez.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">¿Clases?</p>
+<p>React también admite componentes escritos como <strong>clases</strong> (<code>class X extends React.Component</code>), los de antes de 2019. Hoy no se usan en código nuevo: todo es con funciones y <em>hooks</em> (UD8). Si los ves en un proyecto antiguo, la idea es la misma.</p>
+</div>
+<hr />
+<h2 id="6-props-los-datos-que-recibe-un-componente">6. Props: los datos que recibe un componente <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.41 11.58-9-9C12.04 2.21 11.53 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .53.21 1.04.59 1.41l.41.4c.9-.54 1.94-.81 3-.81 3.31 0 6 2.69 6 6 0 1.06-.28 2.09-.82 3l.4.4c.37.38.89.6 1.42.6s1.04-.21 1.41-.59l7-7c.38-.37.59-.88.59-1.41s-.21-1.04-.59-1.42M5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7M6 17H2v2h4v2l3-3-3-3z"/></svg></span></h2>
+<p>Las <strong>props</strong> (<em>properties</em>) son los <strong>parámetros</strong> de un componente: los datos que le pasa su padre. Se escriben como atributos y llegan <strong>todas juntas en un objeto</strong>.</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">TarjetaGrupo</span><span class="w"> </span><span class="na">nombre</span><span class="o">=</span><span class="s">&quot;Levante&quot;</span><span class="w"> </span><span class="na">genero</span><span class="o">=</span><span class="s">&quot;Rock&quot;</span><span class="w"> </span><span class="na">hora</span><span class="o">=</span><span class="s">&quot;23:30&quot;</span><span class="w"> </span><span class="na">cabeza</span><span class="o">=</span><span class="p">{</span><span class="kc">true</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1">// Lo que recibe la función: UN objeto</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">TarjetaGrupo</span><span class="p">(</span><span class="nx">props</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">props</span><span class="p">);</span><span class="w"> </span><span class="c1">// { nombre: &quot;Levante&quot;, genero: &quot;Rock&quot;, hora: &quot;23:30&quot;, cabeza: true }</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;{</span><span class="nx">props</span><span class="p">.</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">h3</span><span class="p">&gt;;</span>
+<span class="p">}</span>
+
+<span class="c1">// Lo habitual: desestructurar en la propia firma (UD2)</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">TarjetaGrupo</span><span class="p">({</span><span class="w"> </span><span class="nx">nombre</span><span class="p">,</span><span class="w"> </span><span class="nx">genero</span><span class="p">,</span><span class="w"> </span><span class="nx">hora</span><span class="p">,</span><span class="w"> </span><span class="nx">cabeza</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">h3</span><span class="p">&gt;;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="61-que-se-puede-pasar">6.1. Qué se puede pasar</h3>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Cómo se escribe</th>
+<th>Llega como</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Texto</td>
+<td><code>nombre="Levante"</code></td>
+<td><code>"Levante"</code></td>
+</tr>
+<tr>
+<td>Número</td>
+<td><code>aforo={1500}</code></td>
+<td><code>1500</code> (con comillas, <code>aforo="1500"</code> sería un string)</td>
+</tr>
+<tr>
+<td>Booleano</td>
+<td><code>cabeza={true}</code> o solo <code>cabeza</code></td>
+<td><code>true</code> (sin poner nada, <code>undefined</code>)</td>
+</tr>
+<tr>
+<td>Objeto o array</td>
+<td><code>grupo={g}</code> · <code>grupos={GRUPOS}</code></td>
+<td>la referencia al mismo objeto</td>
+</tr>
+<tr>
+<td>Función</td>
+<td><code>alPulsar={avisar}</code></td>
+<td>la función (apartado 10 y UD8)</td>
+</tr>
+<tr>
+<td>Todo un objeto</td>
+<td><code>{...g}</code></td>
+<td>cada propiedad de <code>g</code> como una prop</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-valores-por-defecto">6.2. Valores por defecto</h3>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">Insignia</span><span class="p">({</span><span class="w"> </span><span class="nx">texto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Novedad&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;naranja&quot;</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">span</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="sb">`insignia insignia--</span><span class="si">${</span><span class="nx">color</span><span class="si">}</span><span class="sb">`</span><span class="p">}&gt;{</span><span class="nx">texto</span><span class="p">}&lt;/</span><span class="nt">span</span><span class="p">&gt;;</span>
+<span class="p">}</span>
+<span class="p">&lt;</span><span class="nt">Insignia</span><span class="w"> </span><span class="p">/&gt;</span><span class="w">                 </span><span class="c1">// «Novedad», naranja</span>
+<span class="p">&lt;</span><span class="nt">Insignia</span><span class="w"> </span><span class="na">texto</span><span class="o">=</span><span class="s">&quot;Agotado&quot;</span><span class="w"> </span><span class="p">/&gt;</span><span class="w"> </span><span class="c1">// «Agotado», naranja</span>
+</code></pre></div>
+<h3 id="63-las-props-son-de-solo-lectura">6.3. Las props son de solo lectura</h3>
+<p>Un componente <strong>nunca cambia sus props</strong>. Son del padre: si el hijo las modificara, padre e hijo dejarían de estar de acuerdo sobre los datos. En React los datos <strong>bajan</strong> de padres a hijos (<em>flujo unidireccional</em>), y cuando algo tiene que cambiar se hace con <strong>estado</strong> (UD8).</p>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">Tarjeta</span><span class="p">({</span><span class="w"> </span><span class="nx">grupo</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">grupo</span><span class="p">.</span><span class="nx">nombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">grupo</span><span class="p">.</span><span class="nx">nombre</span><span class="p">.</span><span class="nx">toUpperCase</span><span class="p">();</span><span class="w">   </span><span class="c1">// ❌ cambias un objeto del padre</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;{</span><span class="nx">grupo</span><span class="p">.</span><span class="nx">nombre</span><span class="p">.</span><span class="nx">toUpperCase</span><span class="p">()}&lt;/</span><span class="nt">h3</span><span class="p">&gt;;</span><span class="w"> </span><span class="c1">// ✅ calculas, sin tocar nada</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">La trampa típica: <code>sort</code> sobre una prop</p>
+<p><code>grupos.sort(…)</code> ordena <strong>el mismo array</strong> que te ha pasado el padre (lo cambia en el sitio, UD3). Para ordenar sin tocar el original: <code>grupos.toSorted(…)</code> o <code>[...grupos].sort(…)</code>. El comprobador del laboratorio te pasa arrays <strong>congelados</strong> (<code>Object.freeze</code>) para pillarlo.</p>
+</div>
+<hr />
+<h2 id="7-children-y-composicion">7. <code>children</code> y composición <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 5v2h-4V5zM9 5v6H5V5zm10 8v6h-4v-6zM9 17v2H5v-2zM21 3h-8v6h8zM11 3H3v10h8zm10 8h-8v10h8zm-10 4H3v6h8z"/></svg></span></h2>
+<p>Lo que escribes <strong>entre</strong> la etiqueta de apertura y la de cierre de un componente le llega en una prop especial: <strong><code>children</code></strong>.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">Escenario</span><span class="p">({</span><span class="w"> </span><span class="nx">nombre</span><span class="p">,</span><span class="w"> </span><span class="nx">children</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">section</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;escenario&quot;</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">children</span><span class="p">}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">&lt;</span><span class="nt">Escenario</span><span class="w"> </span><span class="na">nombre</span><span class="o">=</span><span class="s">&quot;Escenario Mar&quot;</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">Abre</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="nx">las</span><span class="w"> </span><span class="mf">19</span><span class="o">:</span><span class="mo">00</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">ListaGrupos</span><span class="w"> </span><span class="na">grupos</span><span class="o">=</span><span class="p">{</span><span class="nx">delMar</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nt">Escenario</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Así se hacen <strong>componentes contenedor</strong> (una tarjeta, un panel, un modal, un diseño de página) que no saben qué van a llevar dentro. <strong>Componer</strong> es construir piezas grandes juntando piezas pequeñas, como con las etiquetas HTML: es la forma de reutilizar en React (no la herencia de clases de la UD4).</p>
+<hr />
+<h2 id="8-renderizado-condicional">8. Renderizado condicional <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14 4 2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4M10 4H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3"/></svg></span></h2>
+<p>Pintar una cosa u otra según los datos. Como en JSX solo caben expresiones, hay tres formas:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 1 · if con return temprano: para casos completos</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">ListaGrupos</span><span class="p">({</span><span class="w"> </span><span class="nx">grupos</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">grupos</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;vacio&quot;</span><span class="p">&gt;</span><span class="nx">No</span><span class="w"> </span><span class="nx">hay</span><span class="w"> </span><span class="nx">grupos</span><span class="w"> </span><span class="nx">todavía</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span><span class="err">…</span><span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;;</span>
+<span class="p">}</span>
+
+<span class="c1">// 2 · Ternario: una cosa u OTRA</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;{</span><span class="nx">agotado</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">&quot;Entradas agotadas&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="sb">`Quedan </span><span class="si">${</span><span class="nx">quedan</span><span class="si">}</span><span class="sb"> entradas`</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">article</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">cabeza</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">&quot;tarjeta tarjeta--cabeza&quot;</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;tarjeta&quot;</span><span class="p">}&gt;</span>
+
+<span class="c1">// 3 · &amp;&amp; : algo o NADA</span>
+<span class="p">{</span><span class="nx">cabeza</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">span</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;insignia&quot;</span><span class="p">&gt;</span><span class="nx">Cabeza</span><span class="w"> </span><span class="nx">de</span><span class="w"> </span><span class="nx">cartel</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;}</span>
+</code></pre></div>
+<p><code>a &amp;&amp; b</code> devuelve <code>a</code> si es falso y <code>b</code> si es verdadero. Si <code>a</code> es <code>false</code>, React no pinta nada. Pero:</p>
+<div class="admonition warning">
+<p class="admonition-title">La trampa del 0</p>
+<p><code>{grupos.length &amp;&amp; &lt;ul&gt;…&lt;/ul&gt;}</code> con el array vacío da <code>0</code>, y <strong>React pinta el <code>0</code></strong> (comprobado: <code>&lt;p&gt;0&lt;/p&gt;</code>). Para números, compara siempre: <code>{grupos.length &gt; 0 &amp;&amp; &lt;ul&gt;…&lt;/ul&gt;}</code>.</p>
+</div>
+<p>Devolver <code>null</code> desde un componente hace que no pinte nada:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">AvisoLluvia</span><span class="p">({</span><span class="w"> </span><span class="nx">lluvia</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">lluvia</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;aviso&quot;</span><span class="p">&gt;</span><span class="err">☔</span><span class="w"> </span><span class="nx">Se</span><span class="w"> </span><span class="nx">recomienda</span><span class="w"> </span><span class="nx">chubasquero</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;;</span>
+<span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="9-listas-y-key">9. Listas y <code>key</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg></span></h2>
+<p>Para pintar una lista se transforma el <strong>array de datos</strong> en un <strong>array de JSX</strong> con <code>map</code> (UD3), y React pinta cada elemento:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">ListaGrupos</span><span class="p">({</span><span class="w"> </span><span class="nx">grupos</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">ul</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">&quot;lista-grupos&quot;</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">grupos</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">g</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">li</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">id</span><span class="p">}&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">TarjetaGrupo</span><span class="w"> </span><span class="na">nombre</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">nombre</span><span class="p">}</span><span class="w"> </span><span class="na">genero</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">genero</span><span class="p">}</span><span class="w"> </span><span class="na">hora</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">hora</span><span class="p">}</span><span class="w"> </span><span class="na">cabeza</span><span class="o">=</span><span class="p">{</span><span class="nx">g</span><span class="p">.</span><span class="nx">cabeza</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">))}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="91-para-que-sirve-key">9.1. ¿Para qué sirve <code>key</code>?</h3>
+<p>Cuando la lista cambia (UD8: se añade, se borra, se reordena), React necesita saber <strong>qué elemento es cuál</strong> entre un render y el siguiente, para mover o borrar solo lo necesario y no confundir el estado de uno con el de otro. La <code>key</code> es su <strong>DNI</strong>.</p>
+<ul>
+<li>Va en el elemento <strong>que devuelve el <code>map</code></strong> (aquí, el <code>li</code>), no dentro.</li>
+<li>Tiene que ser <strong>única entre hermanos</strong> y <strong>estable</strong>: el <code>id</code> del dato.</li>
+<li><strong>El índice</strong> (<code>map((g, i) =&gt; &lt;li key={i}&gt;</code>) solo vale si la lista nunca se reordena ni se borra nada: si borras el primero, todos cambian de índice y React confunde los elementos.</li>
+<li><code>Math.random()</code> <strong>nunca</strong>: cambia en cada render y React lo rehace todo.</li>
+</ul>
+<p>Si se te olvida, React avisa en la consola del navegador (F12) con este mensaje:</p>
+<div class="highlight"><pre><span></span><code>Each child in a list should have a unique &quot;key&quot; prop.
+Check the render method of `ListaGrupos`.
+</code></pre></div>
+<h3 id="92-filtrar-y-ordenar-antes-de-pintar">9.2. Filtrar y ordenar antes de pintar</h3>
+<p>Lo que no se pinta se quita <strong>antes</strong>, con los métodos de array de la UD3, sin tocar el original:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">delMar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">grupos</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">g</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">g</span><span class="p">.</span><span class="nx">escenario</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;Escenario Mar&quot;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">porHora</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">delMar</span><span class="p">.</span><span class="nx">toSorted</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">hora</span><span class="p">.</span><span class="nx">localeCompare</span><span class="p">(</span><span class="nx">b</span><span class="p">.</span><span class="nx">hora</span><span class="p">));</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">escenarios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">(</span><span class="nx">grupos</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">g</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">g</span><span class="p">.</span><span class="nx">escenario</span><span class="p">))];</span><span class="w"> </span><span class="c1">// nombres sin repetir (UD4)</span>
+</code></pre></div>
+<h3 id="93-un-map-que-calcula-antes-de-devolver">9.3. Un <code>map</code> que calcula antes de devolver</h3>
+<p>Hasta ahora, cada <code>map</code> devolvía el JSX directamente, con paréntesis: <code>grupos.map((g) =&gt; (&lt;li&gt;…&lt;/li&gt;))</code>. A veces, para
+cada elemento, primero hay que <strong>calcular algo</strong> y después devolver el JSX. Por ejemplo, para pintar una sección por
+escenario con solo los grupos de ese escenario. Entonces la flecha lleva <strong>llaves</strong> y, dentro, un <strong><code>return</code></strong>, como
+cualquier función:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">{</span><span class="nx">escenarios</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">nombre</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">suyos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">grupos</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">g</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">g</span><span class="p">.</span><span class="nx">escenario</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">nombre</span><span class="p">);</span><span class="w">   </span><span class="c1">// 1 · calculas</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="w">                                                       </span><span class="c1">// 2 · devuelves</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">section</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">nombre</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;{</span><span class="nx">nombre</span><span class="p">}&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;{</span><span class="nx">suyos</span><span class="p">.</span><span class="nx">length</span><span class="p">}</span><span class="w"> </span><span class="nx">grupos</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">})}</span>
+<span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Con <code>escenarios = ["Escenario Mar", "Carpa Poniente"]</code> salen dos <code>section</code>, cada una con su número de grupos. La <code>key</code>
+va en la <code>section</code>, que es lo que devuelve este <code>map</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">El error típico: llaves sin <code>return</code></p>
+<p>Si escribes <code>escenarios.map((nombre) =&gt; { &lt;section&gt;…&lt;/section&gt; })</code>, con llaves y sin <code>return</code>, la flecha no
+devuelve nada: cada elemento es <code>undefined</code> y <strong>no se pinta nada</strong>, sin ningún error en la consola. Con llaves,
+siempre <code>return</code>; sin nada que calcular, mejor paréntesis.</p>
+</div>
+<hr />
+<h2 id="10-eventos-en-jsx-la-captura-desde-el-marcado">10. Eventos en JSX: la captura desde el marcado <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 9a1 1 0 0 1 1-1 1 1 0 0 1 1 1v4.47l1.21.13 4.94 2.19c.53.24.85.77.85 1.35v4.36c-.03.82-.68 1.47-1.5 1.5H11c-.38 0-.74-.15-1-.43l-4.9-4.2.74-.77c.19-.21.46-.32.74-.32h.22L10 19zm1-4a4 4 0 0 1 4 4c0 1.5-.8 2.77-2 3.46v-1.22c.61-.55 1-1.35 1-2.24a3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .89.39 1.69 1 2.24v1.22C7.8 11.77 7 10.5 7 9a4 4 0 0 1 4-4"/></svg></span></h2>
+<p>En la UD5 los eventos se enganchaban con <code>addEventListener</code> <strong>después</strong> de crear el elemento. En JSX el manejador se declara <strong>en el propio marcado</strong>, como un atributo: es el lenguaje de marcas el que dice qué evento se captura (criterio a del RA5).</p>
+<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">BotonEntradas</span><span class="p">({</span><span class="w"> </span><span class="nx">grupo</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">avisar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">alert</span><span class="p">(</span><span class="sb">`Has pedido entradas para </span><span class="si">${</span><span class="nx">grupo</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">&quot;button&quot;</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{</span><span class="nx">avisar</span><span class="p">}&gt;</span><span class="nx">Quiero</span><span class="w"> </span><span class="nx">entradas</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;;</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>UD5 (DOM)</th>
+<th>UD7 (JSX)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boton.addEventListener("click", avisar)</code></td>
+<td><code>&lt;button onClick={avisar}&gt;</code></td>
+</tr>
+<tr>
+<td>nombre del evento en minúscula y entre comillas</td>
+<td><code>on</code> + evento en camelCase</td>
+</tr>
+<tr>
+<td>hay que buscar el elemento y quitar el listener</td>
+<td>React lo engancha y lo quita solo</td>
+</tr>
+<tr>
+<td><code>event</code> del navegador</td>
+<td><code>event</code> <strong>sintético</strong> de React (UD8): las mismas propiedades, igual en todos los navegadores</td>
+</tr>
+</tbody>
+</table>
+<p>Los tipos de eventos más usados (criterio c):</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Eventos JSX</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ratón</td>
+<td><code>onClick</code>, <code>onDoubleClick</code>, <code>onMouseEnter</code>, <code>onMouseLeave</code></td>
+<td>Pulsar, pasar por encima</td>
+</tr>
+<tr>
+<td>Teclado</td>
+<td><code>onKeyDown</code>, <code>onKeyUp</code></td>
+<td>Atajos, Escape para cerrar</td>
+</tr>
+<tr>
+<td>Formulario</td>
+<td><code>onChange</code>, <code>onInput</code>, <code>onSubmit</code>, <code>onFocus</code>, <code>onBlur</code></td>
+<td>Escribir, enviar, entrar y salir de un campo</td>
+</tr>
+<tr>
+<td>Otros</td>
+<td><code>onScroll</code>, <code>onLoad</code> (img), <code>onError</code> (img)</td>
+<td>Desplazarse, imagen cargada o rota</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">La trampa típica: <code>onClick={avisar()}</code></p>
+<p>Con paréntesis <strong>llamas</strong> a la función mientras se pinta la página (salta el <code>alert</code> nada más cargar) y le pasas a <code>onClick</code> lo que devuelva (<code>undefined</code>). Se pasa la función <strong>sin llamarla</strong>: <code>onClick={avisar}</code>. Si necesitas pasarle datos, envuélvela en una flecha: <code>onClick={() =&gt; reservar(g.id)}</code>.</p>
+</div>
+<p>En esta unidad los eventos solo <strong>avisan</strong> (un <code>alert</code>, un <code>console.log</code>): para que el clic <strong>cambie lo que se ve</strong> hace falta <strong>estado</strong>, y eso es la UD8.</p>
+<hr />
+<h2 id="11-pensar-en-componentes">11. Pensar en componentes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1a2.5 2.5 0 0 0-2.5 2.5A2.5 2.5 0 0 0 11 5.79V7H7a2 2 0 0 0-2 2v.71A2.5 2.5 0 0 0 3.5 12 2.5 2.5 0 0 0 5 14.29V15H4a2 2 0 0 0-2 2v1.21A2.5 2.5 0 0 0 .5 20.5 2.5 2.5 0 0 0 3 23a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 4 18.21V17h4v1.21a2.5 2.5 0 0 0-1.5 2.29A2.5 2.5 0 0 0 9 23a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-1.5-2.29V17a2 2 0 0 0-2-2H7v-.71A2.5 2.5 0 0 0 8.5 12 2.5 2.5 0 0 0 7 9.71V9h10v.71A2.5 2.5 0 0 0 15.5 12a2.5 2.5 0 0 0 1.5 2.29V15h-1a2 2 0 0 0-2 2v1.21a2.5 2.5 0 0 0-1.5 2.29A2.5 2.5 0 0 0 15 23a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-1.5-2.29V17h4v1.21a2.5 2.5 0 0 0-1.5 2.29A2.5 2.5 0 0 0 21 23a2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-1.5-2.29V17a2 2 0 0 0-2-2h-1v-.71A2.5 2.5 0 0 0 20.5 12 2.5 2.5 0 0 0 19 9.71V9a2 2 0 0 0-2-2h-4V5.79a2.5 2.5 0 0 0 1.5-2.29A2.5 2.5 0 0 0 12 1m0 1.5a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1M6 11a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m12 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1M3 19.5a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1"/></svg></span></h2>
+<p>Antes de escribir código, se <strong>descompone la maqueta en un árbol de componentes</strong>. La guía oficial de React lo llama <em>Thinking in React</em>:</p>
+<ol>
+<li><strong>Dibuja cajas</strong> sobre la maqueta: cada caja con una responsabilidad es un componente.</li>
+<li><strong>Ponles nombre</strong> y ordénalas en un <strong>árbol</strong> (quién contiene a quién).</li>
+<li><strong>Decide dónde viven los datos</strong>: arriba (en <code>App</code> o en quien los necesite), y <strong>bajan</strong> por props.</li>
+<li><strong>Construye de abajo arriba</strong>: primero la hoja más simple (<code>TarjetaGrupo</code>), luego quien la usa.</li>
+</ol>
+<p>El cartel del laboratorio, como árbol:</p>
+<pre class="mermaid"><code>flowchart TD
+    A["App&lt;br/&gt;(tiene FESTIVAL y GRUPOS)"] --&gt; C["Cabecera&lt;br/&gt;nombre, fechas, lugar"]
+    A --&gt; CA["Cartel&lt;br/&gt;grupos"]
+    A --&gt; P["footer&lt;br/&gt;6 grupos confirmados"]
+    CA --&gt; E1["Escenario 'Escenario Mar'&lt;br/&gt;nombre + children"]
+    CA --&gt; E2["Escenario 'Carpa Poniente'"]
+    E1 --&gt; L1["ListaGrupos&lt;br/&gt;grupos (solo los suyos)"]
+    E2 --&gt; L2["ListaGrupos"]
+    L1 --&gt; T1["TarjetaGrupo × 3"]
+    L2 --&gt; T2["TarjetaGrupo × 3"]</code></pre>
+<div class="admonition info">
+<p class="admonition-title">Flujo de datos unidireccional</p>
+<p>Los datos <strong>bajan</strong> (de <code>App</code> a <code>TarjetaGrupo</code>) por props. Ningún hijo cambia los datos de su padre. Cuando un hijo necesite avisar al padre de algo (UD8), el padre le pasará <strong>una función</strong> por props.</p>
+</div>
+<hr />
+<h2 id="12-estilos-y-organizacion-de-carpetas">12. Estilos y organización de carpetas <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h8.08a7 7 0 0 1-.08-1 7 7 0 0 1 7-7 7 7 0 0 1 3 .69V8a2 2 0 0 0-2-2h-8l-2-2zm14 10a.26.26 0 0 0-.26.21l-.19 1.32c-.3.13-.59.29-.85.47l-1.24-.5c-.11 0-.24 0-.31.13l-1 1.73c-.06.11-.04.24.06.32l1.06.82a4.2 4.2 0 0 0 0 1l-1.06.82a.26.26 0 0 0-.06.32l1 1.73c.06.13.19.13.31.13l1.24-.5c.26.18.54.35.85.47l.19 1.32c.02.12.12.21.26.21h2c.11 0 .22-.09.24-.21l.19-1.32c.3-.13.57-.29.84-.47l1.23.5c.13 0 .26 0 .33-.13l1-1.73a.26.26 0 0 0-.06-.32l-1.07-.82c.02-.17.04-.33.04-.5s-.01-.33-.04-.5l1.06-.82a.26.26 0 0 0 .06-.32l-1-1.73c-.06-.13-.19-.13-.32-.13l-1.23.5c-.27-.18-.54-.35-.85-.47l-.19-1.32A.236.236 0 0 0 20 14zm1 3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5c-.84 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5"/></svg></span></h2>
+<h3 id="121-css">12.1. CSS</h3>
+<ul>
+<li><strong>CSS normal importado</strong>: <code>import "./estilos.css"</code> en <code>main.jsx</code>. Vite lo mete en la página; las clases se ponen con <code>className</code>. Es lo que usamos.</li>
+<li><strong>CSS Modules</strong>: un fichero <code>Tarjeta.module.css</code> cuyas clases se importan como objeto (<code>import s from "./Tarjeta.module.css"</code> y <code>className={s.tarjeta}</code>); Vite les cambia el nombre para que no choquen entre componentes.</li>
+<li><strong>Estilos en línea</strong> (<code>style={{ … }}</code>): solo para valores que se calculan (un ancho en %, un color que viene de los datos).</li>
+<li>Los frameworks de CSS de DIW (Tailwind, BEM) se combinan igual: son clases en <code>className</code>.</li>
+</ul>
+<h3 id="122-carpetas">12.2. Carpetas</h3>
+<p>No hay una estructura obligatoria. Para proyectos pequeños, como los de este módulo:</p>
+<div class="highlight"><pre><span></span><code>src/
+├── main.jsx            ← solo monta App
+├── App.jsx             ← componente raíz: junta las piezas y tiene los datos
+├── datos.js            ← datos de ejemplo o, en la UD11, las llamadas a la API
+├── componentes/        ← un fichero por componente, con el mismo nombre
+│   ├── Cabecera.jsx
+│   └── TarjetaGrupo.jsx
+└── estilos.css
+</code></pre></div>
+<p>Cuando crece, se agrupa <strong>por funcionalidad</strong> (<code>cartel/</code>, <code>entradas/</code>, <code>usuario/</code>), cada carpeta con sus componentes, estilos y pruebas.</p>
+<hr />
+<h2 id="13-verificar-la-consola-y-react-devtools">13. Verificar: la consola y React DevTools <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 7h-2.81c-.45-.8-1.07-1.5-1.82-2L16 3.41 14.59 2l-2.17 2.17a6 6 0 0 0-2.83 0L7.41 2 6 3.41 7.62 5c-.75.5-1.36 1.21-1.81 2H3v2h2.09c-.06.33-.09.66-.09 1v1H3v2h2v1c0 .34.03.67.09 1H3v2h2.81A6 6 0 0 0 13 19.65V19c0-.57.09-1.14.25-1.69-.66.45-1.45.69-2.25.69-2.21 0-4-1.79-4-4v-4c0-2.21 1.79-4 4-4s4 1.79 4 4v4c0 .19 0 .39-.05.58.59-.54 1.29-.96 2.05-1.23V13h2v-2h-2v-1c0-.34-.03-.67-.09-1H19zm2.34 9-3.59 3.59L16.16 18 15 19.16l2.75 3 4.75-4.75zM13 9v2H9V9zm0 4v2H9v-2z"/></svg></span></h2>
+<ol>
+<li><strong>La consola (F12)</strong>. React escribe ahí sus avisos en desarrollo, en rojo: la <code>key</code> que falta, <code>class</code> en vez de <code>className</code> (<em>Invalid DOM property <code>class</code>. Did you mean <code>className</code>?</em>), un objeto pintado como hijo… <strong>Un proyecto React sano no tiene avisos en la consola.</strong></li>
+<li><strong>La capa de error de Vite</strong>. Si el JSX no compila (una etiqueta sin cerrar, dos elementos sin fragmento), Vite pinta encima de la página el fichero y la línea del error.</li>
+<li><strong>React Developer Tools</strong>, la extensión oficial para Chrome y Firefox: añade las pestañas <strong>⚛️ Components</strong> (el árbol de <strong>componentes</strong>, no de etiquetas, con las <strong>props</strong> de cada uno) y <strong>⚛️ Profiler</strong> (UD10). Selecciona <code>TarjetaGrupo</code> y verás <code>{ nombre: "Levante", cabeza: true, … }</code>.</li>
+<li><strong>Elements</strong> sigue funcionando: lo que ves ahí es el DOM real que React ha creado.</li>
+</ol>
+<hr />
+<h2 id="14-errores-comunes">14. Errores comunes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 18a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8"/></svg></span></h2>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Síntoma</th>
+<th>Arreglo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dos elementos sin envolver</td>
+<td>Vite: <em>[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag</em></td>
+<td><code>&lt;&gt;…&lt;/&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;img&gt;</code> o <code>&lt;br&gt;</code> sin cerrar</td>
+<td>Vite: <em>[PARSE_ERROR] Unexpected token</em></td>
+<td><code>&lt;img … /&gt;</code></td>
+</tr>
+<tr>
+<td><code>class</code> o <code>for</code></td>
+<td>Aviso <em>Invalid DOM property <code>class</code></em></td>
+<td><code>className</code>, <code>htmlFor</code></td>
+</tr>
+<tr>
+<td>Componente en minúscula</td>
+<td>No sale nada (pinta <code>&lt;tarjeta&gt;</code> vacío)</td>
+<td><code>TarjetaGrupo</code>, con mayúscula</td>
+</tr>
+<tr>
+<td><code>onClick={f()}</code></td>
+<td>La función se ejecuta al cargar, el botón no hace nada</td>
+<td><code>onClick={f}</code> o <code>onClick={() =&gt; f(x)}</code></td>
+</tr>
+<tr>
+<td>Sin <code>key</code> en un <code>map</code></td>
+<td>Aviso <em>unique "key" prop</em></td>
+<td><code>key={dato.id}</code> en el elemento del <code>map</code></td>
+</tr>
+<tr>
+<td><code>{lista.length &amp;&amp; …}</code></td>
+<td>Se ve un <code>0</code></td>
+<td><code>{lista.length &gt; 0 &amp;&amp; …}</code></td>
+</tr>
+<tr>
+<td><code>sort</code> sobre una prop</td>
+<td>Cambia el orden en otro sitio; con datos congelados, <em>Cannot assign to read only property</em></td>
+<td><code>toSorted()</code> o <code>[...a].sort()</code></td>
+</tr>
+<tr>
+<td>Pintar un objeto <code>{grupo}</code></td>
+<td><em>Objects are not valid as a React child</em></td>
+<td><code>{grupo.nombre}</code></td>
+</tr>
+<tr>
+<td><code>if</code>/<code>for</code> dentro de <code>{}</code></td>
+<td>Error de sintaxis</td>
+<td>Ternario, <code>&amp;&amp;</code> o <code>map</code>; o calcularlo antes del <code>return</code></td>
+</tr>
+<tr>
+<td>Olvidar <code>return</code> en el <code>map</code> con llaves</td>
+<td>La lista sale vacía</td>
+<td><code>map((g) =&gt; (&lt;li…/&gt;))</code> con paréntesis, o <code>return</code> dentro de <code>{}</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-ejercicio-practico-guiado-el-cartel-del-festival">15. Ejercicio práctico guiado: el cartel del festival <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m10 17-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9m-6-6a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m7 0h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2"/></svg></span></h2>
+<p>Se trata de pintar el cartel del festival <strong>Brisa Sur</strong> a partir de un array de grupos: dos escenarios, cada uno con sus grupos ordenados por hora y los cabezas de cartel destacados. Así queda resuelto:</p>
+<p><img alt="El cartel del festival resuelto: cabecera, dos escenarios con tres tarjetas cada uno y los cabezas de cartel con borde naranja" src="../../assets/img/dwec-ud7-cartel.png" /></p>
+<p><a class="md-button" href="../../assets/descargas/kit-dwec-ud7-laboratorio.zip"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></span> Descargar el kit del laboratorio</a></p>
+<p><strong>Arrancar</strong> (en la carpeta del kit, <code>dwec-ud7-laboratorio</code>):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>npm<span class="w"> </span>install<span class="w">        </span><span class="c1"># 1 vez</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w">                               </span><span class="c1"># → http://localhost:5177</span>
+docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>web<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>comprobar<span class="w">   </span><span class="c1"># en otra terminal</span>
+</code></pre></div>
+<p>Al empezar, la página muestra cuadros amarillos «✍️ … sin hacer» y el comprobador dice:</p>
+<div class="highlight"><pre><span></span><code>━━ Resumen ━━
+  Paso 1: 0/4   Paso 2: 0/4   Paso 3: 0/2   Paso 4: 0/4   Paso 5: 0/2
+
+  0 de 16 pruebas en verde.
+</code></pre></div>
+<p><code>Cabecera.jsx</code> es el <strong>ejemplo resuelto</strong> (👀): míralo antes de empezar. Los pasos, de abajo arriba:</p>
+<ol>
+<li><strong><code>TarjetaGrupo</code></strong> (<code>src/componentes/TarjetaGrupo.jsx</code>): recibe <code>{ nombre, genero, hora, cabeza }</code> y devuelve un <code>article.tarjeta</code> con el nombre en un <code>h3</code> y «género · hora» en un <code>p</code>. Si es cabeza de cartel: la clase <code>tarjeta--cabeza</code> y un <code>span.insignia</code> «Cabeza de cartel» (apartados 6 y 8).</li>
+<li><strong><code>ListaGrupos</code></strong>: recibe <code>{ grupos }</code> y devuelve un <code>ul.lista-grupos</code> con un <code>li</code> por grupo, cada uno con su <code>TarjetaGrupo</code>. Con el array vacío, <code>p.vacio</code> «No hay grupos todavía» (apartados 8 y 9).</li>
+<li><strong><code>Escenario</code></strong>: un <code>section.escenario</code> con el nombre en un <code>h2</code> y debajo <code>children</code> (apartado 7).</li>
+<li><strong><code>Cartel</code></strong>: un <code>main.cartel</code> con un <code>Escenario</code> por cada escenario <strong>distinto</strong> y, dentro, una <code>ListaGrupos</code> con solo sus grupos <strong>ordenados por hora</strong>, sin cambiar el array que recibe. Es un <code>map</code> de los escenarios que, para cada uno, primero filtra y ordena sus grupos y después devuelve el <code>Escenario</code> (apartados 6.3, 9.2 y 9.3).</li>
+<li><strong><code>App</code></strong>: <code>Cabecera</code> + <code>Cartel</code> + <code>footer.pie</code> «6 grupos confirmados», con el número <strong>sacado de los datos</strong> (apartado 4.3).</li>
+</ol>
+<p>Cada componente que usa otro tiene que <strong>importarlo</strong> arriba de su fichero, como <code>App</code> importa <code>Cabecera</code> (apartado 5): <code>ListaGrupos</code> importa <code>TarjetaGrupo</code>, <code>Cartel</code> importa <code>Escenario</code> y <code>ListaGrupos</code>, y <code>App</code> importa <code>Cartel</code> y <code>GRUPOS</code>. Si se te olvida, la página se queda en blanco y la consola dice <em>TarjetaGrupo is not defined</em>.</p>
+<p>Comprueba cada paso con <code>docker compose run --rm web npm run comprobar 1</code> (o 2, 3…): con el número del paso te da una 💡 en cada prueba que falla.</p>
+<div class="admonition success">
+<p class="admonition-title">Criterio de éxito</p>
+<p>16 de 16 en el comprobador, la página como en la imagen y <strong>ningún aviso en la consola</strong> del navegador (F12). Abre React DevTools y busca a <code>Levante</code>: tiene que tener <code>cabeza: true</code> en sus props.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Si terminas</p>
+<ol>
+<li>Añade un botón «Quiero entradas» en cada tarjeta que haga <code>alert("Entradas para Levante")</code> con el nombre de su grupo (apartado 10).</li>
+<li>Haz un componente <code>Insignia</code> con <code>texto</code> y <code>color</code> por defecto (apartado 6.2) y úsalo para «Cabeza de cartel».</li>
+</ol>
+</div>
+<hr />
+<h2 id="16-comprueba-lo-aprendido">16. Comprueba lo aprendido <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span></h2>
+<details class="question">
+<summary>1. ¿Por qué se dice que React es declarativo y el DOM de la UD5 imperativo?</summary>
+<p>Con el DOM das <strong>los pasos</strong> para cambiar la página (busca, crea, añade, quita). Con React <strong>describes el resultado</strong> para unos datos (UI = f(datos)) y React calcula los pasos: compara la descripción nueva con la anterior y toca solo lo que cambia.</p>
+</details>
+<details class="question">
+<summary>2. El navegador no entiende JSX. Entonces, ¿cómo funciona?</summary>
+<p>Vite (con <code>@vitejs/plugin-react</code>) lo <strong>traduce</strong> antes de mandarlo: cada etiqueta se convierte en una llamada <code>jsx("h1", { className: …, children: … })</code> que crea un objeto. Por eso el JSX es una expresión y los atributos se llaman como propiedades (<code>className</code>).</p>
+</details>
+<details class="question">
+<summary>3. ¿Qué se ve en la página con <code>&lt;p&gt;{carrito.length &amp;&amp; "Tienes entradas"}&lt;/p&gt;</code> si el carrito está vacío?</summary>
+<p>Un <strong>0</strong>. <code>0 &amp;&amp; …</code> da <code>0</code>, y React pinta los números (solo ignora <code>false</code>, <code>null</code>, <code>undefined</code> y <code>true</code>). Se arregla con <code>carrito.length &gt; 0 &amp;&amp; …</code>.</p>
+</details>
+<details class="question">
+<summary>4. ¿Qué diferencia hay entre <code>onClick={guardar}</code> y <code>onClick={guardar()}</code>?</summary>
+<p>El primero <strong>pasa</strong> la función y React la llama al pulsar. El segundo la <strong>llama</strong> mientras pinta (en cada render) y le pasa a <code>onClick</code> lo que devuelva. Para pasar argumentos: <code>onClick={() =&gt; guardar(id)}</code>.</p>
+</details>
+<details class="question">
+<summary>5. Una compañera usa <code>key={index}</code> en una lista donde se pueden borrar elementos. ¿Qué puede pasar?</summary>
+<p>Al borrar el primero, todos los demás cambian de índice: React cree que el que tenía <code>key=0</code> sigue ahí con otros datos y reutiliza mal los elementos (y su estado, en la UD8). La <code>key</code> tiene que ser estable: el <code>id</code> del dato.</p>
+</details>
+<details class="question">
+<summary>6. ¿Por qué un componente no debe hacer <code>props.grupos.sort(…)</code>?</summary>
+<p>Porque <code>sort</code> cambia el array <strong>en el sitio</strong>, y ese array es del padre: cambiarías sus datos sin que él lo sepa (las props son de solo lectura). Se ordena una copia: <code>toSorted</code> o <code>[...grupos].sort</code>.</p>
+</details>
+<details class="question">
+<summary>7. ¿Qué recibe <code>Escenario</code> en <code>children</code> aquí? <code>&lt;Escenario nombre='Mar'&gt;&lt;p&gt;A&lt;/p&gt;&lt;p&gt;B&lt;/p&gt;&lt;/Escenario&gt;</code></summary>
+<p>Los dos párrafos (un array con los dos elementos). <code>children</code> es lo que va entre la etiqueta de apertura y la de cierre, y el componente decide dónde ponerlo con <code>{children}</code>.</p>
+</details>
+<details class="question">
+<summary>8. ¿Por qué el nombre de un componente tiene que empezar por mayúscula?</summary>
+<p>Porque JSX usa la mayúscula para distinguir: <code>&lt;tarjeta&gt;</code> se compila a <code>jsx("tarjeta")</code> (una etiqueta HTML con ese nombre) y <code>&lt;Tarjeta&gt;</code> a <code>jsx(Tarjeta)</code> (tu función).</p>
+</details>
+<details class="question">
+<summary>9. ¿Es seguro <code>&lt;p&gt;{comentario}&lt;/p&gt;</code> si el comentario lo ha escrito un usuario?</summary>
+<p>Sí: JSX <strong>escapa</strong> todo lo que va entre llaves, así que <code>&lt;img onerror=…&gt;</code> se ve como texto. La única forma de meter HTML sin escapar es <code>dangerouslySetInnerHTML</code>, que no se usa con datos del usuario.</p>
+</details>
+<details class="question">
+<summary>10. ¿Qué componente tendría los datos en el cartel y por qué?</summary>
+<p><code>App</code> (o quien esté por encima de todos los que los necesitan): los datos viven arriba y <strong>bajan</strong> por props (flujo unidireccional). <code>Cartel</code> los recibe y le da a cada <code>ListaGrupos</code> solo los de su escenario.</p>
+</details>
+<hr />
+<h2 id="17-glosario">17. Glosario <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.81 2C4.83 2.09 4 3 4 4v16c0 1.05.95 2 2 2h12c1.05 0 2-.95 2-2V4a2 2 0 0 0-2-2h-6v7L9.5 7.5 7 9V2H5.81M12 13h1a1 1 0 0 1 1 1v4h-1v-2h-1v2h-1v-4a1 1 0 0 1 1-1m0 1v1h1v-1zm3 1h3v1l-2 3h2v1h-3v-1l2-3h-2z"/></svg></span></h2>
+<table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Definición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>React</strong></td>
+<td>Librería de JavaScript para construir interfaces a partir de componentes. Solo se ocupa de la vista</td>
+</tr>
+<tr>
+<td><strong>Declarativo</strong></td>
+<td>Describir <strong>qué</strong> resultado quieres (la página para unos datos), no los pasos para conseguirlo</td>
+</tr>
+<tr>
+<td><strong>Imperativo</strong></td>
+<td>Dar <strong>las órdenes</strong> paso a paso (<code>createElement</code>, <code>append</code>…), como en la UD5</td>
+</tr>
+<tr>
+<td><strong>JSX</strong></td>
+<td>Sintaxis tipo HTML dentro de JavaScript; se compila a llamadas <code>jsx()</code> que crean objetos</td>
+</tr>
+<tr>
+<td><strong>Componente</strong></td>
+<td>Función que recibe props y devuelve JSX. Nombre con mayúscula, uno por fichero</td>
+</tr>
+<tr>
+<td><strong>Props</strong></td>
+<td>Los datos que un componente recibe de su padre, en un objeto. Son de solo lectura</td>
+</tr>
+<tr>
+<td><strong><code>children</code></strong></td>
+<td>Prop especial con lo que va entre la etiqueta de apertura y la de cierre de un componente</td>
+</tr>
+<tr>
+<td><strong>Fragmento</strong></td>
+<td><code>&lt;&gt;…&lt;/&gt;</code>: agrupa varios elementos sin añadir ninguno al DOM</td>
+</tr>
+<tr>
+<td><strong>Renderizado condicional</strong></td>
+<td>Pintar una cosa u otra según los datos (<code>if</code>, ternario, <code>&amp;&amp;</code>)</td>
+</tr>
+<tr>
+<td><strong><code>key</code></strong></td>
+<td>Identificador único y estable de cada elemento de una lista, para que React sepa cuál es cuál</td>
+</tr>
+<tr>
+<td><strong>DOM virtual</strong></td>
+<td>La descripción de la página en objetos JavaScript que devuelven los componentes</td>
+</tr>
+<tr>
+<td><strong>Reconciliación</strong></td>
+<td>Comparar la descripción nueva con la anterior para saber qué cambiar en el DOM real</td>
+</tr>
+<tr>
+<td><strong>Render / commit</strong></td>
+<td>Llamar a los componentes para obtener la descripción / aplicar los cambios en el DOM</td>
+</tr>
+<tr>
+<td><strong><code>createRoot</code></strong></td>
+<td>Función de <code>react-dom/client</code> que crea la raíz de React en un elemento del HTML</td>
+</tr>
+<tr>
+<td><strong><code>StrictMode</code></strong></td>
+<td>Componente que activa comprobaciones extra en desarrollo; no pinta nada</td>
+</tr>
+<tr>
+<td><strong>Flujo unidireccional</strong></td>
+<td>Los datos bajan de padres a hijos por props; los hijos no cambian los datos del padre</td>
+</tr>
+<tr>
+<td><strong>Composición</strong></td>
+<td>Construir componentes grandes juntando pequeños (con props y <code>children</code>)</td>
+</tr>
+<tr>
+<td><strong>Evento sintético</strong></td>
+<td>El objeto evento que React pasa a los manejadores: igual en todos los navegadores (UD8)</td>
+</tr>
+<tr>
+<td><strong>React DevTools</strong></td>
+<td>Extensión del navegador con el árbol de componentes y sus props (y el Profiler, UD10)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="18-resumen-y-conexion-con-la-siguiente-unidad">18. Resumen y conexión con la siguiente unidad <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42"/></svg></span></h2>
+<ul>
+<li>React es <strong>declarativo</strong>: describes la página para unos datos (<strong>UI = f(datos)</strong>) y React toca el DOM por ti.</li>
+<li><strong>JSX</strong> se compila a llamadas que crean objetos: un raíz (o fragmento), todo cerrado, <code>className</code>, llaves para expresiones. Y escapa el texto: adiós al XSS de <code>innerHTML</code>.</li>
+<li>Un <strong>componente</strong> es una función con mayúscula que recibe <strong>props</strong> (solo lectura) y devuelve JSX; <code>children</code> permite componer.</li>
+<li><strong>Condicionales</strong> con <code>if</code>/ternario/<code>&amp;&amp;</code> (cuidado con el <code>0</code>) y <strong>listas</strong> con <code>map</code> y una <code>key</code> estable.</li>
+<li>Los <strong>eventos</strong> se declaran en el marcado: <code>onClick={funcion}</code>, sin paréntesis.</li>
+<li><strong>Antes de programar, el árbol</strong>: los datos arriba, bajando por props.</li>
+</ul>
+<p><strong>Lo que viene:</strong> en la <strong>UD8</strong> los clics, por fin, <strong>cambian la página</strong>: eventos sintéticos y <strong>estado</strong> con <code>useState</code>. La <strong>práctica del trimestre</strong> (Forja de héroes) empieza con su bloque A: el apartado A1, las tarjetas y la lista de héroes con componentes y props, es exactamente esta unidad. Y para practicar, la <strong>batería opcional de la UD7</strong> en «🏋️ Practicar».</p>
+<hr />
+<h2 id="19-referencias-y-fuentes">19. Referencias y fuentes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19 2-5 4.5v11l5-4.5zM6.5 5C4.55 5 2.45 5.4 1 6.5v14.66c0 .25.25.5.5.5.1 0 .15-.07.25-.07 1.35-.65 3.3-1.09 4.75-1.09 1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.31 4.75 1.06.1.05.15.03.25.03.25 0 .5-.25.5-.5V6.5c-.6-.45-1.25-.75-2-1V19c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V6.5C10.55 5.4 8.45 5 6.5 5"/></svg></span></h2>
+<ul>
+<li>React. <em>Quick Start</em>, <em>Thinking in React</em>, <em>Describing the UI</em> (JSX, props, renderizado condicional, listas): <a href="https://react.dev/learn">react.dev/learn</a></li>
+<li>React. <em>Writing Markup with JSX</em> y <em>Rendering Lists</em>: <a href="https://react.dev/learn/writing-markup-with-jsx">react.dev/learn/writing-markup-with-jsx</a> · <a href="https://react.dev/learn/rendering-lists">react.dev/learn/rendering-lists</a></li>
+<li>React. <em>Responding to Events</em>: <a href="https://react.dev/learn/responding-to-events">react.dev/learn/responding-to-events</a></li>
+<li>Vite. <em>Getting Started</em> y plantilla de React: <a href="https://vite.dev/guide/">vite.dev/guide</a></li>
+<li>MDN. <em>Getting started with React</em>: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/React_getting_started">developer.mozilla.org/es/docs/Learn/Tools_and_testing/Client-side_JavaScript_frameworks/React_getting_started</a></li>
+<li>Banks, A. y Porcello, E. (2020). <em>Learning React</em> (2.ª ed.). O'Reilly.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/ud6-animaciones.js"></script>
+      
+        <script src="../../javascripts/mapas-dwec.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="https://unpkg.com/mermaid@10/dist/mermaid.min.js"></script>
+      
+    
+  </body>
+</html>
