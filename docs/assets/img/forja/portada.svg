@@ -33,6 +33,6 @@
 <circle cx="1010" cy="120" r="3" fill="#ffb347"/><circle cx="880" cy="140" r="3" fill="#ffd27f"/>
 <text x="590" y="150" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="54" fill="#d9a93f" font-weight="bold" font-style="normal" text-anchor="middle">FORJA DE HÉROES</text>
 <line x1="370" y1="178" x2="810" y2="178" stroke="#d9a93f" stroke-width="2"/>
-<text x="590" y="218" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="26" fill="#fdf6e6" font-weight="normal" font-style="italic" text-anchor="middle">Práctica 4 · DWEC · React · 2.º trimestre</text>
+<text x="590" y="218" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="26" fill="#fdf6e6" font-weight="normal" font-style="italic" text-anchor="middle">Práctica 3 · DWEC · React · 2.º trimestre</text>
 <text x="590" y="262" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="18" fill="#e6cf9f" font-weight="normal" font-style="normal" text-anchor="middle">A · La forja  ·  B · El diario y la ficha  ·  C · El servidor</text>
 </svg>
