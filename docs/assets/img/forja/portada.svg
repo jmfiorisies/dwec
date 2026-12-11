@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340">
+<defs>
+  <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#8a7b6a"/></marker>
+  <marker id="punta-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#c0611a"/></marker>
+  <marker id="punta-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#d9a93f"/></marker>
+</defs>
+<rect width="1200" height="340" rx="14" fill="#3d2516"/>
+<rect x="6" y="6" width="1188" height="328" rx="10" fill="none" stroke="#a8834e" stroke-width="2"/>
+<rect x="11" y="11" width="1178" height="318" rx="8" fill="none" stroke="#a8834e" stroke-width="1"/>
+<rect x="0" y="0" width="1200" height="340" rx="14" fill="#3d2516"/>
+<rect x="14" y="14" width="1172" height="312" rx="10" fill="none" stroke="#d9a93f" stroke-width="3"/>
+<rect x="22" y="22" width="1156" height="296" rx="8" fill="none" stroke="#d9a93f" stroke-width="1"/>
+<radialGradient id="brillo" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#e8762b" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#e8762b" stop-opacity="0"/></radialGradient>
+<ellipse cx="1010" cy="250" rx="180" ry="75" fill="url(#brillo)"/>
+<polygon points="190.0,75.0 272.3,122.5 272.3,217.5 190.0,265.0 107.7,217.5 107.7,122.5" fill="#7d1f1f" stroke="#d9a93f" stroke-width="5.3" stroke-linejoin="round"/><polygon points="190.0,117.8 239.4,200.4 140.6,200.4" fill="none" stroke="#d9a93f" stroke-width="3.8"/><line x1="190.0" y1="75.0" x2="190.0" y2="117.8" stroke="#d9a93f" stroke-width="3.2"/><line x1="272.3" y1="122.5" x2="190.0" y2="117.8" stroke="#d9a93f" stroke-width="3.2"/><line x1="272.3" y1="122.5" x2="239.4" y2="200.4" stroke="#d9a93f" stroke-width="3.2"/><line x1="272.3" y1="217.5" x2="239.4" y2="200.4" stroke="#d9a93f" stroke-width="3.2"/><line x1="190.0" y1="265.0" x2="239.4" y2="200.4" stroke="#d9a93f" stroke-width="3.2"/><line x1="190.0" y1="265.0" x2="140.6" y2="200.4" stroke="#d9a93f" stroke-width="3.2"/><line x1="107.7" y1="217.5" x2="140.6" y2="200.4" stroke="#d9a93f" stroke-width="3.2"/><line x1="107.7" y1="122.5" x2="140.6" y2="200.4" stroke="#d9a93f" stroke-width="3.2"/><line x1="107.7" y1="122.5" x2="190.0" y2="117.8" stroke="#d9a93f" stroke-width="3.2"/><text x="190" y="182.35" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="36.1" fill="#d9a93f" font-weight="bold" font-style="normal" text-anchor="middle">20</text>
+<g transform="translate(1010,250) scale(0.95)">
+  <path d="M-110,-40 L90,-40 Q130,-40 150,-20 L60,-20 L60,-5 L35,10 L35,40 L70,60 L-70,60 L-35,40 L-35,10 L-60,-5 L-60,-20 L-110,-20 Z"
+        fill="#4a4a4f" stroke="#1d1d21" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M-108,-38 L88,-38" stroke="#8a8a92" stroke-width="4"/>
+</g>
+<g transform="translate(1030,195) rotate(35)">
+  <polygon points="-7,0 7,0 7,-130 0,-148 -7,-130" fill="#d8d8d8" stroke="#6b6b6b" stroke-width="2"/>
+  <line x1="0" y1="-6" x2="0" y2="-130" stroke="#9a9a9a" stroke-width="2"/>
+  <rect x="-30" y="0" width="60" height="10" rx="4" fill="#d9a93f" stroke="#3d2516" stroke-width="2"/>
+  <rect x="-5" y="10" width="10" height="34" rx="3" fill="#3d2516"/>
+  <circle cx="0" cy="50" r="8" fill="#d9a93f" stroke="#3d2516" stroke-width="2"/>
+</g>
+<circle cx="900" cy="175" r="5" fill="#ffb347"/><circle cx="1050" cy="150" r="4" fill="#ffd27f"/>
+<circle cx="1010" cy="120" r="3" fill="#ffb347"/><circle cx="880" cy="140" r="3" fill="#ffd27f"/>
+<text x="590" y="150" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="54" fill="#d9a93f" font-weight="bold" font-style="normal" text-anchor="middle">FORJA DE HÉROES</text>
+<line x1="370" y1="178" x2="810" y2="178" stroke="#d9a93f" stroke-width="2"/>
+<text x="590" y="218" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="26" fill="#fdf6e6" font-weight="normal" font-style="italic" text-anchor="middle">Práctica 4 · DWEC · React · 2.º trimestre</text>
+<text x="590" y="262" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-size="18" fill="#e6cf9f" font-weight="normal" font-style="normal" text-anchor="middle">A · La forja  ·  B · El diario y la ficha  ·  C · El servidor</text>
+</svg>
