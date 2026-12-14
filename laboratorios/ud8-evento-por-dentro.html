@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UD8 · El evento por dentro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;600&display=swap">
+<script>
+  // Mismo tema que los apuntes: Material guarda la elección en «<raíz de la web>.__palette»
+  const CLAVE_TEMA = new URL("../", location.href).pathname + ".__palette";
+  function temaGuardado() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_TEMA))?.color?.scheme; } catch { return null; }
+  }
+  const esquema = temaGuardado() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "slate" : "default");
+  document.documentElement.dataset.tema = esquema === "slate" ? "oscuro" : "claro";
+</script>
+<style>
+  :root {
+    --asig: #ea4335;
+    --franja: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%);
+    --rojo: #ea4335; --azul: #1a73e8; --verde: #188038; --ambar: #f9ab00; --morado: #8430ce;
+    --rojo-t: #a50e0e; --azul-t: #1a73e8; --verde-t: #188038; --morado-t: #8430ce; --ambar-t: #7a5200;
+    --texto: #202124; --suave: #5f6368; --borde: #dadce0; --fondo: #fff; --superficie: #fff; --gris: #f1f3f4;
+    --azul-claro: #e8f0fe; --verde-claro: #e6f4ea; --rojo-claro: #fce8e6; --ambar-claro: #fef7e0; --morado-claro: #f3e8fd;
+    --sombra: rgb(0 0 0 / .18);
+    --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  :root[data-tema="oscuro"] {
+    --rojo-t: #f28b82; --azul-t: #8ab4f8; --verde-t: #81c995; --morado-t: #d7aefb; --ambar-t: #fdd663;
+    --texto: #e3e5ea; --suave: #a0a6b4; --borde: #3d4252; --fondo: #1e2129; --superficie: #262a35; --gris: #2e3240;
+    --azul-claro: rgb(138 180 248 / .16); --verde-claro: rgb(129 201 149 / .16); --rojo-claro: rgb(242 139 130 / .16);
+    --ambar-claro: rgb(253 214 99 / .14); --morado-claro: rgb(215 174 251 / .16);
+    --sombra: rgb(0 0 0 / .5);
+    color-scheme: dark;
+  }
+  /* El contenido va en rem: a 1280 px de ancho sale a unos 16 px y a 1920 px, a unos 20 (proyector) */
+  html { font-size: clamp(15px, calc(0.6vw + 8px), 22px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.45 Roboto, system-ui, "Segoe UI", sans-serif; color: var(--texto); background: var(--fondo); }
+  button, input, select { font: inherit; }
+  code { font-family: var(--mono); font-size: .92em; }
+
+  /* ---------- Cabecera (igual que los laboratorios) ---------- */
+  header { background: var(--asig); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .15); border-bottom: 4px solid transparent; border-image: var(--franja) 1; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; position: sticky; top: 0; z-index: 15; }
+  header h1 { font-size: 1.2rem; font-weight: 500; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav button { font-size: .95rem; border: 0; border-radius: 1rem; padding: .25rem .75rem; background: rgb(255 255 255 / .2); color: #fff; cursor: pointer; }
+  nav button:hover { background: rgb(255 255 255 / .3); }
+  nav button[aria-current="true"] { background: var(--superficie); color: var(--rojo-t); font-weight: 700; }
+  header .volver, header .tema { color: #fff; text-decoration: none; font-size: .95rem; border-radius: 1rem; padding: .25rem .65rem; }
+  header .volver:hover, header .tema:hover { background: rgb(255 255 255 / .2); }
+  header .tema { border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: 2px 8px; margin-left: auto; }
+
+  main { padding: .5rem 1.2rem 0; }
+  .mando { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .mando h2 { font-size: 1.35rem; font-weight: 500; margin: 0 .6rem 0 .2rem; flex: 1 1 auto; }
+  .mando h2 small { color: var(--suave); font-weight: 400; font-size: .8em; margin-right: .3rem; }
+  .teclas { font-size: .8rem; color: var(--suave); }
+  .boton { border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 6px; padding: .25rem .8rem; cursor: pointer; }
+  .boton:hover { background: var(--gris); }
+  .boton.primario { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 500; }
+  .boton:disabled { opacity: .45; cursor: default; }
+  select.boton { padding: .2rem .4rem; }
+  .vel { font-size: .85rem; color: var(--suave); display: inline-flex; align-items: center; gap: .3rem; }
+  #explica { min-height: 2.9em; background: var(--gris); border-left: 6px solid var(--asig); padding: .4rem .8rem; border-radius: 4px; margin: .4rem 0 .5rem; font-size: 1.05rem; }
+
+  /* ---------- Escena ---------- */
+  .escena { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: .9rem; align-items: start; }
+  .fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; margin-bottom: .8rem; }
+  .caja { border: 1px solid var(--borde); border-top: 3px solid var(--c, var(--borde)); border-radius: 8px; padding: .45rem .7rem .6rem; background: var(--superficie); }
+  .titulo { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--suave); }
+
+  /* Código */
+  pre { background: #202124; color: #e8eaed; padding: .35rem 0; border-radius: 6px; margin: 0 0 .5rem; font: .78rem/1.42 var(--mono); counter-reset: linea; }
+  :root[data-tema="oscuro"] pre, :root[data-tema="oscuro"] .consola { background: #14161c; border: 1px solid var(--borde); }
+  .l { display: grid; grid-template-columns: 2.3em minmax(0, 1fr) auto; align-items: start; padding-right: .5rem; border-left: 4px solid transparent; white-space: pre-wrap; transition: background .25s; }
+  .l::before { counter-increment: linea; content: counter(linea); text-align: right; padding-right: .7em; color: #80868b; }
+  .l.activa { background: #5c4a12; border-left-color: var(--ambar); }
+  .l.nueva .txt { background: rgb(197 138 249 / .3); border-radius: 3px; }
+  .l.apagada .txt { color: #80868b; }
+  .l .nota-l { font: 500 .66rem Roboto, system-ui, sans-serif; color: #3c2a00; background: #fdd663; border-radius: 8px; padding: 1px .45rem; margin-left: .4rem; white-space: nowrap; }
+  .kw { color: #c58af9; } .str { color: #81c995; } .tag { color: #8ab4f8; } .com { color: #9aa0a6; font-style: italic; }
+
+  /* La página: siempre en claro, como una página */
+  #pagina { --c: var(--verde); }
+  .navegador { border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; }
+  .barra-nav { background: var(--gris); font: .72rem var(--mono); color: var(--suave); padding: .15rem .5rem; border-bottom: 1px solid var(--borde); }
+  .lienzo { padding: .6rem; min-height: 11.5rem; background: #fff; color: #202124; position: relative; }
+  .lienzo.recarga > * { opacity: .15; filter: blur(1px); }
+  .lienzo.recarga::after { content: "⟳ Recargando la página…"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.2rem; font-weight: 700; color: #a50e0e; }
+  .p-tarjeta { border: 1px solid #dadce0; border-radius: 8px; padding: .3rem .6rem; display: flex; justify-content: space-between; align-items: center; background: #fff8e7; }
+  .p-tarjeta h3 { margin: 0; font-size: 1.05rem; font-weight: 500; }
+  .p-tarjeta button { border: 1px solid #dadce0; border-radius: 6px; background: #fff; padding: 0 .45rem; font-size: 1.2rem; color: #e37400; }
+  .p-form { margin-top: .7rem; }
+  .p-form input { width: 100%; border: 1px solid #9aa0a6; border-radius: 6px; padding: .2rem .5rem; font: .95rem var(--mono); background: #fff; color: #202124; }
+  .p-form input.foco { outline: 2px solid var(--azul); }
+  .ficha { position: absolute; right: .6rem; bottom: .5rem; left: .6rem; background: var(--rojo-claro); color: var(--rojo-t); border-radius: 6px; padding: .25rem .5rem; font-size: .85rem; font-weight: 500; }
+  :root[data-tema="oscuro"] .ficha { background: #fce8e6; color: #a50e0e; }
+  .ficha[hidden] { display: none; }
+  .tecla { position: absolute; z-index: 3; font: 700 1.1rem var(--mono); padding: .15rem .6rem; border-radius: 6px; background: #202124; color: #fff; box-shadow: 0 4px 10px rgb(0 0 0 / .3); }
+  .clic { animation: clic .6s ease-out; }
+  @keyframes clic { 0% { box-shadow: 0 0 0 0 rgb(26 115 232 / .8); transform: scale(.92); } 30% { transform: none; } 100% { box-shadow: 0 0 0 12px rgb(26 115 232 / 0); } }
+
+  /* El árbol: por dónde sube el evento */
+  #arbol { --c: var(--morado); }
+  .nodo { border: 1px solid var(--borde); border-radius: 6px; padding: .15rem .4rem .3rem; margin-top: .3rem; font: .8rem var(--mono); position: relative; transition: background .25s, box-shadow .25s; }
+  .nodo > .et { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+  .nodo .h { font: 500 .66rem Roboto, system-ui, sans-serif; border-radius: 8px; padding: 0 .4rem; background: var(--morado-claro); color: var(--morado-t); border: 1px solid color-mix(in srgb, var(--morado) 40%, transparent); }
+  .nodo .marca { font: 700 .66rem Roboto, system-ui, sans-serif; border-radius: 8px; padding: 0 .4rem; color: #fff; }
+  .marca.target { background: var(--rojo); }
+  .marca.current { background: var(--ambar); color: #3c2a00; }
+  .nodo.pasado { background: var(--gris); }
+  .nodo.actual { background: var(--ambar-claro); box-shadow: inset 0 0 0 2px var(--ambar); }
+  .nodo.objetivo { box-shadow: inset 0 0 0 2px var(--rojo); }
+  .nodo.actual.objetivo { box-shadow: inset 0 0 0 2px var(--rojo), 0 0 0 3px var(--ambar); }
+  .stop { display: inline-block; font: 700 .66rem Roboto, system-ui, sans-serif; background: var(--rojo); color: #fff; border-radius: 8px; padding: 0 .4rem; }
+  .nodo.raiz { border-style: dashed; }
+  .raiz-nota { font: .7rem Roboto, system-ui, sans-serif; color: var(--suave); }
+
+  /* El objeto e */
+  #objeto { --c: var(--azul); }
+  table { border-collapse: collapse; width: 100%; font: .85rem var(--mono); }
+  td { padding: .14rem .35rem; border-top: 1px solid var(--borde); }
+  td:first-child { font-weight: 600; white-space: nowrap; width: 1%; }
+  td.nuevo { background: var(--ambar-claro); }
+  td .gris { color: var(--suave); }
+  .e-nota { font-size: .78rem; color: var(--suave); margin: .3rem 0 0; }
+
+  /* Consola */
+  #caja-consola { --c: #5f6368; }
+  .consola { background: #202124; color: #e8eaed; border-radius: 6px; padding: .2rem .6rem; font: .84rem var(--mono); min-height: 6.5rem; }
+  .consola div::before { content: "› "; color: #9aa0a6; }
+  .consola .nuevo { color: #fdd663; }
+  .consola .mal { color: #f28b82; }
+  .consola .vacia { color: #9aa0a6; font-style: italic; }
+  .consola .vacia::before { content: ""; }
+
+  .aparece { animation: aparece .35s ease-out; }
+  @keyframes aparece { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Explicación para el alumnado (tecla E) */
+  .guia > summary { cursor: pointer; padding: .25rem .8rem; font-weight: 700; color: var(--azul-t); background: var(--azul-claro); border: 1px solid color-mix(in srgb, var(--azul) 45%, transparent); border-radius: 6px; list-style: none; }
+  .guia > summary::-webkit-details-marker { display: none; }
+  .guia > summary small { font-weight: 400; color: var(--suave); }
+  .guia[open] > summary { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .guia[open] > summary small { color: #fff; }
+  .guia-cuerpo { position: fixed; z-index: 20; left: 1.2rem; right: 1.2rem; top: calc(var(--alto-cab, 50px) + 3.2rem); max-height: calc(100vh - var(--alto-cab, 50px) - 4.2rem); overflow: auto; background: var(--superficie); border: 1px solid var(--borde); border-top: 3px solid var(--azul); border-radius: 8px; box-shadow: 0 12px 40px var(--sombra); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .3rem 1.6rem; padding: .3rem 1.1rem .8rem; }
+  @media (max-width: 860px) { .guia-cuerpo, .escena, .fila { grid-template-columns: 1fr; } }
+  .guia h4 { margin: .7rem 0 .2rem; font-size: 1rem; }
+  .guia p { margin: .2rem 0 .5rem; }
+  .guia ul, .guia ol { margin: .2rem 0 .5rem; padding-left: 1.3rem; }
+  .guia li { margin-bottom: .3rem; }
+  .respuesta > summary { cursor: pointer; color: var(--azul-t); font-size: .9rem; }
+  .respuesta[open] { background: var(--verde-claro); border-radius: 6px; padding: 2px 10px 4px; }
+  .llevas { grid-column: 1 / -1; background: var(--ambar-claro); border-left: 6px solid var(--ambar); border-radius: 4px; padding: .45rem .7rem; }
+  .llevas .apuntes { display: block; margin-top: .2rem; color: var(--suave); font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="volver" href="../unidades/ud08/" title="Volver a los apuntes de la UD8">← Apuntes</a>
+  <h1>UD8 · El evento por dentro</h1>
+  <nav aria-label="Pasos">
+    <button type="button" data-ir="0">0 · Inicio</button>
+    <button type="button" data-ir="1">1 · Escribir</button>
+    <button type="button" data-ir="2">2 · Una tecla</button>
+    <button type="button" data-ir="3">3 · Clic en ★</button>
+    <button type="button" data-ir="4">4 · stopPropagation</button>
+    <button type="button" data-ir="5">5 · preventDefault</button>
+  </nav>
+  <button class="tema" id="tema" type="button"></button>
+</header>
+
+<main>
+  <div class="mando">
+    <h2 id="titulo"></h2>
+    <span class="teclas">← → o espacio</span>
+    <details class="guia">
+      <summary>📖 Qué estás viendo <small>(E)</small></summary>
+      <div class="guia-cuerpo">
+        <div>
+          <h4>💡 La idea</h4>
+          <p>Cuando alguien escribe, pulsa una tecla o hace clic, React llama a tu manejador y le pasa <b>un objeto</b> con todo lo que se sabe de lo que ha pasado. Por costumbre se llama <code>e</code>. Es el mismo evento de la UD5, envuelto por React para que funcione igual en todos los navegadores.</p>
+          <p>Un clic no se queda donde cae: <b>sube</b> por los padres. Primero salta el manejador del más interno y después el de cada padre que tenga uno. <code>e.target</code> es donde cayó el clic y no cambia; <code>e.currentTarget</code> es el elemento cuyo manejador se está ejecutando, y cambia en cada piso.</p>
+          <h4>🎨 Qué significa cada dibujo</h4>
+          <ul>
+            <li><b>Línea amarilla</b> del código: el manejador que se está ejecutando. <b>Morado</b>: la línea que acabamos de añadir.</li>
+            <li><b>El árbol</b>: los elementos de la página, unos dentro de otros. Rojo, <code>target</code>; amarillo, <code>currentTarget</code>; gris, por donde ya ha pasado el evento. React escucha en la raíz (<code>#root</code>) y desde ahí reparte, como la delegación de la UD5.</li>
+            <li><b>Lo que trae e</b>: las propiedades que más vas a usar, con el valor del último evento. En amarillo, lo que acaba de cambiar.</li>
+            <li><b>La consola</b>: lo que escriben los <code>console.log</code> del código.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>🧪 Piensa la respuesta antes de abrirla</h4>
+          <ol>
+            <li><p>Antes del paso 1: si han escrito «le» y pulsan la «v», ¿qué vale <code>e.target.value</code>?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>«lev»: el texto entero del campo, no solo la última letra. La letra pulsada está en <code>e.key</code>, en el <code>onKeyDown</code>.</p></details></li>
+            <li><p>Antes del paso 3: si pulso justo en la ★, que es un <code>&lt;span&gt;</code> dentro del botón, ¿qué es <code>e.target</code>? ¿Y <code>e.currentTarget</code> en el manejador del botón?</p><details class="respuesta"><summary>Ver la respuesta</summary><p><code>target</code> es el <code>SPAN</code>, donde cayó el clic. <code>currentTarget</code> es el <code>BUTTON</code>, el que tiene el <code>onClick</code>. Cuando el clic sube al <code>article</code>, <code>target</code> sigue siendo el <code>SPAN</code> y <code>currentTarget</code> pasa a ser el <code>ARTICLE</code>.</p></details></li>
+            <li><p>Antes del paso 5: ¿qué pasa si un formulario se envía y nadie llama a <code>e.preventDefault()</code>?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>El navegador hace lo de siempre: recarga la página. Se pierde lo escrito y todo el estado de React.</p></details></li>
+          </ol>
+        </div>
+        <div class="llevas"><b>🎒 Lo que te tienes que llevar.</b> El manejador recibe <code>e</code>. Para leer: <code>e.target.value</code> (todo lo escrito), <code>e.key</code> (la tecla), <code>e.target</code> (dónde cayó) y <code>e.currentTarget</code> (quién tiene el manejador). Para mandar: <code>e.stopPropagation()</code> (no subas a los padres) y <code>e.preventDefault()</code> (no hagas lo de siempre, por ejemplo recargar al enviar).
+          <span class="apuntes">📚 Apuntes de la UD8: apartado 2 (eventos sintéticos). Diapositiva 15.</span></div>
+      </div>
+    </details>
+    <label class="vel">Animaciones <select class="boton" id="vel"><option value="1.7">lentas</option><option value="1" selected>normales</option><option value="0.5">rápidas</option></select></label>
+    <button class="boton" type="button" id="b-inicio" title="Volver al principio (Inicio)">⏮</button>
+    <button class="boton" type="button" id="b-atras">◀ Atrás</button>
+    <button class="boton primario" type="button" id="b-siguiente">Siguiente ▶</button>
+  </div>
+  <p id="explica"></p>
+
+  <div class="escena">
+    <div>
+      <h3 class="titulo">TarjetaGrupo.jsx</h3>
+      <pre id="codigo-a"></pre>
+      <h3 class="titulo">CajaBusqueda.jsx</h3>
+      <pre id="codigo-b"></pre>
+    </div>
+
+    <div>
+      <div class="fila">
+        <div class="caja" id="pagina">
+          <h3 class="titulo">La página</h3>
+          <div class="navegador">
+            <div class="barra-nav">localhost:5173</div>
+            <div class="lienzo" id="lienzo">
+              <article class="p-tarjeta" id="p-article"><h3>Levante</h3><button type="button" tabindex="-1" id="p-button"><span id="p-span">★</span></button></article>
+              <form class="p-form" id="p-form" onsubmit="return false"><input id="p-input" tabindex="-1" readonly aria-label="Buscar grupo" placeholder="Busca un grupo…"></form>
+              <div class="ficha" id="ficha" hidden>📄 Se abre la ficha de Levante… ¡no quería!</div>
+            </div>
+          </div>
+        </div>
+        <div class="caja" id="arbol">
+          <h3 class="titulo">El árbol: por dónde sube el evento</h3>
+          <div class="nodo raiz" data-n="root"><div class="et">div#root <span class="raiz-nota">React escucha aquí y reparte</span><span class="sitio"></span></div>
+            <div class="nodo" data-n="article"><div class="et">&lt;article&gt; <span class="h">onClick={verFicha}</span><span class="sitio"></span></div>
+              <div class="nodo" data-n="h3"><div class="et">&lt;h3&gt; Levante<span class="sitio"></span></div></div>
+              <div class="nodo" data-n="button"><div class="et">&lt;button&gt; <span class="h">onClick={marcar}</span><span class="sitio"></span></div>
+                <div class="nodo" data-n="span"><div class="et">&lt;span&gt; ★<span class="sitio"></span></div></div>
+              </div>
+            </div>
+            <div class="nodo" data-n="form"><div class="et">&lt;form&gt; <span class="h">onSubmit={alEnviar}</span><span class="sitio"></span></div>
+              <div class="nodo" data-n="input"><div class="et">&lt;input&gt; <span class="h">onChange</span> <span class="h">onKeyDown</span><span class="sitio"></span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fila">
+        <div class="caja" id="objeto">
+          <h3 class="titulo">📦 Lo que trae e (el último evento)</h3>
+          <table><tbody id="tabla-e"></tbody></table>
+          <p class="e-nota" id="e-nota"></p>
+        </div>
+        <div class="caja" id="caja-consola">
+          <h3 class="titulo">Consola (F12)</h3>
+          <div class="consola" id="consola"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+
+// ---------- El código que se enseña ----------
+const CODIGO_A = [
+  "function TarjetaGrupo({ nombre }) {",
+  "  function verFicha(e) {",
+  '    console.log("clic en la tarjeta: abrir ficha");',
+  "  }",
+  "  function marcar(e) {",
+  "    // e.stopPropagation();",
+  '    console.log("clic en ★");',
+  "  }",
+  "  return (",
+  "    <article onClick={verFicha}>",
+  "      <h3>{nombre}</h3>",
+  '      <button type="button" onClick={marcar}>',
+  "        <span>★</span>",
+  "      </button>",
+  "    </article>",
+  "  );",
+  "}",
+];
+const CODIGO_B = [
+  "function CajaBusqueda() {",
+  '  function alEscribir(e) { console.log("change", e.target.value); }',
+  '  function alPulsarTecla(e) { console.log("keydown", e.key); }',
+  "  function alEnviar(e) {",
+  "    // e.preventDefault();",
+  '    console.log("submit");',
+  "  }",
+  "  return (",
+  "    <form onSubmit={alEnviar}>",
+  "      <input onChange={alEscribir} onKeyDown={alPulsarTecla} />",
+  "    </form>",
+  "  );",
+  "}",
+];
+// Líneas (contando desde 1) que se activan en cada paso
+const STOP = 6, PREVENT = 5;
+
+function colorear(linea) {
+  const esc = linea.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  if (/^\s*\/\//.test(linea)) return `<span class="com">${esc}</span>`;
+  return esc
+    .replace(/("[^"]*")/g, '<span class="str">$1</span>')
+    .replace(/\b(function|return|const)\b/g, '<span class="kw">$1</span>')
+    .replace(/(&lt;\/?)([a-z0-9]+)/g, '$1<span class="tag">$2</span>');
+}
+
+// opciones: { activas: [n], nota: {n: texto}, cambiadas: {n: textoNuevo}, nuevas: [n] }
+function pintarCodigo(id, lineas, op = {}) {
+  $(id).innerHTML = lineas.map((t, i) => {
+    const n = i + 1;
+    const texto = op.cambiadas?.[n] ?? t;
+    const clases = ["l"];
+    if (op.activas?.includes(n)) clases.push("activa");
+    if (op.nuevas?.includes(n)) clases.push("nueva");
+    const nota = op.nota?.[n] ? `<span class="nota-l">${op.nota[n]}</span>` : "";
+    return `<div class="${clases.join(" ")}"><span class="txt">${colorear(texto)}</span>${nota}</div>`;
+  }).join("");
+}
+
+// ---------- Pasos ----------
+const PASOS = [
+  { titulo: "¿Qué recibe tu manejador?",
+    texto: "Una tarjeta con una ★ dentro y una caja de búsqueda. Nadie escribe <code>verFicha(…)</code> ni <code>alEscribir(…)</code>: los llama React cuando pasa algo, y les pasa <b>un objeto</b>, <code>e</code>. ¿Qué trae ese objeto?" },
+  { titulo: "Escribir: e.target.value es TODO lo escrito",
+    texto: "Escribimos «lev». Cada tecla dispara <code>onKeyDown</code> y después <code>onChange</code>. En el <code>onChange</code>, <code>e.target</code> es el input y <code>e.target.value</code> es el texto <b>entero</b>: «l», «le», «lev». No solo la última letra." },
+  { titulo: "Una tecla: e.key",
+    texto: "Pulsamos Escape. Salta <code>onKeyDown</code> y <code>e.key</code> dice qué tecla: <code>\"Escape\"</code>. Como no cambia el texto, no hay <code>onChange</code>. Así se hace «Escape vacía el buscador» en el laboratorio." },
+  { titulo: "Clic en la ★: el evento sube",
+    texto: "El clic cae en el <code>&lt;span&gt;</code> ★ (<code>e.target</code>, en rojo) y <b>sube</b>: primero el <code>onClick</code> del botón (<code>e.currentTarget</code> = BUTTON) y después el del <code>article</code> (<code>e.currentTarget</code> = ARTICLE). Se abre la ficha sin querer." },
+  { titulo: "e.stopPropagation(): no subas",
+    texto: "Añadimos <code>e.stopPropagation()</code> en <code>marcar</code>. El clic se para en el botón: solo sale «clic en ★» y la ficha no se abre. <code>e.target</code> sigue siendo el SPAN." },
+  { titulo: "e.preventDefault(): no recargues",
+    texto: "Enter en el campo envía el formulario. Sin <code>e.preventDefault()</code>, el navegador hace lo de siempre: <b>recarga la página</b> y se pierde lo escrito (y todo el estado). Con él, solo sale «submit» y la página se queda como estaba." },
+];
+const ULTIMO = PASOS.length - 1;
+
+// ---------- Estado de la escena ----------
+const VACIO = { type: "—", target: "—", currentTarget: "—", key: "—", value: "—" };
+let filasE = { ...VACIO };
+
+function pintarE(datos, nota = "", cambiadas = []) {
+  filasE = { ...VACIO, ...datos };
+  const fila = (k, etiqueta) => {
+    const v = filasE[k];
+    const clase = cambiadas.includes(k) ? ' class="nuevo"' : "";
+    return `<tr><td>${etiqueta}</td><td${clase}>${v === "—" ? '<span class="gris">—</span>' : v}</td></tr>`;
+  };
+  $("#tabla-e").innerHTML = fila("type", "e.type") + fila("target", "e.target") + fila("currentTarget", "e.currentTarget")
+    + fila("key", "e.key") + fila("value", "e.target.value");
+  $("#e-nota").innerHTML = nota;
+}
+
+function consola(lineas, nuevas = 0) {
+  if (!lineas.length) { $("#consola").innerHTML = '<div class="vacia">(vacía)</div>'; return; }
+  $("#consola").innerHTML = lineas.map((l, i) => {
+    const [texto, clase] = Array.isArray(l) ? l : [l, ""];
+    const extra = i >= lineas.length - nuevas ? " nuevo aparece" : "";
+    return `<div class="${clase}${extra}">${texto}</div>`;
+  }).join("");
+}
+
+function arbol({ objetivo = null, actual = null, pasados = [], stop = null } = {}) {
+  document.querySelectorAll(".nodo").forEach((n) => {
+    const k = n.dataset.n;
+    n.classList.toggle("objetivo", k === objetivo);
+    n.classList.toggle("actual", k === actual);
+    n.classList.toggle("pasado", pasados.includes(k) && k !== actual);
+    const sitio = n.querySelector(":scope > .et > .sitio");
+    let marcas = "";
+    if (k === objetivo) marcas += ' <span class="marca target">target</span>';
+    if (k === actual) marcas += ' <span class="marca current">currentTarget</span>';
+    if (k === stop) marcas += ' <span class="stop">🛑 aquí se para</span>';
+    sitio.innerHTML = marcas;
+  });
+}
+
+function pagina({ texto = "", ficha = false, recarga = false, foco = false } = {}) {
+  $("#p-input").value = texto;
+  $("#p-input").classList.toggle("foco", foco);
+  $("#ficha").hidden = !ficha;
+  $("#lienzo").classList.toggle("recarga", recarga);
+}
+
+const CON_STOP = { [STOP]: "    e.stopPropagation();" };
+const CON_PREVENT = { [PREVENT]: "    e.preventDefault();" };
+
+// Cómo queda todo al terminar cada paso (al ir hacia atrás o saltar a un paso)
+const FINAL = [
+  () => {
+    pintarCodigo("#codigo-a", CODIGO_A); pintarCodigo("#codigo-b", CODIGO_B);
+    pagina(); arbol(); pintarE({}, "Todavía no ha pasado nada."); consola([]);
+  },
+  () => {
+    pintarCodigo("#codigo-a", CODIGO_A);
+    pintarCodigo("#codigo-b", CODIGO_B, { activas: [2], nota: { 2: "«lev», entero" } });
+    pagina({ texto: "lev", foco: true }); arbol({ objetivo: "input", actual: "input" });
+    pintarE({ type: '"change"', target: "input", currentTarget: "input", value: '"lev"' },
+      "Escribiendo, <code>e.target</code> y <code>e.currentTarget</code> son el mismo: el input.");
+    consola(["keydown l", "change l", "keydown e", "change le", "keydown v", "change lev"]);
+  },
+  () => {
+    pintarCodigo("#codigo-a", CODIGO_A);
+    pintarCodigo("#codigo-b", CODIGO_B, { activas: [3], nota: { 3: '"Escape"' } });
+    pagina({ texto: "lev", foco: true }); arbol({ objetivo: "input", actual: "input" });
+    pintarE({ type: '"keydown"', target: "input", currentTarget: "input", key: '"Escape"', value: '"lev"' },
+      "Escape no cambia el texto: hay <code>keydown</code>, pero no <code>change</code>.");
+    consola(["keydown l", "change l", "keydown e", "change le", "keydown v", "change lev", "keydown Escape"]);
+  },
+  () => {
+    pintarCodigo("#codigo-a", CODIGO_A, { activas: [3], nota: { 3: "¡no quería!" } });
+    pintarCodigo("#codigo-b", CODIGO_B);
+    pagina({ ficha: true }); arbol({ objetivo: "span", actual: "article", pasados: ["span", "button", "article"] });
+    pintarE({ type: '"click"', target: "span ★", currentTarget: "article", value: "—" },
+      "En el botón, <code>currentTarget</code> era <b>button</b>; en el article es <b>article</b>. <code>target</code> no cambia: <b>span</b>.");
+    consola(["clic en ★", ["clic en la tarjeta: abrir ficha ← ¡no quería!", "mal"]]);
+  },
+  () => {
+    pintarCodigo("#codigo-a", CODIGO_A, { activas: [7], nuevas: [STOP], cambiadas: CON_STOP });
+    pintarCodigo("#codigo-b", CODIGO_B);
+    pagina(); arbol({ objetivo: "span", actual: "button", pasados: ["span", "button"], stop: "button" });
+    pintarE({ type: '"click"', target: "span ★", currentTarget: "button" },
+      "El clic no llega al article: <code>verFicha</code> no se ejecuta.");
+    consola(["clic en ★"]);
+  },
+  () => {
+    pintarCodigo("#codigo-a", CODIGO_A, { cambiadas: CON_STOP });
+    pintarCodigo("#codigo-b", CODIGO_B, { activas: [6], nuevas: [PREVENT], cambiadas: CON_PREVENT });
+    pagina({ texto: "lev", foco: true }); arbol({ objetivo: "form", actual: "form", stop: null });
+    pintarE({ type: '"submit"', target: "form", currentTarget: "form" },
+      "Con <code>e.preventDefault()</code>, la página no se recarga y «lev» sigue en el campo.");
+    consola(["keydown Enter", "submit"]);
+  },
+];
+
+// ---------- Animaciones ----------
+class Cortada extends Error {}
+let turno = 0;
+const factor = () => Number($("#vel").value);
+function espera(ms) {
+  const mio = turno;
+  return new Promise((ok, mal) => setTimeout(() => (mio === turno ? ok() : mal(new Cortada())), ms * factor()));
+}
+function pulsar(el) { el.classList.remove("clic"); void el.offsetWidth; el.classList.add("clic"); }
+async function tecla(texto) {
+  const caja = $("#p-input").getBoundingClientRect(), lienzo = $("#lienzo").getBoundingClientRect();
+  const t = document.createElement("span");
+  t.className = "tecla aparece"; t.textContent = texto;
+  t.style.left = (caja.right - lienzo.left - 90) + "px"; t.style.top = (caja.bottom - lienzo.top + 6) + "px";
+  $("#lienzo").append(t);
+  await espera(450);
+  t.remove();
+}
+
+const ANIMAR = [
+  null,
+  async () => {
+    pagina({ foco: true }); arbol({ objetivo: "input", actual: "input" });
+    pintarCodigo("#codigo-a", CODIGO_A);
+    const lineas = [];
+    let texto = "";
+    for (const letra of ["l", "e", "v"]) {
+      await tecla(letra);
+      pintarCodigo("#codigo-b", CODIGO_B, { activas: [3] });
+      lineas.push("keydown " + letra);
+      pintarE({ type: '"keydown"', target: "input", currentTarget: "input", key: `"${letra}"`, value: `"${texto}"` },
+        "En el <code>keydown</code> la letra aún no está en el campo.", ["type", "key"]);
+      consola(lineas, 1);
+      await espera(900);
+      texto += letra;
+      pagina({ texto, foco: true });
+      pintarCodigo("#codigo-b", CODIGO_B, { activas: [2] });
+      lineas.push("change " + texto);
+      pintarE({ type: '"change"', target: "input", currentTarget: "input", value: `"${texto}"` },
+        "<code>e.target.value</code>: todo lo que hay escrito.", ["type", "key", "value"]);
+      consola(lineas, 1);
+      await espera(1100);
+    }
+  },
+  async () => {
+    await tecla("Esc");
+    pintarCodigo("#codigo-b", CODIGO_B, { activas: [3] });
+    pintarE({ type: '"keydown"', target: "input", currentTarget: "input", key: '"Escape"', value: '"lev"' }, "", ["type", "key"]);
+    consola(["keydown l", "change l", "keydown e", "change le", "keydown v", "change lev", "keydown Escape"], 1);
+    await espera(1200);
+  },
+  async () => {
+    pagina(); consola([]); pintarCodigo("#codigo-b", CODIGO_B);
+    pulsar($("#p-button"));
+    arbol({ objetivo: "span", pasados: ["span"] });
+    pintarE({ type: '"click"', target: "span ★" }, "El clic cae en el <b>span</b>: es <code>e.target</code>.", ["type", "target"]);
+    await espera(1300);
+    // Sube al botón: su onClick
+    arbol({ objetivo: "span", actual: "button", pasados: ["span", "button"] });
+    pintarCodigo("#codigo-a", CODIGO_A, { activas: [5, 6, 7] });
+    pintarE({ type: '"click"', target: "span ★", currentTarget: "button" }, "Primer piso con <code>onClick</code>: el botón ejecuta <code>marcar</code>.", ["currentTarget"]);
+    consola(["clic en ★"], 1);
+    await espera(1700);
+    // Sigue subiendo al article: su onClick
+    arbol({ objetivo: "span", actual: "article", pasados: ["span", "button", "article"] });
+    pintarCodigo("#codigo-a", CODIGO_A, { activas: [2, 3], nota: { 3: "¡no quería!" } });
+    pintarE({ type: '"click"', target: "span ★", currentTarget: "article" }, "Sube otro piso: el article ejecuta <code>verFicha</code>.", ["currentTarget"]);
+    consola(["clic en ★", ["clic en la tarjeta: abrir ficha ← ¡no quería!", "mal"]], 1);
+    pagina({ ficha: true });
+    await espera(1600);
+  },
+  async () => {
+    pagina(); consola([]);
+    pintarCodigo("#codigo-a", CODIGO_A, { nuevas: [STOP], cambiadas: CON_STOP });
+    arbol(); pintarE({}, "Añadimos <code>e.stopPropagation()</code> y volvemos a pulsar la ★.");
+    await espera(1400);
+    pulsar($("#p-button"));
+    arbol({ objetivo: "span", pasados: ["span"] });
+    pintarE({ type: '"click"', target: "span ★" }, "", ["type", "target"]);
+    await espera(1100);
+    arbol({ objetivo: "span", actual: "button", pasados: ["span", "button"] });
+    pintarCodigo("#codigo-a", CODIGO_A, { activas: [5, 6], nuevas: [STOP], cambiadas: CON_STOP });
+    pintarE({ type: '"click"', target: "span ★", currentTarget: "button" }, "", ["currentTarget"]);
+    await espera(1100);
+    pintarCodigo("#codigo-a", CODIGO_A, { activas: [7], nuevas: [STOP], cambiadas: CON_STOP });
+    arbol({ objetivo: "span", actual: "button", pasados: ["span", "button"], stop: "button" });
+    consola(["clic en ★"], 1);
+    await espera(1500);
+  },
+  async () => {
+    pintarCodigo("#codigo-a", CODIGO_A, { cambiadas: CON_STOP });
+    // Primero, sin preventDefault
+    pagina({ texto: "lev", foco: true }); consola([]); arbol(); pintarE({}, "Sin <code>e.preventDefault()</code>: pulsamos Enter.");
+    pintarCodigo("#codigo-b", CODIGO_B);
+    await espera(1000);
+    await tecla("Enter");
+    consola(["keydown Enter"], 1);
+    arbol({ objetivo: "form", actual: "form" });
+    pintarCodigo("#codigo-b", CODIGO_B, { activas: [6] });
+    pintarE({ type: '"submit"', target: "form", currentTarget: "form" }, "", ["type", "target", "currentTarget"]);
+    consola(["keydown Enter", "submit"], 1);
+    await espera(1000);
+    pagina({ texto: "lev", recarga: true });
+    pintarE({ type: '"submit"', target: "form", currentTarget: "form" }, "<b>El navegador recarga la página.</b>");
+    await espera(1200);
+    pagina({ texto: "" }); arbol();
+    consola([["(la página se ha recargado: «lev» y la consola, borrados)", "mal"]], 1);
+    pintarE({}, "Se ha perdido lo escrito: en React, también todo el estado.");
+    await espera(2000);
+    // Ahora, con preventDefault
+    pintarCodigo("#codigo-b", CODIGO_B, { nuevas: [PREVENT], cambiadas: CON_PREVENT });
+    pagina({ texto: "lev", foco: true }); consola([]);
+    pintarE({}, "Con <code>e.preventDefault()</code> en la primera línea de <code>alEnviar</code>, otra vez Enter.");
+    await espera(1400);
+    await tecla("Enter");
+    consola(["keydown Enter"], 1);
+    arbol({ objetivo: "form", actual: "form" });
+    pintarCodigo("#codigo-b", CODIGO_B, { activas: [5, 6], nuevas: [PREVENT], cambiadas: CON_PREVENT });
+    pintarE({ type: '"submit"', target: "form", currentTarget: "form" }, "", ["type", "target", "currentTarget"]);
+    consola(["keydown Enter", "submit"], 1);
+    await espera(1500);
+  },
+];
+
+// ---------- Navegación ----------
+let paso = 0;
+let animando = false;
+
+function mostrar(n) {
+  turno++;
+  animando = false;
+  paso = n;
+  $("#titulo").innerHTML = `<small>Paso ${n} de ${ULTIMO} ·</small> ${PASOS[n].titulo}`;
+  $("#explica").innerHTML = PASOS[n].texto;
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.ir === String(n)));
+  $("#b-atras").disabled = n === 0;
+  $("#b-siguiente").disabled = n === ULTIMO;
+  history.replaceState(null, "", "#" + n);
+}
+
+function irA(n) {
+  mostrar(n);
+  document.querySelectorAll(".tecla").forEach((t) => t.remove());
+  FINAL[n]();
+}
+
+async function siguiente() {
+  if (animando) return irA(paso);            // a mitad de animación: la termina de golpe
+  if (paso === ULTIMO) return;
+  const n = paso + 1;
+  irA(paso);                                 // parte del estado limpio del paso actual
+  mostrar(n);
+  animando = true;
+  const mio = turno;
+  try {
+    await ANIMAR[n]();
+    FINAL[n]();
+  } catch (e) {
+    if (!(e instanceof Cortada)) throw e;
+  }
+  if (mio === turno) animando = false;
+}
+
+function anterior() {
+  if (paso > 0) irA(paso - 1);
+}
+
+$("#b-siguiente").addEventListener("click", siguiente);
+$("#b-atras").addEventListener("click", anterior);
+$("#b-inicio").addEventListener("click", () => irA(0));
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+  const n = Number(b.dataset.ir);
+  if (n === paso + 1 && !animando) siguiente();
+  else irA(n);
+}));
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("select") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); siguiente(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
+  else if (e.key === "Home") { e.preventDefault(); irA(0); }
+  else if (e.key >= "0" && e.key <= String(ULTIMO)) irA(Number(e.key));
+  else if (e.key === "Escape") $(".guia").open = false;
+  else if (e.key === "e" || e.key === "E") $(".guia").open = !$(".guia").open;
+});
+// Que el espacio no vuelva a pulsar el último botón con foco
+document.querySelectorAll("button").forEach((b) => b.addEventListener("keydown", (e) => { if (e.key === " ") e.preventDefault(); }));
+
+// ---------- Tema claro / oscuro, compartido con los apuntes ----------
+{
+  const boton = $("#tema");
+  const pintar = () => {
+    const oscuro = document.documentElement.dataset.tema === "oscuro";
+    boton.textContent = oscuro ? "☀️" : "🌙";
+    boton.title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+  };
+  boton.addEventListener("click", () => {
+    const oscuro = document.documentElement.dataset.tema !== "oscuro";
+    document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+    const scheme = oscuro ? "slate" : "default";
+    try { localStorage.setItem(CLAVE_TEMA, JSON.stringify({ index: oscuro ? 1 : 0, color: { media: "", scheme, primary: "custom", accent: "custom" } })); } catch {}
+    pintar();
+    boton.blur();
+  });
+  pintar();
+}
+
+// La explicación (E) se abre justo debajo de la cabecera, mida lo que mida
+const altoCabecera = () => document.documentElement.style.setProperty("--alto-cab", $("header").offsetHeight + "px");
+addEventListener("resize", altoCabecera);
+altoCabecera();
+
+const pasoDeLaUrl = () => (/^#[0-5]$/.test(location.hash) ? Number(location.hash.slice(1)) : 0);
+// La guía y los apuntes enlazan pasos concretos: …/ud8-evento-por-dentro.html#3
+addEventListener("hashchange", () => irA(pasoDeLaUrl()));
+irA(pasoDeLaUrl());
+</script>
+</body>
+</html>

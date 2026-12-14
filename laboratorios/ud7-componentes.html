@@ -46,8 +46,10 @@
   .arriba { background: var(--asig); color: #fff; border-bottom: 4px solid transparent; border-image: var(--franja) 1; padding: 8px 20px;
             display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; position: sticky; top: 0; z-index: 15; }
   .arriba h1 { font-size: 19px; font-weight: 500; margin: 0; }
-  .arriba nav { display: flex; flex-wrap: wrap; gap: 6px; }
-  .arriba nav button { border: 0; border-radius: 16px; padding: 4px 12px; background: rgb(255 255 255 / .2); color: #fff; cursor: pointer; font-size: 15px; }
+  /* Diez pestañas: van en su propia línea, debajo del título, y pasan a dos si no caben */
+  .arriba nav { display: flex; flex-wrap: wrap; gap: 5px; order: 3; flex-basis: 100%; }
+  .arriba nav button { border: 0; border-radius: 16px; padding: 3px 11px; background: rgb(255 255 255 / .2); color: #fff; cursor: pointer; font-size: 14.5px; }
+  .arriba nav button:hover { background: rgb(255 255 255 / .32); }
   .arriba nav button[aria-selected="true"] { background: var(--superficie); color: var(--rojo-t); font-weight: 700; }
   .arriba .volver, .arriba .tema { color: #fff; text-decoration: none; font-size: 15px; border-radius: 16px; padding: 4px 10px; }
   .arriba .volver:hover, .arriba .tema:hover { background: rgb(255 255 255 / .2); }
@@ -185,6 +187,65 @@
   .vista section, .vista .escenario { margin: .4rem 0; }
   .vista form { margin-top: .6rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
   .vista input { border: 1px solid #9aa0a6; border-radius: 4px; padding: .2rem .4rem; background: #fff; color: #202124; }
+  .vista ul.lista-simple li { padding: .25rem .6rem; border-bottom: 1px solid #e3e6e8; }
+  .vista li.cabeza { font-weight: 700; }
+  .vista li.cabeza::after { content: " ⭐ cabeza de cartel"; font-weight: 400; color: #b05a00; font-size: .85rem; }
+
+  /* ---------- 1 · De la UD5 a React ---------- */
+  .pestana h3.bloque { font-size: 20px; margin: 20px 0 6px; }
+  .pestana > p { margin: .3em 0 .7em; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+  .comparar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin: 0 0 10px; }
+  @media (max-width: 900px) { .comparar { grid-template-columns: 1fr; } }
+  .comparar pre.traduccion, .arranque pre.traduccion { border-radius: 0; max-height: none; }
+  .comparar .vista { min-height: 0; }
+  .medida { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--borde); }
+  .medida .numero { font: 700 34px/1 ui-monospace, Consolas, monospace; color: var(--asig); min-width: 1.4em; text-align: center; }
+  .medida p { margin: 0; font-size: 15px; }
+  .arranque { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 0 0 10px; }
+  .arranque .paso { flex: 1 1 260px; min-width: 0; }
+  .arranque .paso h4 { margin: 0; padding: 6px 10px; font-size: 15px; background: var(--gris); border-bottom: 1px solid var(--borde); }
+  .arranque .flecha { align-self: center; font-size: 22px; color: var(--suave); }
+  pre.traduccion .marca { background: #7a5a00; color: #fff; border-radius: 3px; outline: 1px solid #fdd663; }
+  .xss input[type="text"] { width: 100%; padding: 5px 9px; border: 1px solid var(--borde); border-radius: 6px; background: var(--superficie);
+                            color: var(--texto); font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
+  .xss .partes { margin: 8px 0 0; align-items: center; font-size: 14px; }
+  .atributo { font-family: ui-monospace, Consolas, monospace; font-size: 13px; margin-left: 6px; color: var(--suave); }
+  .atributo.peligro { color: var(--rojo-t); background: var(--rojo-claro); border-radius: 3px; padding: 0 4px; font-weight: 700; }
+
+  /* ---------- 9 · Eventos ---------- */
+  ol.eventos { list-style: none; margin: 0; padding: 6px 10px; max-height: 200px; min-height: 60px; overflow: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  ol.eventos li { padding: 1px 4px; border-radius: 3px; }
+  ol.eventos li + li { border-top: 1px solid var(--borde); }
+  ol.eventos li.vacia { color: var(--suave); font-style: italic; font-family: system-ui, sans-serif; }
+  ol.eventos .tipo { color: var(--morado-t); font-weight: 700; }
+  ol.eventos .manejador { color: var(--verde-t); }
+  ol.eventos li.nuevo { animation: aparece 1s; }
+  @keyframes aparece { from { background: var(--ambar-claro); } }
+
+  /* ---------- 10 · Pensar en componentes ---------- */
+  .pensar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin: 0 0 10px; align-items: start; }
+  @media (max-width: 900px) { .pensar { grid-template-columns: 1fr; } }
+  .maqueta { background: #fff; color: #202124; padding: 10px; border-radius: 8px; border: 1px solid var(--borde); font: 14px/1.35 system-ui, sans-serif; }
+  .zona { position: relative; border: 1.5px dashed #9aa0a6; border-radius: 6px; padding: 8px; margin: 6px 0; cursor: pointer; }
+  .zona:hover { border-color: #1a73e8; }
+  .zona:focus-visible { outline: 3px solid #1a73e8; outline-offset: 1px; }
+  .zona.puesta { border-style: solid; border-color: var(--zc); padding-top: 22px; }
+  .zona > .etiqueta { position: absolute; top: -1px; left: -1px; font: 700 12px/1 ui-monospace, Consolas, monospace; padding: 4px 7px;
+                      border-radius: 5px 0 6px 0; background: var(--zc); color: #fff; }
+  .zona > .etiqueta:empty { display: none; }
+  .m-cabecera { background: #0f6b84; color: #fff; }
+  .m-cabecera b { font-size: 18px; }
+  .m-select { border: 1px solid #9aa0a6; border-radius: 4px; padding: 0 6px; background: #fff; }
+  .m-destacados { background: #fef7e0; }
+  .m-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .m-h2 { display: block; color: #0f6b84; font-size: 15px; margin-bottom: 2px; }
+  .m-tarjeta { background: #f8fafb; padding-top: 5px; padding-bottom: 5px; }
+  .m-tarjeta.puesta { padding-top: 20px; }
+  .m-tarjeta small { color: #5f6368; }
+  .m-pie { color: #5f6368; }
+  .pinceles button[data-pincel]:not([data-pincel=""])::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--zc, transparent); margin-right: 5px; }
+  .datos-arbol { color: var(--morado-t); font-size: 13px; margin-left: 6px; }
   .alerta { position: absolute; right: 10px; bottom: 10px; max-width: 80%; background: #202124; color: #fdd663; border-radius: 8px; padding: 6px 12px; font: 14px ui-monospace, Consolas, monospace; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
 </style>
 </head>
@@ -193,22 +254,141 @@
   <a class="volver" href="../unidades/ud07/" title="Volver a los apuntes de la UD7">← Apuntes</a>
   <h1>UD7 · Laboratorio de componentes</h1>
   <nav aria-label="Pestañas del laboratorio" role="tablist">
-    <button role="tab" data-ir="anatomia">1 · Anatomía</button>
-    <button role="tab" data-ir="variables">2 · Variables y funciones</button>
-    <button role="tab" data-ir="jsx">3 · JSX → JavaScript</button>
-    <button role="tab" data-ir="semantica">4 · Semántica</button>
-    <button role="tab" data-ir="props">5 · Props</button>
-    <button role="tab" data-ir="listas">6 · Listas</button>
-    <button role="tab" data-ir="condiciones">7 · Condiciones</button>
+    <button role="tab" data-ir="ud5-react">1 · De la UD5 a React</button>
+    <button role="tab" data-ir="anatomia">2 · Anatomía</button>
+    <button role="tab" data-ir="variables">3 · Variables</button>
+    <button role="tab" data-ir="jsx">4 · JSX → JS</button>
+    <button role="tab" data-ir="semantica">5 · Semántica</button>
+    <button role="tab" data-ir="props">6 · Props</button>
+    <button role="tab" data-ir="listas">7 · Listas</button>
+    <button role="tab" data-ir="condiciones">8 · Condiciones</button>
+    <button role="tab" data-ir="eventos">9 · Eventos</button>
+    <button role="tab" data-ir="componentes">10 · Pensar en componentes</button>
   </nav>
   <button class="tema" id="tema" type="button"></button>
 </header>
 
 <main>
 
-<!-- ======================= 1 · ANATOMÍA ======================= -->
+<!-- ======================= 1 · DE LA UD5 A REACT ======================= -->
+<section class="pestana" data-pestana="ud5-react" hidden>
+  <h2>1 · De la UD5 a React</h2>
+  <div class="explica">
+    <p>📖 En la UD5 pintabas la página dando <b>instrucciones</b> al navegador: busca la lista, vacíala, crea un
+      <code>li</code>, ponle el texto y añádelo. Esa forma se llama <b>imperativa</b> y se parece a una receta paso a paso
+      («coge una sartén, echa aceite, casca dos huevos»). React usa la forma <b>declarativa</b>: tú describes el resultado
+      que quieres para unos datos («quiero dos huevos fritos») y React se encarga de calcular los pasos.</p>
+    <p>La diferencia de verdad se nota cuando los datos <b>cambian</b>. Con el DOM a mano tienes que acordarte de cada paso,
+      y lo más cómodo suele ser borrarlo todo y volver a crearlo. Con React vuelves a describir la página entera para los
+      datos nuevos, y React compara el resultado nuevo con el anterior para <b>tocar en el DOM solo lo que ha cambiado</b>.
+      Es lo que resume la fórmula <b>UI = f(datos)</b>: la página es una función de los datos.</p>
+  </div>
+
+  <h3 class="bloque">El mismo cambio, hecho de las dos maneras</h3>
+  <p>Pulsa los botones. Los dos lados reciben los mismos datos y los dos acaban enseñando la misma lista. El número de abajo
+    cuenta los cambios reales que se han hecho en el DOM de la página (cada elemento que se añade o se quita y cada atributo
+    que cambia). Lo mide un <code>MutationObserver</code>, que es la herramienta del navegador para vigilar el DOM. Lo que se
+    acaba de tocar parpadea en amarillo.</p>
+  <div class="acciones" id="acciones-ud5">
+    <button type="button" class="boton primario" data-accion="anadir">➕ Añadir Duna Roja</button>
+    <button type="button" class="boton primario" data-accion="cabeza">⭐ Las Medusas, cabeza de cartel</button>
+    <button type="button" class="boton" data-accion="reiniciar">↺ Volver a empezar</button>
+  </div>
+  <div class="comparar">
+    <div class="panel">
+      <div class="barra"><b>UD5 · DOM a mano (imperativo)</b></div>
+      <pre class="traduccion" id="codigo-ud5"></pre>
+      <div class="vista"><ul class="lista-simple" id="grupos-ud5"></ul></div>
+      <div class="medida"><span class="numero" id="cuenta-ud5">0</span><p id="detalle-ud5"></p></div>
+    </div>
+    <div class="panel">
+      <div class="barra"><b>UD7 · React (declarativo)</b></div>
+      <pre class="traduccion" id="codigo-react"></pre>
+      <div class="vista" id="vista-react"></div>
+      <div class="medida"><span class="numero" id="cuenta-react">0</span><p id="detalle-react"></p></div>
+    </div>
+  </div>
+  <p class="ojo">⚠️ En la UD5 también podías añadir solo el <code>li</code> nuevo, sin rehacer la lista. Pero entonces cada
+    cambio necesita su propio código (uno para añadir, otro para quitar, otro para marcar…), y basta con olvidar un paso para
+    que la página y los datos dejen de coincidir. Con React solo hay una descripción, y React calcula la diferencia.</p>
+
+  <h3 class="bloque">Cómo arranca una aplicación React</h3>
+  <p>En el kit, la página empieza casi vacía: <code>index.html</code> solo trae un <code>div</code> con <code>id="root"</code>.
+    <code>main.jsx</code> busca ese div (es lo único que se busca con <code>getElementById</code> en toda la aplicación), crea
+    la raíz con <code>createRoot</code>, que le dice a React <b>dónde</b> pintar, y llama a <code>render(&lt;App /&gt;)</code>,
+    que le dice <b>qué</b> pintar. Desde ahí, cada componente pinta a sus hijos. Es lo mismo que hace el lado derecho de
+    arriba: el laboratorio ha creado una raíz en una caja vacía y le pide <code>render</code> cada vez que cambian los datos.</p>
+  <div class="arranque">
+    <div class="panel paso"><h4>index.html</h4><pre class="traduccion">&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+  &lt;body&gt;
+    &lt;!-- React pinta TODA la página aquí --&gt;
+    <span class="marca">&lt;div id="root"&gt;&lt;/div&gt;</span>
+    &lt;script type="module"
+      src="/src/main.jsx"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre></div>
+    <span class="flecha">→</span>
+    <div class="panel paso"><h4>src/main.jsx</h4><pre class="traduccion">import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./estilos.css";
+
+createRoot(<span class="marca">document.getElementById("root")</span>)
+  .render(
+    &lt;StrictMode&gt;
+      <span class="marca">&lt;App /&gt;</span>
+    &lt;/StrictMode&gt;,
+  );</pre></div>
+    <span class="flecha">→</span>
+    <div class="panel paso"><h4>src/App.jsx</h4><pre class="traduccion">import ListaGrupos from "./componentes/ListaGrupos.jsx";
+import { GRUPOS } from "./datos.js";
+
+<span class="marca">export default function App()</span> {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Festival Brisa Sur&lt;/h1&gt;
+      &lt;ListaGrupos grupos={GRUPOS} /&gt;
+    &lt;/main&gt;
+  );
+}</pre></div>
+  </div>
+  <p><code>&lt;StrictMode&gt;</code> no se ve en la página: activa comprobaciones extra solo mientras desarrollas.</p>
+
+  <h3 class="bloque">JSX te protege del XSS</h3>
+  <p>En la UD5 vimos que meter con <code>innerHTML</code> un texto que escribe el usuario es peligroso. Si el texto trae
+    etiquetas, el navegador las convierte en elementos de verdad, y un atacante puede colar una imagen rota cuyo
+    <code>onerror</code> ejecuta su propio código en tu página. Eso es un ataque <b>XSS</b>. En JSX, todo lo que va entre llaves
+    <b>se escapa</b>: se pinta como texto y nunca como HTML. Escribe un nombre de grupo o elige un ejemplo. El laboratorio no
+    ejecuta nada: el lado de la UD5 se analiza en un documento aparte, sin scripts, y te dice qué habría pasado.</p>
+  <div class="panel caja-extra xss">
+    <label for="nombre-xss"><b>Nombre del grupo</b> (lo que escribe un usuario en un formulario)</label>
+    <input type="text" id="nombre-xss" value="&lt;img src=x onerror=alert(1)&gt;" spellcheck="false" autocomplete="off">
+    <div class="partes" id="ejemplos-xss">Ejemplos:</div>
+  </div>
+  <div class="comparar" style="margin-top:12px">
+    <div class="panel">
+      <div class="barra"><b>UD5 · <code>li.innerHTML = nombre;</code></b></div>
+      <div class="caja-extra"><h4>Lo que el navegador ha creado dentro del <code>li</code></h4><ul class="arbol" id="xss-arbol"></ul></div>
+      <p class="estado" id="xss-ud5"></p>
+    </div>
+    <div class="panel">
+      <div class="barra"><b>UD7 · <code>&lt;li&gt;{nombre}&lt;/li&gt;</code></b></div>
+      <div class="vista" id="xss-vista"></div>
+      <div class="caja-extra"><h4>El HTML que ha quedado en la página</h4><pre class="traduccion" id="xss-html"></pre></div>
+      <p class="estado" id="xss-react"></p>
+    </div>
+  </div>
+  <p class="ojo">⚠️ React tiene una única puerta trasera: <code>dangerouslySetInnerHTML</code>. El nombre ya avisa de que es
+    <b>peligrosa</b>, y en este módulo no se usa nunca con datos del usuario.</p>
+
+  <h3 class="bloque">Ahora tú: cambia los datos, no el DOM</h3>
+  <div class="banco" data-banco="ud5-react"></div>
+</section>
+
+<!-- ======================= 2 · ANATOMÍA ======================= -->
 <section class="pestana" data-pestana="anatomia" hidden>
-  <h2>1 · Anatomía de un componente</h2>
+  <h2>2 · Anatomía de un componente</h2>
   <div class="explica">
     <p>📖 <b>React</b> es una librería que pinta la página a partir de tus <b>componentes</b>. Tú no creas elementos ni tocas
       el DOM como en la UD5: describes cómo tiene que verse la página y React se encarga de crearla y de mantenerla al día.
@@ -236,9 +416,9 @@
   <div class="banco" data-banco="anatomia"></div>
 </section>
 
-<!-- ======================= 2 · VARIABLES Y FUNCIONES ======================= -->
+<!-- ======================= 3 · VARIABLES Y FUNCIONES ======================= -->
 <section class="pestana" data-pestana="variables" hidden>
-  <h2>2 · Variables y funciones en un componente</h2>
+  <h2>3 · Variables y funciones en un componente</h2>
   <div class="explica">
     <p>📖 Cuando React pinta un componente se dice que lo <b>renderiza</b>, y renderizar no es más que <b>llamar a tu función</b>.
       Cada vez que el padre le pasa otras props (y, en la UD8, cada vez que cambia el estado), React vuelve a llamarla desde la
@@ -259,9 +439,9 @@
   <div class="banco" data-banco="variables"></div>
 </section>
 
-<!-- ======================= 3 · JSX → JAVASCRIPT ======================= -->
+<!-- ======================= 4 · JSX → JAVASCRIPT ======================= -->
 <section class="pestana" data-pestana="jsx" hidden>
-  <h2>3 · JSX → JavaScript</h2>
+  <h2>4 · JSX → JavaScript</h2>
   <div class="explica">
     <p>📖 El navegador no entiende JSX. Antes de ejecutarlo, un compilador (aquí Babel; en tu proyecto, el que usa Vite)
       <b>traduce cada etiqueta en una llamada a una función</b>, <code>_jsx(tipo, props)</code>. Esa llamada no pinta nada:
@@ -280,9 +460,9 @@
   <div class="banco" data-banco="jsx"></div>
 </section>
 
-<!-- ======================= 4 · SEMÁNTICA ======================= -->
+<!-- ======================= 5 · SEMÁNTICA ======================= -->
 <section class="pestana" data-pestana="semantica" hidden>
-  <h2>4 · Semántica: HTML con significado dentro del JSX</h2>
+  <h2>5 · Semántica: HTML con significado dentro del JSX</h2>
   <div class="explica">
     <p>📖 El componente es la pieza de React, pero lo que devuelve es <b>HTML de verdad</b>, y el HTML tiene significado.
       Un lector de pantalla, un buscador o alguien que navega con el teclado no ven tus clases ni tus colores: ven el
@@ -301,9 +481,9 @@
   <div class="banco" data-banco="semantica"></div>
 </section>
 
-<!-- ======================= 5 · PROPS ======================= -->
+<!-- ======================= 6 · PROPS ======================= -->
 <section class="pestana" data-pestana="props" hidden>
-  <h2>5 · Props: los datos que recibe un componente</h2>
+  <h2>6 · Props: los datos que recibe un componente</h2>
   <div class="explica">
     <p>📖 Las <b>props</b> son los parámetros de un componente: los datos que le pasa su padre. Se escriben como atributos
       (<code>&lt;TarjetaGrupo nombre="Levante" /&gt;</code>) y llegan <b>todas juntas en un objeto</b>, que normalmente se
@@ -323,9 +503,9 @@
   <div class="banco" data-banco="props"></div>
 </section>
 
-<!-- ======================= 6 · LISTAS ======================= -->
+<!-- ======================= 7 · LISTAS ======================= -->
 <section class="pestana" data-pestana="listas" hidden>
-  <h2>6 · Listas con <code>map</code> y <code>key</code></h2>
+  <h2>7 · Listas con <code>map</code> y <code>key</code></h2>
   <div class="explica">
     <p>📖 Para pintar una lista se transforma el <b>array de datos</b> en un <b>array de JSX</b> con <code>map</code> (UD3),
       y React pinta cada elemento. Cuando la lista cambie (en la UD8 se añadirá, se borrará y se reordenará), React necesita
@@ -344,9 +524,9 @@
   <div class="banco" data-banco="listas"></div>
 </section>
 
-<!-- ======================= 7 · CONDICIONES ======================= -->
+<!-- ======================= 8 · CONDICIONES ======================= -->
 <section class="pestana" data-pestana="condiciones" hidden>
-  <h2>7 · Renderizado condicional</h2>
+  <h2>8 · Renderizado condicional</h2>
   <div class="explica">
     <p>📖 Pintar una cosa u otra según los datos. Como dentro del JSX solo caben expresiones, no se puede escribir un
       <code>if</code> entre llaves. Hay tres formas:</p>
@@ -364,6 +544,124 @@
       siempre: <code>{grupos.length &gt; 0 &amp;&amp; …}</code>. Elige «Lista vacía» en los datos de la derecha y míralo.</p>
   </div>
   <div class="banco" data-banco="condiciones"></div>
+</section>
+
+<!-- ======================= 9 · EVENTOS ======================= -->
+<section class="pestana" data-pestana="eventos" hidden>
+  <h2>9 · Eventos en JSX: la captura desde el marcado</h2>
+  <div class="explica">
+    <p>📖 En la UD5 los eventos se enganchaban <b>después</b> de crear el elemento: lo buscabas con <code>querySelector</code>
+      y le ponías un <code>addEventListener</code>. En JSX el manejador se declara <b>en el propio marcado</b>, como un atributo
+      más de la etiqueta. Es el lenguaje de marcas el que dice qué evento se captura y qué función se ejecuta, y React se
+      encarga de engancharlo y de quitarlo cuando el elemento desaparece.</p>
+    <div class="tres">
+      <div class="ficha"><b>«on» + el evento, en camelCase</b><code>onClick</code>, <code>onDoubleClick</code>,
+        <code>onKeyDown</code>, <code>onSubmit</code>. Si lo escribes en minúscula, como en el HTML (<code>onclick</code>),
+        React no lo reconoce y avisa en la consola.</div>
+      <div class="ficha"><b>Se pasa la función, sin llamarla</b><code>onClick={avisar}</code>. Con paréntesis,
+        <code>onClick={avisar()}</code>, la función se ejecuta mientras se pinta la página, y al botón le llega lo que
+        devuelve, que es <code>undefined</code>.</div>
+      <div class="ficha"><b>Si hace falta un dato, una flecha</b>Si el manejador necesita un dato, como el <code>id</code> del
+        grupo, se envuelve en una flecha: <code>onClick={() =&gt; reservar(grupo.id)}</code>. La flecha es la función que se
+        pasa, y React la llama cuando se pulsa.</div>
+    </div>
+    <table class="roles">
+      <tr><th>UD5 (DOM)</th><th>UD7 (JSX)</th></tr>
+      <tr><td><code>boton.addEventListener("click", avisar)</code></td><td><code>&lt;button onClick={avisar}&gt;</code></td></tr>
+      <tr><td>el nombre del evento en minúscula y entre comillas</td><td><code>on</code> + el evento en camelCase</td></tr>
+      <tr><td>hay que buscar el elemento y, al acabar, quitar el listener</td><td>React lo engancha y lo quita solo</td></tr>
+    </table>
+    <table class="roles">
+      <tr><th>Tipo</th><th>Eventos en JSX</th><th>Cuándo</th></tr>
+      <tr><td>Ratón</td><td><code>onClick</code>, <code>onDoubleClick</code>, <code>onMouseEnter</code>, <code>onMouseLeave</code></td><td>Pulsar, pasar por encima</td></tr>
+      <tr><td>Teclado</td><td><code>onKeyDown</code>, <code>onKeyUp</code></td><td>Atajos, Escape para cerrar</td></tr>
+      <tr><td>Formulario</td><td><code>onChange</code>, <code>onInput</code>, <code>onSubmit</code>, <code>onFocus</code>, <code>onBlur</code></td><td>Escribir, enviar, entrar y salir de un campo</td></tr>
+      <tr><td>Otros</td><td><code>onScroll</code>, <code>onLoad</code> y <code>onError</code> (en una <code>img</code>)</td><td>Desplazarse, imagen cargada o rota</td></tr>
+    </table>
+    <p>Usa la página de la derecha: pulsa los botones, haz doble clic en el título, entra en el campo del email y escribe.
+      El panel <b>📡 Eventos recibidos</b> apunta cada evento que llega y qué función se ha ejecutado, y <b>🔁 Lo mismo en la
+      UD5</b>, debajo, traduce cada manejador de tu código al <code>addEventListener</code> que habrías escrito antes.</p>
+    <p class="ojo">⚠️ En esta unidad los eventos solo <b>avisan</b>, con un <code>alert</code> o un <code>console.log</code>.
+      Para que un clic cambie lo que se ve hace falta <b>estado</b>, y para saber qué trae el evento (qué tecla se ha pulsado o
+      qué se ha escrito) se usa el <b>objeto evento</b>: las dos cosas son de la UD8. Un formulario de verdad recarga la página
+      al enviarse; aquí el laboratorio lo impide por ti, y en la UD8 verás cómo se hace desde tu código.</p>
+  </div>
+  <div class="banco" data-banco="eventos"></div>
+</section>
+
+<!-- ======================= 10 · PENSAR EN COMPONENTES ======================= -->
+<section class="pestana" data-pestana="componentes" hidden>
+  <h2>10 · Pensar en componentes</h2>
+  <div class="explica">
+    <p>📖 Antes de escribir código, se descompone la maqueta en un <b>árbol de componentes</b>. La guía oficial de React lo
+      llama <i>Thinking in React</i>, y se hace en cuatro pasos:</p>
+    <div class="flujo">
+      <div class="paso" style="--c: var(--azul)"><b>1 · Dibuja cajas</b>Sobre la maqueta, una caja por cada pieza con una responsabilidad.</div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--rojo)"><b>2 · Ponles nombre</b>Y ordénalas en un árbol: quién contiene a quién.</div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--ambar)"><b>3 · Sitúa los datos</b>Arriba, en el componente más alto que los necesita. Desde ahí bajan por props.</div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--verde)"><b>4 · Construye</b>De abajo arriba: primero la hoja más sencilla (<code>TarjetaGrupo</code>), luego quien la usa.</div>
+    </div>
+    <p>Tres reglas ayudan a decidir. <b>Lo que se repite es un componente</b>, y uno solo, que recibe por props lo que cambia:
+      seis tarjetas no son seis componentes. <b>Cada componente tiene una responsabilidad</b> y se llama por lo que es, no por
+      cómo se ve. Y <b>los datos viven arriba y bajan</b> por props, de <code>App</code> a la tarjeta; ningún hijo cambia los
+      datos de su padre.</p>
+  </div>
+
+  <h3 class="bloque">Del cartel al árbol</h3>
+  <p>Elige un nombre a la derecha y pulsa las cajas del cartel que lo llevan (también se puede con el tabulador y la tecla
+    Intro). La caja de fuera es la página entera. Debajo se dibuja tu árbol, con quién contiene a quién y qué recibe cada
+    componente. Ojo: en la lista hay nombres que sobran.</p>
+  <div class="pensar">
+    <div class="maqueta" id="maqueta" aria-label="Maqueta del cartel del festival">
+      <div class="zona" data-tipo="pagina" data-que="la página entera">
+        <div class="zona m-cabecera" data-tipo="cabecera" data-que="la cabecera"><b>Festival Brisa Sur</b><br>17 y 18 de julio · Playa de la Caleta, Cádiz</div>
+        <div class="zona" data-tipo="filtro" data-que="el filtro de género">Género: <span class="m-select">Todos ▾</span></div>
+        <div class="zona m-destacados" data-tipo="destacados" data-que="el recuadro «No te lo pierdas»"><b>No te lo pierdas:</b> Levante · Neón Atlántico</div>
+        <div class="m-columnas">
+          <div class="zona" data-tipo="escenario" data-que="el Escenario Mar">
+            <b class="m-h2">Escenario Mar</b>
+            <div class="zona" data-tipo="lista" data-que="la lista del Escenario Mar">
+              <div class="zona m-tarjeta" data-tipo="tarjeta" data-que="la tarjeta de Salitre"><b>Salitre</b><br><small>Flamenco fusión · 19:30</small></div>
+              <div class="zona m-tarjeta" data-tipo="tarjeta" data-que="la tarjeta de Las Medusas"><b>Las Medusas</b><br><small>Indie pop · 21:00</small></div>
+              <div class="zona m-tarjeta" data-tipo="tarjeta" data-que="la tarjeta de Levante"><b>Levante</b> ⭐<br><small>Rock · 23:30</small></div>
+            </div>
+          </div>
+          <div class="zona" data-tipo="escenario" data-que="la Carpa Poniente">
+            <b class="m-h2">Carpa Poniente</b>
+            <div class="zona" data-tipo="lista" data-que="la lista de la Carpa Poniente">
+              <div class="zona m-tarjeta" data-tipo="tarjeta" data-que="la tarjeta de Coral del Puerto"><b>Coral del Puerto</b><br><small>Folk · 19:00</small></div>
+              <div class="zona m-tarjeta" data-tipo="tarjeta" data-que="la tarjeta de Neón Atlántico"><b>Neón Atlántico</b> ⭐<br><small>Synthwave · 22:00</small></div>
+              <div class="zona m-tarjeta" data-tipo="tarjeta" data-que="la tarjeta de Duna Roja"><b>Duna Roja</b><br><small>Electrónica · 23:45</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="zona m-pie" data-tipo="pie" data-que="el pie">6 grupos en 2 escenarios</div>
+      </div>
+    </div>
+    <div class="lado">
+      <div class="panel caja-extra"><h4>🏷️ El nombre que vas a poner</h4>
+        <div class="partes pinceles" id="pinceles"></div></div>
+      <div class="panel caja-extra"><h4>🌳 Tu árbol de componentes</h4>
+        <ul class="arbol" id="arbol-maqueta"></ul>
+        <p style="margin:10px 0 0"><label>Los datos del festival (<code>GRUPOS</code>) viven en
+          <select class="boton" id="donde-datos">
+            <option value="">elige…</option><option>App</option><option>Escenario</option><option>ListaGrupos</option><option>TarjetaGrupo</option>
+          </select></label></p></div>
+      <div class="panel retos" id="comprobar-maqueta">
+        <div class="reto"><p>¿Es un árbol razonable? Cada pieza con nombre, lo repetido con un solo componente y los datos en su sitio.</p>
+          <button type="button" class="boton primario">✅ Comprobar el árbol</button><output></output></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="bloque">Partir un componente gigante</h3>
+  <p>Aquí tienes el mismo cartel, más sencillo, hecho con <b>un solo componente</b>: <code>App</code>, escrito a mano.
+    Funciona, pero las seis tarjetas son copias, y cambiar el diseño de la tarjeta obliga a cambiar seis sitios. Pártelo en
+    componentes con props sin que la página cambie: el comprobador compara el HTML que se pinta con el del principio.</p>
+  <div class="banco" data-banco="componentes"></div>
 </section>
 </main>
 
@@ -593,6 +891,170 @@ export default function App({ grupos, lluvia }) {
 }
 </script>
 
+<script type="text/plain" id="partida-ud5-react">
+// Los datos: en los retos solo se cambia este array
+const GRUPOS = [
+  { id: 5, nombre: "Salitre", cabeza: false },
+  { id: 1, nombre: "Las Medusas", cabeza: false },
+  { id: 2, nombre: "Levante", cabeza: true },
+];
+
+// Cómo se ve la lista, para cualquier array de grupos
+function ListaGrupos({ grupos }) {
+  return (
+    <ul className="lista-simple">
+      {grupos.map((g) => (
+        <li key={g.id} className={g.cabeza ? "cabeza" : ""}>{g.nombre}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <h1>Festival Brisa Sur</h1>
+      <ListaGrupos grupos={GRUPOS} />
+    </main>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-eventos">
+const GRUPOS = [
+  { id: 2, nombre: "Levante", hora: "23:30" },
+  { id: 1, nombre: "Las Medusas", hora: "21:00" },
+  { id: 5, nombre: "Salitre", hora: "19:30" },
+];
+
+// Ya está escrita: la usarás en el reto 1
+function reservar(id) {
+  console.log("Reserva para el grupo " + id);
+}
+
+function TarjetaGrupo({ grupo }) {
+  function avisar() {
+    alert("Has pedido entradas para " + grupo.nombre);
+  }
+
+  return (
+    <article className="tarjeta">
+      <h3>{grupo.nombre}</h3>
+      <p>{grupo.hora}</p>
+      <button type="button" onClick={avisar}>Quiero entradas</button>
+    </article>
+  );
+}
+
+function Boletin() {
+  function entrar() {
+    console.log("Has entrado en el campo del email");
+  }
+  function salir() {
+    console.log("Has salido del campo del email");
+  }
+  function tecla() {
+    console.log("Has pulsado una tecla");
+  }
+
+  return (
+    <form>
+      <label htmlFor="email">Tu email</label>
+      <input type="email" id="email" onFocus={entrar} onBlur={salir} onKeyDown={tecla} />
+      <button type="submit">Apuntarme</button>
+    </form>
+  );
+}
+
+export default function App() {
+  function saludar() {
+    console.log("Doble clic en el título");
+  }
+
+  return (
+    <main>
+      <h1 onDoubleClick={saludar}>Festival Brisa Sur</h1>
+      {GRUPOS.map((g) => (
+        <TarjetaGrupo key={g.id} grupo={g} />
+      ))}
+      <Boletin />
+    </main>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-componentes">
+// Los datos ya están aquí, pero App todavía no los usa (reto 3)
+const GRUPOS = [
+  { id: 5, nombre: "Salitre", genero: "Flamenco fusión", hora: "19:30", escenario: "Escenario Mar" },
+  { id: 1, nombre: "Las Medusas", genero: "Indie pop", hora: "21:00", escenario: "Escenario Mar" },
+  { id: 2, nombre: "Levante", genero: "Rock", hora: "23:30", escenario: "Escenario Mar" },
+  { id: 4, nombre: "Coral del Puerto", genero: "Folk", hora: "19:00", escenario: "Carpa Poniente" },
+  { id: 6, nombre: "Neón Atlántico", genero: "Synthwave", hora: "22:00", escenario: "Carpa Poniente" },
+  { id: 3, nombre: "Duna Roja", genero: "Electrónica", hora: "23:45", escenario: "Carpa Poniente" },
+];
+
+// Un solo componente que lo hace todo
+export default function App() {
+  return (
+    <>
+      <header>
+        <h1>Festival Brisa Sur</h1>
+        <p>17 y 18 de julio · Playa de la Caleta, Cádiz</p>
+      </header>
+      <main>
+        <section className="escenario">
+          <h2>Escenario Mar</h2>
+          <ul>
+            <li>
+              <article className="tarjeta">
+                <h3>Salitre</h3>
+                <p>Flamenco fusión · 19:30</p>
+              </article>
+            </li>
+            <li>
+              <article className="tarjeta">
+                <h3>Las Medusas</h3>
+                <p>Indie pop · 21:00</p>
+              </article>
+            </li>
+            <li>
+              <article className="tarjeta">
+                <h3>Levante</h3>
+                <p>Rock · 23:30</p>
+              </article>
+            </li>
+          </ul>
+        </section>
+        <section className="escenario">
+          <h2>Carpa Poniente</h2>
+          <ul>
+            <li>
+              <article className="tarjeta">
+                <h3>Coral del Puerto</h3>
+                <p>Folk · 19:00</p>
+              </article>
+            </li>
+            <li>
+              <article className="tarjeta">
+                <h3>Neón Atlántico</h3>
+                <p>Synthwave · 22:00</p>
+              </article>
+            </li>
+            <li>
+              <article className="tarjeta">
+                <h3>Duna Roja</h3>
+                <p>Electrónica · 23:45</p>
+              </article>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </>
+  );
+}
+</script>
+
 <script>
 const $ = (selector, dentro = document) => dentro.querySelector(selector);
 const $$ = (selector, dentro = document) => [...dentro.querySelectorAll(selector)];
@@ -646,6 +1108,9 @@ function explicar(error) {
   if (/Unterminated JSX|Expected corresponding JSX closing tag/.test(m))
     return ["Hay una etiqueta sin cerrar o mal cerrada" + linea + ".",
             "Cada <code>&lt;algo&gt;</code> necesita su <code>&lt;/algo&gt;</code>, y las que no llevan nada dentro se cierran así: <code>&lt;img /&gt;</code>."];
+  if (/Cannot read properties of null/.test(m))
+    return ["Buscas en la página un elemento que no existe (<code>null</code>): " + escapar(m),
+            "Dentro de un componente no se busca nada en el DOM: cuando React llama a tu función, sus elementos todavía no están en la página. Cambia los datos y deja que React pinte."];
   if (/Cannot read properties of undefined/.test(m))
     return ["Lees una propiedad de algo que vale <code>undefined</code>: " + escapar(m),
             "Suele ser una prop que no llega: comprueba que el padre la pasa y que el nombre es el mismo en los dos sitios."];
@@ -701,6 +1166,27 @@ class Barrera extends React.Component {
 // Mientras React pinta, sus avisos van a la consola del laboratorio y no a la del navegador
 let pintando = false;
 addEventListener("error", (e) => { if (pintando) e.preventDefault(); });
+// Un formulario de la vista nunca recarga el laboratorio (cómo se evita desde tu código, en la UD8)
+document.addEventListener("submit", (e) => e.preventDefault());
+
+// dangerouslySetInnerHTML, desactivado: se quitan los scripts, los on… y los src, para que aquí no se ejecute nada
+function desactivarHtml(html) {
+  const doc = new DOMParser().parseFromString(String(html), "text/html");
+  doc.querySelectorAll("script").forEach((s) => s.remove());
+  for (const el of doc.body.querySelectorAll("*")) {
+    for (const atributo of [...el.attributes]) {
+      if (/^on|^src$|^href$/i.test(atributo.name)) el.removeAttribute(atributo.name);
+    }
+  }
+  return doc.body.innerHTML;
+}
+
+// Cómo enseñar un manejador: su nombre o, si es una flecha escrita en el JSX, su código
+function nombreManejador(funcion, prop) {
+  if (funcion.name && funcion.name !== prop) return funcion.name + "()";
+  const codigo = String(funcion).replace(/\s+/g, " ");
+  return codigo.length > 60 ? codigo.slice(0, 58) + "…" : codigo;
+}
 function conConsolaCapturada(destino, hacer) {
   const { error, warn } = console;
   const anotar = (...args) => {
@@ -758,6 +1244,8 @@ function crearBanco(contenedor, config) {
     alertas: [],
     veces: {},          // cuántas veces ha llamado React a cada componente
     recibidas: [],      // las props que ha recibido cada componente en el último render
+    eventos: [],        // pestaña de eventos: los que han llegado desde que se cambió el código
+    manejadores: [],    // pestaña de eventos: los on… del último render
     datos: 0,           // qué juego de props pasa el laboratorio (config.datos)
     modulo: null,       // el resultado de compilar: { Principal, nombre, avisos }
   };
@@ -810,10 +1298,51 @@ function crearBanco(contenedor, config) {
         // (los que React ya dio por buenos, como los children que se reenvían, no cuentan)
         if (Array.isArray(hijo) && hijo.some((e) => React.isValidElement(e) && e.key === null && !e._store?.validated)) avisos.faltaKey = pila.at(-1) || principal;
       }
+      if (props?.dangerouslySetInnerHTML) {
+        avisos.push("Usas <code>dangerouslySetInnerHTML</code>: mete el texto como HTML, sin escapar. En una página de verdad ejecutaría el código que trajera el texto (XSS). Aquí el laboratorio le quita los atributos peligrosos para que no pase nada.");
+        props = { ...props, dangerouslySetInnerHTML: { __html: desactivarHtml(props.dangerouslySetInnerHTML.__html) } };
+      }
+      if (config.eventos && typeof tipo === "string" && props) props = vigilarEventos(tipo, props, hijos);
       return React.createElement(tipo, props, ...hijos);
     }
+    // Pestaña de eventos: cada on… de una etiqueta HTML se envuelve para apuntar qué evento llega y qué función se ejecuta
+    function vigilarEventos(etiqueta, props, hijos) {
+      const texto = hijos.flat(Infinity).filter((x) => typeof x === "string" || typeof x === "number").join("").trim()
+        || (props.id ? "#" + props.id : "");
+      const nuevas = { ...props };
+      for (const [prop, valor] of Object.entries(props)) {
+        if (!/^on[A-Z]/.test(prop)) continue;
+        if (valor == null) {
+          avisos.push(`El <code>${prop}</code> de un <code>&lt;${etiqueta}&gt;</code> recibe <code>undefined</code>: ¿has escrito la función con paréntesis? Así se ejecuta al pintar, y al evento le llega lo que devuelve. Quita los paréntesis o, si tienes que pasar un dato, usa una flecha.`);
+          continue;
+        }
+        if (typeof valor !== "function") {
+          avisos.push(`El <code>${prop}</code> de un <code>&lt;${etiqueta}&gt;</code> recibe un texto. En JSX no se escribe código entre comillas como en el HTML: se pasa una función entre llaves, <code>${prop}={avisar}</code>.`);
+          nuevas[prop] = () => {
+            banco.consola.push({ tipo: "error", texto: `Uncaught Error: Expected \`${prop}\` listener to be a function, instead got a value of \`${typeof valor}\` type.` });
+            pintarConsola();
+          };
+          continue;
+        }
+        const manejador = nombreManejador(valor, prop);
+        if (contar) banco.manejadores.push({ etiqueta, prop, manejador, texto });
+        nuevas[prop] = (e) => {
+          const resultado = valor(e);
+          if (contar) {
+            banco.eventos.push({ tipo: e.type, prop, etiqueta, texto, manejador });
+            pintarConsola();
+            config.despues?.(banco, contenedor);
+          }
+          return resultado;
+        };
+      }
+      return nuevas;
+    }
     const consola = {
-      log: (...a) => banco.consola.push({ tipo: "log", texto: a.map((x) => (typeof x === "string" ? x : enUnaLinea(x))).join(" ") }),
+      log: (...a) => {
+        banco.consola.push({ tipo: "log", texto: a.map((x) => (typeof x === "string" ? x : enUnaLinea(x))).join(" ") });
+        if (contar && !pintando) pintarConsola();
+      },
       error: (...a) => banco.consola.push({ tipo: "error", texto: a.join(" ") }),
     };
     consola.warn = consola.error;
@@ -847,8 +1376,9 @@ function crearBanco(contenedor, config) {
   // ---------- Pintar ----------
   // motivo: "codigo" (ha cambiado el código: empezamos de cero) o "datos" (mismo código, otras props)
   function pintar(motivo = "codigo") {
-    if (motivo === "codigo") { banco.consola = []; banco.veces = {}; }
+    if (motivo === "codigo") { banco.consola = []; banco.veces = {}; banco.eventos = []; }
     banco.recibidas = [];
+    banco.manejadores = [];
     banco.error = null;
     try {
       banco.modulo = compilar(banco.codigo.value, true);
@@ -1117,7 +1647,7 @@ function arbolSemantico(el, raiz) {
 }
 
 /* =====================================================================
-   Las siete pestañas
+   Las pestañas
    ===================================================================== */
 const DATOS_VARIABLES = [
   { nombre: "Levante", props: { nombre: "Levante", hora: "23:30", precio: 45 } },
@@ -1137,8 +1667,69 @@ const DATOS_CONDICIONES = [
   { nombre: "Lista vacía", props: { grupos: Object.freeze([]), lluvia: false } },
 ];
 
+// De la UD5 a React: el código sin el array de datos, para saber si solo se han cambiado los datos
+function sinLosDatos(codigo) {
+  return sinComentarios(codigo).replace(/const GRUPOS = \[[\s\S]*?\n\];/, "").replace(/\s+/g, "");
+}
+function soloHasCambiadoDatos(banco) {
+  if (sinLosDatos(banco.codigo.value) === sinLosDatos(partida(banco.config.id))) return true;
+  return "Has cambiado algo fuera del array <code>GRUPOS</code>. Vuelve al código de partida (↺) y cambia solo los datos: el JSX ya sabe pintar cualquier lista de grupos.";
+}
+function liDe(banco, nombre) {
+  return $$("li", banco.vista).find((li) => textoDe(li).startsWith(nombre));
+}
+
 const PESTANAS = {
-  // ---------------- 1 · Anatomía ----------------
+  // ---------------- 1 · De la UD5 a React ----------------
+  "ud5-react": {
+    fichero: "src/App.jsx",
+    retos: [
+      {
+        texto: `Añade a <b>Duna Roja</b> (id 3, no es cabeza de cartel) al final de la lista <b>cambiando solo los datos</b>.
+          Nada de <code>createElement</code> ni <code>append</code>: React se encarga.`,
+        comprobar(banco) {
+          if (/createElement|\.append\(|innerHTML|querySelector/.test(sinComentarios(banco.codigo.value))) return "Eso es la UD5. Aquí no se toca el DOM: añade un objeto más al array <code>GRUPOS</code>.";
+          const li = liDe(banco, "Duna Roja");
+          if (!li) return "No veo a Duna Roja en la lista. Añade al array una línea como las otras: <code>{ id: 3, nombre: \"Duna Roja\", cabeza: false },</code>";
+          if ($$("li", banco.vista).at(-1) !== li) return "Duna Roja tiene que salir al final: pon su objeto el último del array.";
+          return soloHasCambiadoDatos(banco) === true ? { bien: true, texto: "Has cambiado los datos y la página ha cambiado sola. Eso es UI = f(datos)." } : soloHasCambiadoDatos(banco);
+        },
+      },
+      {
+        texto: `Haz que <b>Las Medusas</b> sea cabeza de cartel. Otra vez, solo con los datos: busca la propiedad que lo dice.`,
+        comprobar(banco) {
+          const li = liDe(banco, "Las Medusas");
+          if (!li) return "No encuentro a Las Medusas en la lista.";
+          if (!li.classList.contains("cabeza")) return "Las Medusas todavía no sale como cabeza de cartel. En su objeto, cambia <code>cabeza: false</code> por <code>cabeza: true</code>.";
+          return soloHasCambiadoDatos(banco) === true ? { bien: true, texto: "El ternario del JSX (<code>g.cabeza ? \"cabeza\" : \"\"</code>) ha puesto la clase por ti. En la UD5 habrías tenido que buscar su <code>li</code> y hacer <code>classList.add</code>." } : soloHasCambiadoDatos(banco);
+        },
+      },
+      {
+        texto: `<b>Prueba el escape.</b> Cambia el nombre de Salitre por <code>&lt;img src=x onerror=alert(1)&gt;</code>, como haría un
+          atacante desde un formulario. ¿Sale una imagen o se ve el texto?`,
+        comprobar(banco) {
+          if (banco.codigo.value.includes("dangerouslySetInnerHTML")) return "Con <code>dangerouslySetInnerHTML</code> abres la puerta trasera y el texto se mete como HTML. Pinta el nombre entre llaves: <code>{g.nombre}</code>.";
+          if ($("img", banco.vista)) return "Se ha creado una imagen de verdad: el nombre no se está pintando entre llaves.";
+          const li = $$("li", banco.vista).find((x) => x.textContent.includes("<img"));
+          if (!li) return "No veo el texto <code>&lt;img src=x onerror=alert(1)&gt;</code> en la lista. Ponlo como valor de <code>nombre</code> en el objeto de Salitre, entre comillas.";
+          return soloHasCambiadoDatos(banco) === true
+            ? { bien: true, texto: "React ha pintado el texto tal cual: al meterlo en la página ha escrito <code>&amp;lt;</code> en vez de <code>&lt;</code>, así que el navegador no ve ninguna etiqueta y no se ejecuta nada." }
+            : soloHasCambiadoDatos(banco);
+        },
+      },
+    ],
+    romper: [
+      { texto: "tocar el DOM dentro del componente",
+        cambiar: (c) => c.replace("export default function App() {\n", "export default function App() {\n  document.getElementById(\"grupo-2\").classList.add(\"cabeza\");\n"),
+        explica: "Es la costumbre de la UD5: buscar el elemento y cambiarlo. Pero cuando React llama a <code>App</code>, la lista todavía no está en la página, así que <code>getElementById</code> devuelve <code>null</code> y todo se rompe. En React no se toca el DOM: se cambian los datos." },
+      { texto: "dangerouslySetInnerHTML",
+        cambiar: (c) => c.replace('nombre: "Salitre"', 'nombre: "<img src=x onerror=alert(1)>"')
+          .replace('<li key={g.id} className={g.cabeza ? "cabeza" : ""}>{g.nombre}</li>', '<li key={g.id} className={g.cabeza ? "cabeza" : ""} dangerouslySetInnerHTML={{ __html: g.nombre }} />'),
+        explica: "Con <code>dangerouslySetInnerHTML</code> el nombre se mete como HTML, igual que con <code>innerHTML</code> en la UD5: el primer elemento de la lista ya no es texto, es una <code>img</code>. En una página de verdad, su <code>onerror</code> ejecutaría <code>alert(1)</code>; aquí el laboratorio lo ha desactivado." },
+    ],
+  },
+
+  // ---------------- 2 · Anatomía ----------------
   anatomia: {
     fichero: "src/componentes/TarjetaGrupo.jsx",
     props: { nombre: "Levante", genero: "Rock", hora: "23:30" },
@@ -1177,7 +1768,7 @@ const PESTANAS = {
     ],
   },
 
-  // ---------------- 2 · Variables y funciones ----------------
+  // ---------------- 3 · Variables y funciones ----------------
   variables: {
     fichero: "src/componentes/TarjetaGrupo.jsx",
     datos: DATOS_VARIABLES,
@@ -1253,7 +1844,7 @@ const PESTANAS = {
     ],
   },
 
-  // ---------------- 3 · JSX → JavaScript ----------------
+  // ---------------- 4 · JSX → JavaScript ----------------
   jsx: {
     fichero: "src/App.jsx",
     extraAbajo: `
@@ -1319,7 +1910,7 @@ const PESTANAS = {
     ],
   },
 
-  // ---------------- 4 · Semántica ----------------
+  // ---------------- 5 · Semántica ----------------
   semantica: {
     fichero: "src/App.jsx",
     extraAbajo: `
@@ -1377,7 +1968,7 @@ const PESTANAS = {
     ],
   },
 
-  // ---------------- 5 · Props ----------------
+  // ---------------- 6 · Props ----------------
   props: {
     fichero: "src/App.jsx",
     extraLado: `<div class="panel caja-extra"><h4>🔎 Props recibidas</h4><ul class="recibidas"></ul></div>`,
@@ -1434,7 +2025,7 @@ const PESTANAS = {
     ],
   },
 
-  // ---------------- 6 · Listas ----------------
+  // ---------------- 7 · Listas ----------------
   listas: {
     fichero: "src/App.jsx",
     retos: [
@@ -1491,7 +2082,7 @@ const PESTANAS = {
     ],
   },
 
-  // ---------------- 7 · Condiciones ----------------
+  // ---------------- 8 · Condiciones ----------------
   condiciones: {
     fichero: "src/App.jsx",
     datos: DATOS_CONDICIONES,
@@ -1543,7 +2134,237 @@ const PESTANAS = {
       },
     ],
   },
+
+  // ---------------- 9 · Eventos ----------------
+  eventos: {
+    fichero: "src/App.jsx",
+    eventos: true,
+    extraLado: `<div class="panel"><div class="barra"><b>📡 Eventos recibidos</b>
+        <span class="derecha"><button type="button" class="boton borrar-eventos">Borrar</button></span></div>
+      <ol class="eventos" aria-live="polite"></ol></div>`,
+    extraAbajo: `
+      <div class="panel caja-extra"><h4>🔁 Lo mismo en la UD5, con <code>addEventListener</code></h4><pre class="traduccion ud5"></pre></div>
+      <div class="panel caja-extra"><h4>📋 Los manejadores de tu código</h4><table class="roles manejadores"></table></div>`,
+    preparar(banco, contenedor) {
+      $(".borrar-eventos", contenedor).addEventListener("click", () => {
+        banco.eventos = [];
+        pintarEventos(banco, contenedor);
+      });
+    },
+    despues: pintarEventos,
+    retos: [
+      {
+        texto: `<b>Pasar un dato: la flecha.</b> Añade en cada tarjeta un segundo botón, «Reservar», que llame a
+          <code>reservar</code> con el <code>id</code> de su grupo. Al pulsar el de Levante, la consola tiene que decir
+          «Reserva para el grupo 2». Primero prueba sin flecha y mira qué pasa en la consola.`,
+        comprobar(banco) {
+          if (/onClick=\{\s*reservar\s*\(/.test(sinComentarios(banco.codigo.value))) return "Has escrito <code>onClick={reservar(grupo.id)}</code>: así se reserva al pintar, sin pulsar nada (mira la consola: salen las tres reservas). Envuélvela en una flecha: <code>onClick={() =&gt; reservar(grupo.id)}</code>.";
+          return probarEventos(banco, (caja, nuevas) => {
+            if (nuevas().some((l) => l.texto.startsWith("Reserva"))) return "Se reserva al pintar, sin pulsar nada. El <code>onClick</code> tiene que recibir una función: <code>() =&gt; reservar(grupo.id)</code>.";
+            for (const tarjeta of $$("article", caja)) {
+              const nombre = textoDe($("h3", tarjeta));
+              const boton = $$("button", tarjeta).find((b) => /Reservar/i.test(b.textContent));
+              if (!boton) return `La tarjeta de ${escapar(nombre)} no tiene ningún botón «Reservar». Ponlo en <code>TarjetaGrupo</code>, debajo del otro.`;
+              const antes = nuevas().length;
+              boton.click();
+              const lineas = nuevas().slice(antes);
+              const esperado = "Reserva para el grupo " + ID_EVENTOS[nombre];
+              if (!lineas.length) return `Al pulsar «Reservar» en ${escapar(nombre)} no sale nada en la consola. ¿Tiene el botón <code>onClick={() =&gt; reservar(grupo.id)}</code>?`;
+              if (!lineas.some((l) => l.texto === esperado)) return `Al pulsar «Reservar» en ${escapar(nombre)} la consola dice «${escapar(lineas.at(-1).texto)}» y tendría que decir «${esperado}». ¿Le pasas <code>grupo.id</code>?`;
+            }
+            return { bien: true, texto: "La flecha es la función que recibe <code>onClick</code>; React la llama al pulsar, y es ella la que llama a <code>reservar</code> con el dato." };
+          });
+        },
+      },
+      {
+        texto: `<b>Un evento de ratón.</b> Haz que, al pasar el ratón por encima de una tarjeta, la consola diga «Miras Levante»
+          (con el nombre de esa tarjeta). Crea un manejador <code>mirar</code> dentro de <code>TarjetaGrupo</code> y engánchalo
+          al <code>&lt;article&gt;</code> con el evento de la tabla que salta al entrar con el ratón.`,
+        comprobar(banco) {
+          return probarEventos(banco, (caja, nuevas) => {
+            for (const tarjeta of $$("article", caja)) {
+              const nombre = textoDe($("h3", tarjeta));
+              const antes = nuevas().length;
+              tarjeta.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+              const lineas = nuevas().slice(antes);
+              if (!lineas.some((l) => l.texto.includes("Miras " + nombre))) {
+                if (/onMouseenter|onmouseenter|onMouseOver/.test(banco.codigo.value)) return "El evento es <code>onMouseEnter</code>, con la E en mayúscula: <code>on</code> + el evento en camelCase.";
+                return `Al pasar por la tarjeta de ${escapar(nombre)} la consola no dice «Miras ${escapar(nombre)}». Pon <code>onMouseEnter={mirar}</code> en el <code>&lt;article&gt;</code> y, en <code>mirar</code>, <code>console.log("Miras " + grupo.nombre)</code>.`;
+              }
+            }
+            return { bien: true, texto: "Pasa el ratón por las tarjetas y mira el panel 📡: llega un <code>mouseenter</code> y se ejecuta <code>mirar()</code>." };
+          });
+        },
+      },
+      {
+        texto: `<b>Un evento de formulario.</b> Al enviar el boletín tiene que salir el aviso «Te has apuntado al boletín».
+          Crea el manejador <code>apuntarse</code> dentro de <code>Boletin</code> y engánchalo al <code>&lt;form&gt;</code>, no al botón.
+          Pruébalo pulsando el botón y también pulsando Intro dentro del campo.`,
+        comprobar(banco) {
+          const codigo = sinComentarios(banco.codigo.value);
+          if (!/function\s+apuntarse\s*\(|const\s+apuntarse\s*=/.test(codigo)) return "Crea la función <code>apuntarse</code> dentro de <code>Boletin</code>, como <code>entrar</code>, con <code>alert(\"Te has apuntado al boletín\")</code>.";
+          if (/<button[^>]*onClick=\{\s*apuntarse/.test(codigo)) return "Lo has enganchado al <code>onClick</code> del botón. Ponlo en el <code>&lt;form&gt;</code> con <code>onSubmit</code>: así también salta al pulsar Intro en el campo.";
+          return probarEventos(banco, (caja) => {
+            if (banco.alertas.some((a) => /apuntado/i.test(a))) return "El aviso sale al pintar, sin enviar nada: quita los paréntesis, <code>onSubmit={apuntarse}</code>.";
+            const formulario = $("form", caja);
+            if (!formulario) return "No encuentro el formulario del boletín.";
+            formulario.requestSubmit();
+            if (!banco.alertas.some((a) => /Te has apuntado al boletín/i.test(a))) return "Al enviar el formulario no sale «Te has apuntado al boletín». ¿Tiene el <code>&lt;form&gt;</code> <code>onSubmit={apuntarse}</code>?";
+            return { bien: true, texto: "<code>onSubmit</code> va en el formulario: salta con el botón de tipo <code>submit</code> y con Intro. En el panel 📡 verás que llega un <code>submit</code>." };
+          });
+        },
+      },
+    ],
+    romper: [
+      { texto: "onClick={avisar()}", cambiar: (c) => c.replace("onClick={avisar}", "onClick={avisar()}"),
+        explica: "Con paréntesis, <code>avisar()</code> se ejecuta <b>mientras React pinta</b>: los tres avisos salen sin pulsar nada, y el botón recibe <code>undefined</code>, así que pulsarlo ya no hace nada." },
+      { texto: "onclick en minúscula", cambiar: (c) => c.replace("onClick={avisar}", "onclick={avisar}"),
+        explica: "En HTML se escribe <code>onclick</code>, pero en JSX es <code>onClick</code>. React no reconoce el atributo en minúscula, avisa en la consola y el botón no hace nada." },
+      { texto: 'onClick="avisar()" como en HTML', cambiar: (c) => c.replace("onClick={avisar}", 'onClick="avisar()"'),
+        explica: "En el HTML de siempre el manejador es un texto con código. En JSX tiene que ser una <b>función</b> entre llaves. Pulsa el botón y mira el error en la consola." },
+      { texto: "reservar sin flecha",
+        cambiar: (c) => c.replace('<button type="button" onClick={avisar}>Quiero entradas</button>', '<button type="button" onClick={avisar}>Quiero entradas</button>\n      <button type="button" onClick={reservar(grupo.id)}>Reservar</button>'),
+        explica: "Sin flecha, <code>reservar(grupo.id)</code> se ejecuta al pintar: la consola enseña las tres reservas sin que nadie haya pulsado. Cuando el manejador necesita un dato, se envuelve en una flecha." },
+    ],
+  },
+
+  // ---------------- 10 · Pensar en componentes ----------------
+  componentes: {
+    fichero: "src/App.jsx",
+    preparar(banco) {
+      // La página de partida, para comparar: partir en componentes no puede cambiar lo que se ve
+      const prueba = banco.probarCon({});
+      banco.referencia = htmlDe(prueba.caja);
+      prueba.cerrar();
+    },
+    retos: [
+      {
+        texto: `<b>Lo que se repite.</b> Crea <code>function TarjetaGrupo({ nombre, genero, hora })</code>, que devuelva el
+          <code>&lt;article className="tarjeta"&gt;</code> de una tarjeta, y usa <code>&lt;TarjetaGrupo … /&gt;</code> en las seis
+          (cada una dentro de su <code>li</code>). La página tiene que quedar exactamente igual.`,
+        comprobar(banco) {
+          if (!/function\s+TarjetaGrupo\s*\(/.test(banco.codigo.value)) return "Escribe la función <code>TarjetaGrupo</code> encima de <code>App</code>, con el <code>article</code> de una tarjeta y <code>{nombre}</code>, <code>{genero}</code> y <code>{hora}</code> en lugar de los textos.";
+          const n = vecesUsado(banco, "TarjetaGrupo");
+          if (n !== 6) return `React ha llamado a <code>TarjetaGrupo</code> ${n} ${n === 1 ? "vez" : "veces"} y tienen que ser 6: cambia cada <code>&lt;article&gt;…&lt;/article&gt;</code> por <code>&lt;TarjetaGrupo nombre="…" genero="…" hora="…" /&gt;</code>.`;
+          return mismaPagina(banco) === true ? { bien: true, texto: "La tarjeta se escribe una vez; lo que cambia llega por props." } : mismaPagina(banco);
+        },
+      },
+      {
+        texto: `<b>Una responsabilidad cada uno.</b> Saca la cabecera a <code>Cabecera</code> y cada escenario a
+          <code>Escenario({ nombre, children })</code>, que devuelva el <code>section</code> con su <code>h2</code> y, debajo,
+          <code>{children}</code>. En <code>App</code> quedará <code>&lt;Escenario nombre="Escenario Mar"&gt;&lt;ul&gt;…&lt;/ul&gt;&lt;/Escenario&gt;</code>.`,
+        comprobar(banco) {
+          if (vecesUsado(banco, "Cabecera") !== 1) return "Falta <code>Cabecera</code>: una función que devuelva el <code>header</code> entero, usada en <code>App</code> como <code>&lt;Cabecera /&gt;</code>.";
+          if (vecesUsado(banco, "Escenario") !== 2) return "Tiene que haber un componente <code>Escenario</code> usado dos veces, uno por escenario. El nombre le llega por props y la lista por <code>children</code>.";
+          return mismaPagina(banco);
+        },
+      },
+      {
+        texto: `<b>Los datos bajan.</b> Que las tarjetas salgan de <code>GRUPOS</code>: crea <code>ListaGrupos({ grupos })</code>
+          con el <code>ul</code> y un <code>map</code> (con su <code>key</code>), y en <code>App</code> pásale a cada escenario sus
+          grupos con <code>GRUPOS.filter((g) =&gt; g.escenario === "Escenario Mar")</code>. Ningún nombre de grupo puede quedar
+          escrito a mano en el JSX.`,
+        comprobar(banco) {
+          if (vecesUsado(banco, "ListaGrupos") !== 2) return "Tiene que haber un componente <code>ListaGrupos</code> usado dos veces, uno dentro de cada <code>Escenario</code>.";
+          const fueraDeLosDatos = sinComentarios(banco.codigo.value).replace(/const GRUPOS = \[[\s\S]*?\n\];/, "");
+          const escrito = GRUPOS_CARTEL.find((nombre) => fueraDeLosDatos.includes(nombre));
+          if (escrito) return `«${escrito}» sigue escrito a mano fuera de <code>GRUPOS</code>. Los nombres tienen que llegar desde los datos, por props.`;
+          if (banco.modulo?.avisos.faltaKey) return "Falta la <code>key</code> en el <code>li</code> que devuelve el <code>map</code>: <code>&lt;li key={g.id}&gt;</code>.";
+          return mismaPagina(banco) === true ? { bien: true, texto: "Los datos viven en <code>App</code> y bajan: App → Escenario → ListaGrupos → TarjetaGrupo. Si mañana hay un grupo más, solo se toca <code>GRUPOS</code>." } : mismaPagina(banco);
+        },
+      },
+    ],
+    romper: [
+      { texto: "una copia distinta", cambiar: (c) => c.replace("<p>Folk · 19:00</p>", "<p>19:00 · Folk</p>"),
+        explica: "Con seis copias a mano nada obliga a que sean iguales: la tarjeta de Coral del Puerto tiene ahora la hora delante y es fácil que nadie lo note. Con un componente, la tarjeta se escribe una vez y todas son iguales." },
+      { texto: "componente en minúscula",
+        cambiar: (c) => c.replace("// Un solo componente que lo hace todo\n", "function tarjetaGrupo({ nombre }) {\n  return <article className=\"tarjeta\"><h3>{nombre}</h3></article>;\n}\n\n// Un solo componente que lo hace todo\n")
+          .replace(/<article className="tarjeta">\s*<h3>Salitre<\/h3>\s*<p>[^<]*<\/p>\s*<\/article>/, '<tarjetaGrupo nombre="Salitre" />'),
+        explica: "La tarjeta de Salitre ha desaparecido: con minúscula, <code>&lt;tarjetaGrupo&gt;</code> es para React una etiqueta HTML desconocida y no llama a la función. Mira el aviso de la consola. Los componentes, siempre con mayúscula." },
+    ],
+  },
 };
+
+// Eventos: los id de los grupos de la partida, para comprobar las reservas
+const ID_EVENTOS = { Levante: 2, "Las Medusas": 1, Salitre: 5 };
+
+// Pinta una copia oculta y le pasa a «revisar» la caja y lo que se ha escrito en la consola desde entonces.
+// Al acabar deja la consola y los avisos como estaban.
+function probarEventos(banco, revisar) {
+  const antes = banco.consola.length;
+  banco.alertas = [];
+  const prueba = banco.probarCon(banco.props());
+  try {
+    if (prueba.error) return "el código da un error: " + escapar(prueba.error.message);
+    return revisar(prueba.caja, () => banco.consola.slice(antes));
+  } finally {
+    prueba.cerrar();
+    banco.consola.length = antes;
+  }
+}
+
+// Variable de la UD5 para cada etiqueta, para la traducción a addEventListener
+const VARIABLE_UD5 = { button: "boton", h1: "titulo", input: "campo", form: "formulario", article: "tarjeta", li: "elemento" };
+const EVENTO_UD5 = { onDoubleClick: "dblclick", onChange: "input" };
+
+function pintarEventos(banco, contenedor) {
+  const lista = $("ol.eventos", contenedor);
+  const ultimos = banco.eventos.slice(-30);
+  lista.innerHTML = ultimos.length
+    ? ultimos.map((e, i) => `<li class="${i === ultimos.length - 1 ? "nuevo" : ""}"><span class="tipo">${e.tipo}</span>` +
+        ` en &lt;${e.etiqueta}&gt;${e.texto ? " «" + escapar(e.texto.slice(0, 30)) + "»" : ""}` +
+        ` → <span class="manejador">${escapar(e.manejador)}</span></li>`).join("")
+    : '<li class="vacia">Todavía no ha llegado ningún evento. Pulsa, escribe o pasa el ratón por la página de arriba.</li>';
+  lista.scrollTop = lista.scrollHeight;
+
+  // Los manejadores del último render, sin repetir (las tres tarjetas tienen el mismo)
+  const grupos = new Map();
+  for (const m of banco.manejadores) {
+    const clave = m.etiqueta + m.prop + m.manejador;
+    if (grupos.has(clave)) grupos.get(clave).veces++;
+    else grupos.set(clave, { ...m, veces: 1 });
+  }
+  const filas = [...grupos.values()];
+  $(".manejadores", contenedor).innerHTML = filas.length
+    ? "<tr><th>Elemento</th><th>Atributo</th><th>Función que se ejecuta</th></tr>" + filas.map((m) =>
+        `<tr><td><code>&lt;${m.etiqueta}&gt;</code>${m.veces > 1 ? ` ×${m.veces}` : ""}</td><td><code>${m.prop}</code></td><td><code>${escapar(m.manejador)}</code></td></tr>`).join("")
+    : "<tr><td>Tu código no engancha ningún evento.</td></tr>";
+  $("pre.ud5", contenedor).textContent = filas.length
+    ? "// Antes había que buscar cada elemento con querySelector\n// y engancharle el manejador, uno a uno:\n\n" + filas.map((m) => {
+        const variable = VARIABLE_UD5[m.etiqueta] || m.etiqueta;
+        const evento = EVENTO_UD5[m.prop] || m.prop.slice(2).toLowerCase();
+        const funcion = m.manejador.endsWith("()") ? m.manejador.slice(0, -2) : m.manejador;
+        return `// <${m.etiqueta}>${m.texto ? " «" + m.texto.slice(0, 30) + "»" : ""}${m.veces > 1 ? ` (×${m.veces}, uno a uno)` : ""}\n` +
+          `${variable}.addEventListener("${evento}", ${funcion});`;
+      }).join("\n\n")
+    : "// Sin manejadores en tu código.";
+}
+
+// Pensar en componentes: comprobaciones del banco
+const GRUPOS_CARTEL = ["Salitre", "Las Medusas", "Levante", "Coral del Puerto", "Neón Atlántico", "Duna Roja"];
+function htmlDe(caja) {
+  const copia = caja.cloneNode(true);
+  $$(".alerta", copia).forEach((a) => a.remove());
+  return copia.innerHTML;
+}
+function vecesUsado(banco, nombre) {
+  return banco.recibidas.filter((r) => r.nombre === nombre).length;
+}
+function mismaPagina(banco) {
+  if (banco.error) return "El código tiene un error: arréglalo primero (mira el recuadro rojo de la vista).";
+  if (htmlDe(banco.vista) === banco.referencia) return true;
+  const antes = document.createElement("div");
+  antes.innerHTML = banco.referencia;
+  for (const etiqueta of ["header", "h1", "main", "section", "h2", "ul", "li", "article", "h3", "p"]) {
+    const a = $$(etiqueta, antes).length;
+    const b = $$(etiqueta, banco.vista).length;
+    if (a !== b) return `La página ha cambiado: antes había ${a} <code>&lt;${etiqueta}&gt;</code> y ahora hay ${b}. Cada componente tiene que devolver las mismas etiquetas que había escritas a mano.`;
+  }
+  const textos = (raiz) => $$("h1, h2, h3, p", raiz).map(textoDe);
+  const distinto = textos(antes).find((t, i) => t !== textos(banco.vista)[i]);
+  if (distinto !== undefined) return `La página ha cambiado: donde ponía «${escapar(distinto)}» ahora pone «${escapar(textos(banco.vista)[textos(antes).indexOf(distinto)] ?? "")}». Revisa las props que pasas.`;
+  return "Las etiquetas y los textos son los mismos, pero algo ha cambiado: revisa los <code>className</code> (<code>tarjeta</code>, <code>escenario</code>) y que no sobre ningún atributo.";
+}
 
 // ¿Hay un «0» pintado él solo, fuera de cualquier párrafo? Es la trampa del 0.
 function hayCeroSuelto(raiz) {
@@ -1590,11 +2411,11 @@ const PARTES = {
   props: ["props", "Los parámetros: las props",
     "React le pasa <b>un solo objeto</b> con los atributos que escribió el padre (<code>nombre=\"Levante\"</code>…). Con las llaves lo desestructuramos para usar <code>nombre</code> en vez de <code>props.nombre</code>."],
   cuerpo: ["cuerpo", "El cuerpo: JavaScript normal",
-    "Antes del <code>return</code> puedes declarar variables, hacer cálculos o crear funciones. Se ejecuta entero <b>en cada render</b>, así que lo que calculas aquí siempre está al día (pestaña 2)."],
+    "Antes del <code>return</code> puedes declarar variables, hacer cálculos o crear funciones. Se ejecuta entero <b>en cada render</b>, así que lo que calculas aquí siempre está al día (pestaña 3)."],
   return: ["return", "Lo que devuelve es lo que se pinta",
     "El paréntesis tiene que abrirse en la misma línea que el <code>return</code>: si el <code>return</code> se queda solo, JavaScript termina ahí y devuelve <code>undefined</code>. Si no hay nada que pintar, se devuelve <code>null</code>."],
   jsx: ["JSX", "JSX: parece HTML, pero es JavaScript",
-    "Cada etiqueta se convierte en una llamada que crea un objeto (pestaña 3). Tiene que haber <b>un solo elemento raíz</b>, aquí el <code>article</code>, y se escribe <code>className</code> en vez de <code>class</code>."],
+    "Cada etiqueta se convierte en una llamada que crea un objeto (pestaña 4). Tiene que haber <b>un solo elemento raíz</b>, aquí el <code>article</code>, y se escribe <code>className</code> en vez de <code>class</code>."],
   llaves: ["{ }", "Llaves: JavaScript dentro del JSX",
     "Entre llaves va una <b>expresión</b>: una variable, una operación, una llamada. React pinta su valor como texto. Fíjate en que <code>{titulo}</code> usa la constante del cuerpo."],
   uso: ["<Insignia />", "Usar otro componente",
@@ -1652,11 +2473,337 @@ function prepararAnatomia() {
 }
 
 /* =====================================================================
+   1 · De la UD5 a React: el mismo cambio hecho de las dos maneras
+   ===================================================================== */
+const GRUPOS_UD5 = [
+  { id: 5, nombre: "Salitre", cabeza: false },
+  { id: 1, nombre: "Las Medusas", cabeza: false },
+  { id: 2, nombre: "Levante", cabeza: true },
+];
+
+// El código de la UD5, tal cual: se enseña en la página con toString()
+function pintarLista(grupos) {
+  const ul = document.querySelector("#grupos-ud5");
+  ul.replaceChildren();
+  for (const g of grupos) {
+    const li = document.createElement("li");
+    li.textContent = g.nombre;
+    if (g.cabeza) li.classList.add("cabeza");
+    ul.append(li);
+  }
+}
+
+// El mismo componente que se enseña a la derecha, escrito sin JSX porque este fichero no pasa por Babel
+function ListaGruposDemo({ grupos }) {
+  return h("ul", { className: "lista-simple" },
+    grupos.map((g) => h("li", { key: g.id, className: g.cabeza ? "cabeza" : "" }, g.nombre)));
+}
+const CODIGO_REACT = `function ListaGrupos({ grupos }) {
+  return (
+    <ul>
+      {grupos.map((g) => (
+        <li key={g.id} className={g.cabeza ? "cabeza" : ""}>
+          {g.nombre}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Cada vez que cambian los datos:
+root.render(<ListaGrupos grupos={grupos} />);`;
+
+// Resume lo que ha anotado un MutationObserver: cuántas cosas se han tocado y cuáles
+function resumirCambios(registros) {
+  const r = { anadidos: 0, quitados: 0, atributos: 0, textos: 0, tocados: [] };
+  for (const registro of registros) {
+    if (registro.type === "childList") {
+      r.anadidos += registro.addedNodes.length;
+      r.quitados += registro.removedNodes.length;
+      r.tocados.push(...registro.addedNodes);
+    } else if (registro.type === "attributes") {
+      r.atributos++;
+      r.tocados.push(registro.target);
+    } else {
+      r.textos++;
+      r.tocados.push(registro.target.parentElement);
+    }
+  }
+  r.total = r.anadidos + r.quitados + r.atributos + r.textos;
+  return r;
+}
+
+function prepararUd5() {
+  $("#codigo-ud5").textContent = pintarLista.toString() + "\n\n// Cada vez que cambian los datos:\npintarLista(grupos);";
+  $("#codigo-react").textContent = CODIGO_REACT;
+  const lados = {
+    ud5: { caja: $("#grupos-ud5"), total: 0 },
+    react: { caja: $("#vista-react"), total: 0 },
+  };
+  const raiz = ReactDOM.createRoot(lados.react.caja);
+  for (const lado of Object.values(lados)) {
+    lado.vigilante = new MutationObserver(() => {});
+    lado.vigilante.observe(lado.caja, { childList: true, subtree: true, attributes: true, characterData: true });
+  }
+  let grupos = GRUPOS_UD5;
+
+  function medir(nombre, que) {
+    const lado = lados[nombre];
+    const r = resumirCambios(lado.vigilante.takeRecords());
+    lado.total += r.total;
+    const partes = [];
+    if (r.quitados) partes.push(`quita ${r.quitados} ${r.quitados === 1 ? "elemento" : "elementos"}`);
+    if (r.anadidos) partes.push(`añade ${r.anadidos} ${r.anadidos === 1 ? "elemento" : "elementos"}`);
+    if (r.atributos) partes.push(`cambia ${r.atributos} ${r.atributos === 1 ? "atributo" : "atributos"}`);
+    if (r.textos) partes.push(`cambia ${r.textos} ${r.textos === 1 ? "texto" : "textos"}`);
+    $("#cuenta-" + nombre).textContent = r.total;
+    $("#detalle-" + nombre).innerHTML = `<b>${que}:</b> ${r.total} ${r.total === 1 ? "cambio" : "cambios"} en el DOM` +
+      (partes.length ? ` (${partes.join(", ")})` : "") + `.<br><small>Desde el principio: ${lado.total}.</small>`;
+    // Parpadeo con la API de animaciones: no cambia ningún atributo, así que no cuenta como cambio
+    for (const el of r.tocados) el?.animate?.([{ background: "#fdd663" }, { background: "transparent" }], { duration: 1400 });
+  }
+
+  function aplicar(nuevos, que) {
+    grupos = nuevos;
+    pintarLista(grupos);
+    medir("ud5", que);
+    ReactDOM.flushSync(() => raiz.render(h(ListaGruposDemo, { grupos })));
+    medir("react", que);
+  }
+
+  function empezar() {
+    aplicar(GRUPOS_UD5, "Primera vez");
+    for (const nombre of Object.keys(lados)) {
+      lados[nombre].total = 0;
+      $("#cuenta-" + nombre).textContent = "–";
+      $("#detalle-" + nombre).textContent = "Pulsa un botón de arriba para cambiar los datos.";
+    }
+    $('[data-accion="anadir"]').disabled = false;
+  }
+
+  $("#acciones-ud5").addEventListener("click", (e) => {
+    const accion = e.target.closest("[data-accion]")?.dataset.accion;
+    if (accion === "anadir") {
+      aplicar([...grupos, { id: 3, nombre: "Duna Roja", cabeza: false }], "Añadir Duna Roja");
+      e.target.disabled = true;
+    }
+    if (accion === "cabeza") {
+      aplicar(grupos.map((g) => (g.nombre === "Las Medusas" ? { ...g, cabeza: !g.cabeza } : g)), "Cambiar Las Medusas");
+    }
+    if (accion === "reiniciar") empezar();
+  });
+  empezar();
+}
+
+/* =====================================================================
+   1 · De la UD5 a React: XSS, sin ejecutar nada
+   ===================================================================== */
+const EJEMPLOS_XSS = ["<img src=x onerror=alert(1)>", "<b>Levante</b>", "Levante"];
+
+// Los nodos que ha creado el navegador, como árbol, con los atributos peligrosos en rojo
+function arbolInerte(nodo) {
+  return [...nodo.childNodes].map((hijo) => {
+    if (hijo.nodeType === Node.TEXT_NODE) return `<li><span class="rol">texto</span> <span class="nombre-acc">«${escapar(hijo.textContent)}»</span></li>`;
+    if (hijo.nodeType !== Node.ELEMENT_NODE) return "";
+    const atributos = [...hijo.attributes].map((a) =>
+      `<span class="atributo${/^on/i.test(a.name) ? " peligro" : ""}">${escapar(a.name)}="${escapar(a.value)}"</span>`).join("");
+    const dentro = hijo.childNodes.length ? `<ul>${arbolInerte(hijo)}</ul>` : "";
+    return `<li><span class="etq">&lt;${hijo.localName}&gt;</span><span class="rol fuerte">elemento</span>${atributos}${dentro}</li>`;
+  }).join("");
+}
+
+function prepararXss() {
+  const campo = $("#nombre-xss");
+  const raiz = ReactDOM.createRoot($("#xss-vista"));
+  const ejemplos = $("#ejemplos-xss");
+  for (const ejemplo of EJEMPLOS_XSS) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = ejemplo;
+    boton.addEventListener("click", () => { campo.value = ejemplo; analizar(); });
+    ejemplos.append(boton);
+  }
+
+  function analizar() {
+    const nombre = campo.value;
+    // UD5: lo que haría innerHTML, pero en un documento aparte (DOMParser), que no carga imágenes ni ejecuta nada
+    const li = new DOMParser().parseFromString(nombre, "text/html").body;
+    $("#xss-arbol").innerHTML = `<li><span class="etq">&lt;li&gt;</span><ul>${arbolInerte(li) || '<li class="nombre-acc">(vacío)</li>'}</ul></li>`;
+    const elementos = $$("*", li);
+    const peligrosos = elementos.flatMap((el) => [...el.attributes].filter((a) => /^on/i.test(a.name)).map((a) => ({ el, a })));
+    const ud5 = $("#xss-ud5");
+    if (peligrosos.length || $("script", li)) {
+      const { el, a } = peligrosos[0] || { el: $("script", li), a: { name: "script", value: $("script", li).textContent } };
+      ud5.className = "estado mal";
+      ud5.innerHTML = `❌ <b>Aquí se habría ejecutado <code>${escapar(a.value)}</code>.</b> El navegador ha creado un
+        <code>&lt;${el.localName}&gt;</code> de verdad${el.localName === "img" ? " y, como la imagen <code>x</code> no existe, salta su <code>onerror</code>" : ""}.
+        Ese código podría ser cualquier cosa: leer tus datos, cambiar la página o mandar tu sesión a otro sitio.`;
+    } else if (elementos.length) {
+      ud5.className = "estado aviso";
+      ud5.innerHTML = `⚠️ No ejecuta nada, pero el texto se ha convertido en ${elementos.length === 1 ? "una etiqueta" : elementos.length + " etiquetas"}
+        (<code>&lt;${elementos[0].localName}&gt;</code>): quien escribe puede cambiar tu página.`;
+    } else {
+      ud5.className = "estado bien";
+      ud5.innerHTML = "✅ Esta vez solo es texto. Pero con <code>innerHTML</code> el resultado depende de lo que escriba el usuario.";
+    }
+
+    // React: el nombre entre llaves
+    ReactDOM.flushSync(() => raiz.render(h("ul", { className: "lista-simple" }, h("li", null, nombre))));
+    $("#xss-html").textContent = $("#xss-vista").innerHTML;
+    const dentro = $("#xss-vista li").children.length;
+    const react = $("#xss-react");
+    react.className = "estado bien";
+    react.innerHTML = /[<>&]/.test(nombre)
+      ? `✅ Se ve el texto tal cual y dentro del <code>li</code> hay ${dentro} elementos: React ha escrito <code>&amp;lt;</code> en lugar de <code>&lt;</code>, así que el navegador no ve ninguna etiqueta.`
+      : "✅ Solo texto. Prueba con uno de los ejemplos que llevan etiquetas.";
+  }
+  campo.addEventListener("input", analizar);
+  analizar();
+}
+
+/* =====================================================================
+   10 · Pensar en componentes: la maqueta
+   ===================================================================== */
+// Los nombres que se pueden poner, con su color y lo que recibe cada uno. Hay tres que sobran.
+const PINCELES = {
+  App: { color: "#80868b", recibe: "" },
+  Cabecera: { color: "#1a73e8", recibe: "festival" },
+  CajaAzul: { color: "#5e97f6", recibe: "" },
+  FiltroGenero: { color: "#8430ce", recibe: "generos" },
+  Destacados: { color: "#e37400", recibe: "grupos (los cabezas de cartel)" },
+  Escenario: { color: "#188038", recibe: "nombre, children" },
+  EscenarioMar: { color: "#5bb974", recibe: "" },
+  ListaGrupos: { color: "#0f6b84", recibe: "grupos (solo los suyos)" },
+  TarjetaGrupo: { color: "#d93025", recibe: "nombre, genero, hora, cabeza" },
+  TarjetaLevante: { color: "#f28b82", recibe: "" },
+  Pie: { color: "#5f6368", recibe: "grupos (para contarlos)" },
+};
+// Qué nombre le toca a cada tipo de caja y qué decir si se ha puesto otro
+const ESPERADO = {
+  pagina: ["App", "La caja de fuera, la que lo contiene todo, es el componente raíz: <code>App</code>. Es el que se pasa a <code>render(&lt;App /&gt;)</code>."],
+  cabecera: ["Cabecera", "La cabecera (nombre, fechas y lugar) es una pieza con una sola responsabilidad: <code>Cabecera</code>."],
+  filtro: ["FiltroGenero", "El desplegable de género es su propia pieza: <code>FiltroGenero</code> (en la UD8 filtrará el cartel)."],
+  destacados: ["Destacados", "El recuadro «No te lo pierdas» enseña los cabezas de cartel: <code>Destacados</code>."],
+  escenario: ["Escenario", "Los dos escenarios son la misma pieza con otro nombre y otros grupos: un solo componente, <code>Escenario</code>, con el nombre por props. <code>EscenarioMar</code> solo serviría para uno."],
+  lista: ["ListaGrupos", "Dentro de cada escenario, la lista de tarjetas es una pieza: <code>ListaGrupos</code>, que recibe solo los grupos de ese escenario."],
+  tarjeta: ["TarjetaGrupo", "Las seis tarjetas son la misma pieza con otros datos: un solo componente, <code>TarjetaGrupo</code>, que recibe el grupo por props. <code>TarjetaLevante</code> solo serviría para Levante."],
+};
+
+function prepararMaqueta() {
+  const maqueta = $("#maqueta");
+  const nombres = new Map();          // caja → nombre que se le ha puesto
+  let pincel = "App";
+
+  const pinceles = $("#pinceles");
+  pinceles.innerHTML = Object.entries(PINCELES).map(([nombre, { color }]) =>
+    `<button type="button" data-pincel="${nombre}" style="--zc:${color}">${nombre}</button>`).join("") +
+    '<button type="button" data-pincel="">🧽 Quitar nombre</button><button type="button" class="empezar">↺ Empezar de nuevo</button>';
+  function elegir(nombre) {
+    pincel = nombre;
+    $$("[data-pincel]", pinceles).forEach((b) => b.classList.toggle("activa", b.dataset.pincel === nombre));
+  }
+  pinceles.addEventListener("click", (e) => {
+    const boton = e.target.closest("button");
+    if (!boton) return;
+    if (boton.classList.contains("empezar")) { nombres.clear(); $("#donde-datos").value = ""; pintar(); return; }
+    elegir(boton.dataset.pincel);
+  });
+  elegir("App");
+
+  // Cada caja se puede pulsar o elegir con el teclado
+  for (const zona of $$(".zona", maqueta)) {
+    zona.tabIndex = 0;
+    zona.setAttribute("role", "button");
+    zona.prepend(Object.assign(document.createElement("span"), { className: "etiqueta" }));
+    zona.addEventListener("click", (e) => { e.stopPropagation(); ponerNombre(zona); });
+    zona.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      ponerNombre(zona);
+    });
+  }
+  function ponerNombre(zona) {
+    if (!pincel || nombres.get(zona) === pincel) nombres.delete(zona);
+    else nombres.set(zona, pincel);
+    pintar();
+  }
+
+  // Las cajas con nombre que cuelgan de «el», saltándose las que no tienen
+  function hijosConNombre(el) {
+    return [...el.children].flatMap((hijo) =>
+      hijo.matches(".zona") && nombres.has(hijo) ? [hijo] : hijosConNombre(hijo));
+  }
+  function ramas(cajas) {
+    // Los hermanos con el mismo nombre se juntan: «TarjetaGrupo × 3»
+    const juntos = new Map();
+    for (const caja of cajas) {
+      const nombre = nombres.get(caja);
+      if (juntos.has(nombre)) juntos.get(nombre).push(caja);
+      else juntos.set(nombre, [caja]);
+    }
+    const donde = $("#donde-datos").value;
+    return [...juntos].map(([nombre, cajasIguales]) => {
+      const recibe = PINCELES[nombre].recibe;
+      const hijos = ramas(hijosConNombre(cajasIguales[0]));
+      return `<li><span class="etq" style="color:${PINCELES[nombre].color}">${nombre}</span>` +
+        (cajasIguales.length > 1 ? ` <b>× ${cajasIguales.length}</b>` : "") +
+        (recibe ? `<span class="datos-arbol">← ${recibe}</span>` : "") +
+        (nombre === donde ? '<span class="rol hito">📦 GRUPOS</span>' : "") +
+        (hijos ? `<ul>${hijos}</ul>` : "") + "</li>";
+    }).join("");
+  }
+  function pintar() {
+    for (const zona of $$(".zona", maqueta)) {
+      const nombre = nombres.get(zona);
+      zona.classList.toggle("puesta", Boolean(nombre));
+      zona.style.setProperty("--zc", nombre ? PINCELES[nombre].color : "");
+      zona.firstElementChild.textContent = nombre || "";
+      zona.setAttribute("aria-label", (zona.dataset.que) + (nombre ? ": " + nombre : ": sin nombre"));
+    }
+    $("#arbol-maqueta").innerHTML = ramas(hijosConNombre(maqueta)) ||
+      '<li class="nombre-acc">Todavía no hay ningún componente. Empieza por la caja de fuera.</li>';
+  }
+  $("#donde-datos").addEventListener("change", pintar);
+
+  function comprobar() {
+    const zonas = $$(".zona", maqueta);
+    const sinNombre = zonas.filter((z) => !nombres.has(z) && z.dataset.tipo !== "pie");
+    if (sinNombre.length) return `Te falta ponerle nombre a ${sinNombre[0].dataset.que}` + (sinNombre.length > 1 ? ` (y a ${sinNombre.length - 1} cajas más).` : ".");
+    if ([...nombres.values()].includes("CajaAzul")) return "Has usado <code>CajaAzul</code>. Un componente se llama por lo que <b>es</b>, no por cómo se ve: si mañana la cabecera es verde, el nombre ya no sirve.";
+    // Una responsabilidad: el mismo nombre no puede estar en dos tipos de caja distintos
+    const tipoDe = new Map();
+    for (const [zona, nombre] of nombres) {
+      const otra = tipoDe.get(nombre);
+      if (otra && otra.dataset.tipo !== zona.dataset.tipo) return `Has llamado <code>${nombre}</code> a ${otra.dataset.que} y a ${zona.dataset.que}, que hacen cosas distintas. Cada componente tiene una sola responsabilidad.`;
+      tipoDe.set(nombre, zona);
+    }
+    for (const [tipo, [nombre, pista]] of Object.entries(ESPERADO)) {
+      if (zonas.some((z) => z.dataset.tipo === tipo && nombres.get(z) !== nombre)) return pista;
+    }
+    const pie = nombres.get($('[data-tipo="pie"]', maqueta));
+    if (pie && pie !== "Pie") return "El pie puede ser un componente <code>Pie</code> o, como es tan sencillo, un <code>&lt;footer&gt;</code> escrito dentro de <code>App</code> (sin nombre). Pero no es un " + pie + ".";
+    const donde = $("#donde-datos").value;
+    if (!donde) return "Falta decidir dónde viven los datos: elige un componente en «Los datos del festival viven en».";
+    if (donde !== "App") return `Si <code>GRUPOS</code> viviera en <code>${donde}</code>, no podrían usarlo ${donde === "TarjetaGrupo" ? "ni la lista ni los escenarios" : "ni Destacados ni el pie"}: los datos bajan por props, nunca suben. Van en el componente más alto que los necesita.`;
+    return { bien: true, texto: "Es el árbol del apartado 11: App tiene los datos y los pasa hacia abajo, cada pieza repetida es un solo componente y cada nombre dice lo que es. Ahora, a escribirlo." };
+  }
+  const caja = $("#comprobar-maqueta");
+  $("button", caja).addEventListener("click", () => {
+    const salida = $("output", caja);
+    const respuesta = comprobar();
+    salida.className = respuesta === true || respuesta.bien ? "bien" : "mal";
+    salida.innerHTML = respuesta.bien ? "✅ ¡Hecho! " + respuesta.texto : "❌ Todavía no. 💡 " + respuesta;
+  });
+  pintar();
+}
+
+/* =====================================================================
    Pestañas, tema y arranque
    ===================================================================== */
 const bancos = {};
 function abrir(id) {
-  if (!PESTANAS[id]) id = "anatomia";
+  if (!PESTANAS[id]) id = "ud5-react";
   for (const s of $$(".pestana")) s.hidden = s.dataset.pestana !== id;
   for (const b of $$("nav [data-ir]")) b.setAttribute("aria-selected", String(b.dataset.ir === id));
   if (!bancos[id]) {
@@ -1685,6 +2832,9 @@ for (const b of $$("nav [data-ir]")) b.addEventListener("click", () => { abrir(b
 }
 
 prepararAnatomia();
+prepararUd5();
+prepararXss();
+prepararMaqueta();
 abrir(location.hash.slice(1));
 </script>
 </body>
