@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UD8 · Laboratorio de eventos y estado</title>
+<link rel="icon" href="data:,">
+<!-- React en modo desarrollo: así avisa en la consola (inputs controlados, hooks…), como en tu proyecto con Vite -->
+<script src="../assets/js/vendor/react.development.js"></script>
+<script src="../assets/js/vendor/react-dom.development.js"></script>
+<script src="../assets/js/vendor/babel.min.js"></script>
+<script>
+  // Mismo tema que los apuntes: Material guarda la elección en «<raíz de la web>.__palette»
+  const CLAVE_TEMA = new URL("../", location.href).pathname + ".__palette";
+  function temaGuardado() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_TEMA))?.color?.scheme; } catch { return null; }
+  }
+  const esquema = temaGuardado() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "slate" : "default");
+  document.documentElement.dataset.tema = esquema === "slate" ? "oscuro" : "claro";
+</script>
+<style>
+  :root {
+    --asig: #ea4335;
+    --franja: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%);
+    --rojo: #ea4335; --azul: #1a73e8; --verde: #188038; --ambar: #f9ab00;
+    --rojo-t: #a50e0e; --azul-t: #1a73e8; --verde-t: #137333; --ambar-t: #7a5200; --morado-t: #8430ce;
+    --texto: #202124; --suave: #5f6368; --borde: #dadce0; --fondo: #fff; --superficie: #fff; --gris: #f1f3f4;
+    --azul-claro: #e8f0fe; --verde-claro: #e6f4ea; --rojo-claro: #fce8e6; --ambar-claro: #fef7e0; --morado-claro: #f3e8fd;
+    color-scheme: light;
+  }
+  :root[data-tema="oscuro"] {
+    --rojo-t: #f28b82; --azul-t: #8ab4f8; --verde-t: #81c995; --ambar-t: #fdd663; --morado-t: #d7aefb;
+    --texto: #e3e5ea; --suave: #a0a6b4; --borde: #3d4252; --fondo: #1e2129; --superficie: #262a35; --gris: #2e3240;
+    --azul-claro: rgb(138 180 248 / .16); --verde-claro: rgb(129 201 149 / .16); --rojo-claro: rgb(242 139 130 / .16);
+    --ambar-claro: rgb(253 214 99 / .14); --morado-claro: rgb(215 174 251 / .16);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fondo); }
+  button, input, select, textarea { font: inherit; }
+  a { color: var(--azul-t); }
+  code, pre, textarea { font-family: ui-monospace, "Cascadia Code", "Roboto Mono", Consolas, monospace; }
+  code { font-size: .92em; background: var(--gris); padding: 0 .3em; border-radius: 4px; }
+
+  /* ---------- Cabecera y pestañas ---------- */
+  .arriba { background: var(--asig); color: #fff; border-bottom: 4px solid transparent; border-image: var(--franja) 1; padding: 8px 20px;
+            display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; position: sticky; top: 0; z-index: 15; }
+  .arriba h1 { font-size: 19px; font-weight: 500; margin: 0; }
+  .arriba nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .arriba nav button { border: 0; border-radius: 16px; padding: 4px 12px; background: rgb(255 255 255 / .2); color: #fff; cursor: pointer; font-size: 15px; }
+  .arriba nav button[aria-selected="true"] { background: var(--superficie); color: var(--rojo-t); font-weight: 700; }
+  .arriba .volver, .arriba .tema { color: #fff; text-decoration: none; font-size: 15px; border-radius: 16px; padding: 4px 10px; }
+  .arriba .volver:hover, .arriba .tema:hover { background: rgb(255 255 255 / .2); }
+  .arriba .tema { border: 0; background: none; cursor: pointer; font-size: 20px; padding: 2px 8px; margin-left: auto; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 14px 20px 50px; }
+  .pestana[hidden] { display: none; }
+  .pestana > h2 { margin: 6px 0 8px; font-size: 26px; }
+
+  /* ---------- Explicación ---------- */
+  .explica { background: var(--gris); border-left: 6px solid var(--asig); border-radius: 4px; padding: 10px 16px; margin: 0 0 14px; }
+  .explica p { margin: .4em 0; }
+  .explica ul, .explica ol { margin: .3em 0; padding-left: 1.3em; }
+  .explica h3 { margin: .6em 0 .2em; font-size: 17px; }
+  .tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 10px 0; }
+  .ficha { background: var(--superficie); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .ficha b:first-child { display: block; margin-bottom: 2px; }
+  .ojo { background: var(--ambar-claro); border: 1px solid color-mix(in srgb, var(--ambar) 60%, transparent); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+  table.tabla { border-collapse: collapse; font-size: 14.5px; margin: 6px 0; background: var(--superficie); }
+  table.tabla td, table.tabla th { border: 1px solid var(--borde); padding: 3px 8px; text-align: left; vertical-align: top; }
+
+  /* El ciclo del estado: pasos */
+  .flujo { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 10px 0; }
+  .flujo .paso { flex: 1 1 160px; background: var(--superficie); border: 1px solid var(--borde); border-top: 4px solid var(--c); border-radius: 8px; padding: 8px 10px; font-size: 15px; }
+  .flujo .paso b { display: block; color: var(--c); }
+  .flujo .flecha { align-self: center; font-size: 22px; color: var(--suave); }
+
+  /* ---------- El banco de trabajo: editor + vista ---------- */
+  .mesa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .mesa { grid-template-columns: 1fr; } }
+  .panel { background: var(--superficie); border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+  .lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .editor { display: flex; flex-direction: column; }
+  .barra { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--borde); background: var(--gris); font-size: 15px; }
+  .barra .fichero-nombre { color: var(--suave); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .barra .derecha { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  textarea.codigo { flex: 1 0 auto; min-height: 440px; width: 100%; border: 0; resize: vertical; padding: 10px 12px; background: #202124; color: #e8eaed;
+                    font-size: 14px; line-height: 1.55; tab-size: 2; white-space: pre; outline: none; }
+  .boton { border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 14px; }
+  .boton:hover { border-color: var(--asig); }
+  .boton.primario { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .boton:disabled { opacity: .6; cursor: wait; }
+  .romper { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--borde); font-size: 14px; align-items: center; }
+  .romper[hidden], .nota-romper[hidden] { display: none; }
+  .nota-romper { margin: 0; padding: 8px 12px; border-top: 1px solid var(--borde); background: var(--azul-claro); font-size: 15px; }
+  .padre { margin: 0; padding: 6px 12px; font-size: 13.5px; color: var(--suave); border-bottom: 1px dashed var(--borde); overflow-wrap: anywhere; }
+  .estado { margin: 0; padding: 8px 12px; border-top: 1px solid var(--borde); font-size: 15px; }
+  .estado.bien { background: var(--verde-claro); color: var(--verde-t); }
+  .estado.mal { background: var(--rojo-claro); }
+  .estado.aviso { background: var(--ambar-claro); }
+  .consola summary { cursor: pointer; padding: 6px 10px; background: var(--gris); font-size: 15px; }
+  .consola ol { list-style: none; margin: 0; padding: 6px 10px; max-height: 190px; overflow: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .consola li { padding: 1px 4px; border-radius: 3px; white-space: pre-wrap; }
+  .consola li + li { border-top: 1px solid var(--borde); }
+  .consola li.error { background: var(--rojo-claro); color: var(--rojo-t); }
+  .consola li.vacia { color: var(--suave); font-style: italic; }
+  .abajo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  @media (max-width: 900px) { .abajo { grid-template-columns: 1fr; } }
+  .abajo:empty { display: none; }
+  .caja-extra { padding: 8px 12px; }
+  .caja-extra h4 { margin: 0 0 6px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .caja-extra h4 .boton { margin-left: auto; font-weight: normal; font-size: 13px; padding: 1px 8px; }
+  .caja-extra .nada { color: var(--suave); font-style: italic; margin: 0; font-size: 14px; }
+
+  /* Contador de renders */
+  .contador { display: flex; gap: 14px; align-items: center; padding: 10px 14px; }
+  .contador .numero { font: 700 42px/1 ui-monospace, Consolas, monospace; color: var(--asig); min-width: 1.6em; text-align: center; }
+  .contador .numero.salta { animation: salta .4s; }
+  @keyframes salta { 40% { transform: scale(1.35); } }
+  .contador p { margin: 0; }
+
+  /* Memoria del componente (los valores de useState que guarda React) */
+  ul.memoria { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  ul.memoria li { padding: 3px 0; border-bottom: 1px solid var(--borde); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  ul.memoria li:last-child { border-bottom: 0; }
+  .comp { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--azul-t); }
+  .clave { color: var(--suave); font-size: 12.5px; }
+  .chip { display: inline-block; border-radius: 10px; padding: 0 8px; font: 13px/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .chip.estado-c { background: var(--verde-claro); color: var(--verde-t); }
+  .chip.prop { background: var(--azul-claro); color: var(--azul-t); }
+  .chip.funcion { background: var(--ambar-claro); color: var(--ambar-t); }
+  .chip.sin { background: var(--gris); color: var(--suave); font-family: inherit; }
+
+  /* Panel de eventos */
+  table.eventos { width: 100%; border-collapse: collapse; font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
+  table.eventos th, table.eventos td { border-bottom: 1px solid var(--borde); padding: 2px 5px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  table.eventos td:nth-child(2) { white-space: nowrap; }
+  table.eventos th { font-family: system-ui, sans-serif; font-size: 12.5px; color: var(--suave); }
+  table.eventos tr.nuevo td { background: var(--ambar-claro); }
+  .si { color: var(--verde-t); font-weight: 700; }
+
+  /* Registro: eventos, set y renders en orden */
+  ol.registro { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  ol.registro li { padding: 1px 6px; border-radius: 3px; white-space: pre-wrap; }
+  ol.registro li.evento { margin-top: 5px; background: var(--gris); font-weight: 700; }
+  ol.registro li.set { color: var(--morado-t); }
+  ol.registro li.cola { color: var(--ambar-t); }
+  ol.registro li.render { color: var(--verde-t); }
+
+  /* Vigilante del estado */
+  ul.avisos { margin: 0; padding-left: 1.2em; font-size: 14.5px; }
+  ul.avisos li { margin: 3px 0; }
+  .comparar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+  .comparar > div { border: 1px solid var(--borde); border-radius: 6px; padding: 4px 8px; }
+  .comparar b { display: block; font-size: 13px; color: var(--suave); }
+  .comparar .distinto { border-color: var(--rojo); background: var(--rojo-claro); }
+
+  /* Árbol de componentes con su estado */
+  .nodo { border: 1px solid var(--borde); border-left: 4px solid var(--azul); border-radius: 6px; padding: 4px 8px; margin: 4px 0; background: var(--superficie); }
+  .nodo.con-estado { border-left-color: var(--verde); }
+  .nodo .hijos { margin-left: 14px; }
+  .nodo .datos-nodo { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; margin: 0 0 6px; }
+
+  /* Campos del formulario */
+  ul.campos { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  ul.campos li { padding: 3px 0; border-bottom: 1px solid var(--borde); }
+  ul.campos li:last-child { border-bottom: 0; }
+
+  /* Probador de expresiones regulares */
+  .probador { padding: 10px 14px; margin: 0 0 14px; }
+  .probador h3 { margin: 0 0 6px; font-size: 18px; }
+  .probador .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .probador .presets .activa { background: var(--ambar); border-color: var(--ambar); color: #202124; }
+  .probador .linea-patron { display: flex; align-items: center; gap: 2px; font: 17px ui-monospace, Consolas, monospace; margin-bottom: 8px; }
+  .probador .linea-patron input { font: inherit; border: 1px solid var(--borde); border-radius: 4px; padding: 3px 6px; background: var(--fondo); color: var(--texto); }
+  .probador .linea-patron .patron { flex: 1; min-width: 0; }
+  .probador .linea-patron .banderas { width: 3.5em; }
+  .probador .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; }
+  @media (max-width: 900px) { .probador .dos { grid-template-columns: 1fr; } }
+  .probador textarea { width: 100%; min-height: 150px; border: 1px solid var(--borde); border-radius: 4px; padding: 6px 8px; background: var(--fondo); color: var(--texto); font-size: 14px; }
+  ul.pruebas { list-style: none; margin: 0; padding: 0; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+  ul.pruebas li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 6px; padding: 3px 6px; border-radius: 4px; margin-bottom: 3px; }
+  ul.pruebas li.cumple { background: var(--verde-claro); }
+  ul.pruebas li.no-cumple { background: var(--rojo-claro); }
+  ul.pruebas mark { background: #fdd663; color: #202124; border-radius: 2px; }
+  ul.pruebas .nota { color: var(--suave); font-family: system-ui, sans-serif; font-size: 13px; }
+  .error-patron { color: var(--rojo-t); margin: 4px 0 0; }
+
+  /* ---------- Retos ---------- */
+  .retos { margin-top: 14px; padding: 4px 14px 10px; }
+  .retos h3 { margin: 8px 0 4px; }
+  .reto { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; border-top: 1px solid var(--borde); padding: 8px 0; }
+  .reto:first-of-type { border-top: 0; }
+  .reto p { margin: 0; }
+  .reto output { grid-column: 1 / -1; font-size: 15px; border-radius: 6px; }
+  .reto output:empty { display: none; }
+  .reto output.bien { background: var(--verde-claro); color: var(--verde-t); padding: 6px 10px; border-left: 4px solid var(--verde); }
+  .reto output.mal { background: var(--rojo-claro); color: var(--rojo-t); padding: 6px 10px; border-left: 4px solid var(--rojo); }
+
+  /* ---------- Lo que pinta el código del alumno: siempre en claro, como una página ---------- */
+  .vista { padding: 14px; min-height: 220px; background: #fff; color: #202124; font: 15px/1.5 system-ui, sans-serif; position: relative; }
+  .vista h1 { font-size: 1.5rem; margin: 0 0 .3rem; }
+  .vista h2 { font-size: 1.2rem; margin: .4rem 0 .3rem; color: #0f6b84; }
+  .vista h3 { font-size: 1.05rem; margin: 0 0 .2rem; }
+  .vista p { margin: .2rem 0; }
+  .vista .tarjeta, .vista article { border: 1px solid #dadce0; border-radius: 8px; padding: .55rem .85rem; margin: .5rem 0; background: #f8fafb; }
+  .vista article[onclick], .vista article { cursor: default; }
+  .vista ul { padding-left: 0; list-style: none; margin: .3rem 0; }
+  .vista li { padding: .15rem 0; }
+  .vista button, .vista .boton { font: inherit; font-size: .9rem; background: #0f6b84; color: #fff; border: 0; border-radius: 6px; padding: .25rem .7rem; cursor: pointer; display: inline-block; margin: .2rem .3rem 0 0; }
+  .vista button[aria-pressed="true"] { background: #e37400; }
+  .vista .aviso { background: #e8f0fe; border-left: 4px solid #1a73e8; padding: .3rem .6rem; border-radius: 4px; }
+  .vista .vacio { color: #5f6368; font-style: italic; }
+  .vista .contador { display: block; width: fit-content; margin-bottom: .4rem; background: #e37400; color: #fff; border-radius: 12px; padding: 0 .7rem; font-weight: 600; }
+  .vista output { display: inline-block; min-width: 2.2em; text-align: center; font: 700 1.4rem ui-monospace, Consolas, monospace; vertical-align: middle; }
+  .vista form { margin-top: .6rem; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+  .vista label { font-weight: 600; }
+  .vista input, .vista select { border: 1px solid #9aa0a6; border-radius: 4px; padding: .2rem .4rem; background: #fff; color: #202124; }
+  .vista input[aria-invalid="true"] { border: 2px solid #c5221f; }
+  .vista .error { color: #c5221f; font-size: .9rem; margin: 0; }
+  .alerta { position: absolute; right: 10px; bottom: 10px; max-width: 85%; background: #202124; color: #fdd663; border-radius: 8px; padding: 6px 12px; font: 14px ui-monospace, Consolas, monospace; box-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+</style>
+</head>
+<body>
+<header class="arriba">
+  <a class="volver" href="../unidades/ud08/" title="Volver a los apuntes de la UD8">← Apuntes</a>
+  <h1>UD8 · Laboratorio de eventos y estado</h1>
+  <nav aria-label="Pestañas del laboratorio" role="tablist">
+    <button role="tab" data-ir="eventos">1 · El evento</button>
+    <button role="tab" data-ir="estado">2 · useState</button>
+    <button role="tab" data-ir="foto">3 · La foto</button>
+    <button role="tab" data-ir="inmutable">4 · Inmutabilidad</button>
+    <button role="tab" data-ir="derivado">5 · Derivado</button>
+    <button role="tab" data-ir="levantar">6 · Levantar</button>
+    <button role="tab" data-ir="formularios">7 · Formularios</button>
+    <button role="tab" data-ir="validar">8 · Validar</button>
+  </nav>
+  <button class="tema" id="tema" type="button"></button>
+</header>
+
+<main>
+
+<!-- ======================= 1 · EL OBJETO EVENTO ======================= -->
+<section class="pestana" data-pestana="eventos" hidden>
+  <h2>1 · El objeto evento</h2>
+  <div class="explica">
+    <p>📖 Como en la UD7, un evento se declara en el JSX con <code>on</code> y el nombre del evento (<code>onClick</code>,
+      <code>onChange</code>, <code>onKeyDown</code>, <code>onSubmit</code>) y se le pasa una función, el <b>manejador</b>.
+      Cuando el evento ocurre, React llama a esa función y le pasa un <b>objeto evento</b>, que por costumbre se llama
+      <code>e</code>. Es un <b>evento sintético</b>: un envoltorio que React crea sobre el evento del navegador para que se
+      comporte igual en todos, con las mismas propiedades que ya usaste en la UD5.</p>
+    <p>El panel <b>📡 Eventos</b> de la derecha enseña cada evento que llega a tus manejadores, con sus datos reales. Escribe
+      en el buscador, pulsa Escape, pulsa la tarjeta, pulsa la estrella y envía el formulario, y fíjate en qué cambia.</p>
+    <div class="tres">
+      <div class="ficha"><b>🎯 <code>e.target</code> y <code>e.currentTarget</code></b><code>e.target</code> es el elemento
+        donde <b>ocurrió</b> el evento; <code>e.currentTarget</code>, el que <b>tiene</b> el manejador. Si pulsas la estrella,
+        el manejador de la tarjeta recibe <code>target</code> = el botón y <code>currentTarget</code> = el <code>article</code>.
+        En un campo, lo escrito está en <code>e.target.value</code>, y la tecla pulsada en <code>e.key</code>.</div>
+      <div class="ficha"><b>🫧 La burbuja y <code>e.stopPropagation()</code></b>Un clic en la estrella sube después a sus
+        padres: primero salta el <code>onClick</code> del botón y luego el del <code>article</code>, que abre la ficha. Si la
+        estrella no debe abrir la ficha, su manejador llama a <code>e.stopPropagation()</code> y la burbuja se para ahí.</div>
+      <div class="ficha"><b>🛑 <code>e.preventDefault()</code></b>Cancela lo que el navegador hace por su cuenta. Al enviar un
+        formulario, el navegador <b>recarga la página</b> y se pierde todo; por eso la primera línea de un <code>onSubmit</code>
+        es <code>e.preventDefault()</code>. Aquí, si se te olvida, el laboratorio para la recarga y te avisa.</div>
+    </div>
+    <p>Para pasar un dato al manejador se usa una <b>flecha que lo llama</b>: <code>onClick={() =&gt; onComprar(grupo.id)}</code>.
+      Sin la flecha, <code>onClick={onComprar(grupo.id)}</code> llama a la función <b>al pintar</b> (UD7). Y un último detalle:
+      React no pone un listener en cada botón, sino uno por tipo de evento en la raíz, y desde ahí reparte (la delegación de la UD5).</p>
+  </div>
+  <div class="banco" data-banco="eventos"></div>
+</section>
+
+<!-- ======================= 2 · USESTATE ======================= -->
+<section class="pestana" data-pestana="estado" hidden>
+  <h2>2 · <code>useState</code>: la memoria del componente</h2>
+  <div class="explica">
+    <p>📖 La animación de la UD7 acababa con un problema: una variable declarada dentro del componente no se acuerda de
+      nada. El código de partida es un selector de entradas con <code>let cantidad = 0</code>. Pulsa <b>+</b> varias veces y
+      mira la consola: <code>cantidad</code> sube (1, 2, 3…), pero la página sigue en 0 y el contador de abajo dice que React
+      ha llamado a tu componente <b>una sola vez</b>. Hay dos motivos: cambiar una variable <b>no avisa a React</b>, así que
+      no vuelve a pintar; y aunque volviera a llamar a la función, <code>let cantidad = 0</code> la pondría otra vez a 0.</p>
+    <p>Para que un componente recuerde algo entre renders se usa <code>useState</code>, que se importa de React:
+      <code>const [cantidad, setCantidad] = useState(0);</code>. Devuelve un array con <b>dos cosas</b>: el valor que tiene el
+      estado <b>en este render</b> y una función que lo cambia <b>y pide otro render</b>. El valor no vive en tu función, que
+      se ejecuta y termina, sino <b>en React</b>, que lo guarda en la memoria del componente y te lo vuelve a dar en cada
+      llamada. El panel <b>🧠 Memoria del componente</b> te enseña lo que React tiene guardado, como la pestaña Components de
+      React DevTools.</p>
+    <div class="flujo">
+      <div class="paso" style="--c: var(--azul)"><b>1 · Evento</b>Pulsas +.</div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--rojo)"><b>2 · <code>setCantidad(1)</code></b>React guarda el 1 y apunta que hay que repintar.</div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--ambar)"><b>3 · Llama otra vez</b>Ejecuta <code>SelectorEntradas()</code> y <code>useState</code> le da el 1.</div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--verde)"><b>4 · Cambia el DOM</b>Compara y solo toca el <code>output</code> y el total.</div>
+    </div>
+    <p class="ojo">⚠️ <b>Las reglas de los hooks.</b> <code>useState</code> es un <b>hook</b>: una función de React que empieza
+      por <code>use</code>. React no sabe cómo se llaman tus variables; reconoce cada estado <b>por el orden</b> en que llamas
+      a los hooks (el primero, el segundo…). Por eso van siempre <b>arriba del todo</b> del componente, nunca dentro de un
+      <code>if</code>, un bucle o una función interna, y solo en componentes o en hooks propios. Pulsa <b>«useState dentro de
+      un if»</b> en «Prueba también» para ver qué pasa cuando el orden cambia de un render a otro.</p>
+  </div>
+  <div class="banco" data-banco="estado"></div>
+</section>
+
+<!-- ======================= 3 · LA FOTO Y EL ACTUALIZADOR ======================= -->
+<section class="pestana" data-pestana="foto" hidden>
+  <h2>3 · El estado es una foto y el actualizador</h2>
+  <div class="explica">
+    <p>📖 Dentro de un render, el estado <b>no cambia</b>: <code>n</code> es una constante con el valor que tenía cuando React
+      llamó a tu componente, como una foto. <code>setN</code> no cambia esa variable: <b>pide</b> un render nuevo, en el que
+      <code>n</code> tendrá el valor nuevo. Pulsa <b>+3</b> con el código de partida y lee la consola: sale
+      <code>render n=0</code> al cargar y, tras el clic, <code>tras set n=0</code> y <code>render n=1</code>. Los tres
+      <code>setN(n + 1)</code> son en realidad <code>setN(0 + 1)</code>: tres veces «ponlo a 1».</p>
+    <p>Además, React <b>agrupa</b> todos los <code>set</code> de un mismo evento y hace <b>un solo render</b> al final (se
+      llama <i>batching</i>). En el <b>📜 Registro</b> de la derecha lo ves en orden: el clic, las tres peticiones que van a la
+      cola y una sola llamada a tu componente.</p>
+    <div class="tres">
+      <div class="ficha"><b>📸 Valor directo: <code>setN(n + 1)</code></b>Calcula con la foto de este render. Sirve cuando
+        el valor nuevo no depende del anterior: lo escrito en un campo, <code>setN(0)</code> para reiniciar.</div>
+      <div class="ficha"><b>🔁 Actualizador: <code>setN((v) =&gt; v + 1)</code></b>Le pasas una <b>función</b>. React las pone
+        en cola y le da a cada una lo que dejó la anterior: la primera recibe 0 y devuelve 1, la segunda recibe 1 y devuelve
+        2, la tercera recibe 2 y devuelve 3. En el registro verás que la primera la adelanta en el momento y las otras dos
+        las calcula al volver a llamar a tu componente; el resultado es el mismo: <code>render n=3</code>.</div>
+      <div class="ficha"><b>🧮 Si necesitas el valor nuevo ya</b>No lo leas del estado después del <code>set</code>: guárdalo
+        antes en una constante, <code>const nuevo = n + 10;</code>, y usa esa constante para el <code>set</code> y para lo que
+        venga detrás.</div>
+    </div>
+    <p>Regla práctica: si el valor nuevo <b>se calcula a partir del anterior</b> (sumar, añadir a una lista, alternar), usa el
+      actualizador.</p>
+  </div>
+  <div class="banco" data-banco="foto"></div>
+</section>
+
+<!-- ======================= 4 · INMUTABILIDAD ======================= -->
+<section class="pestana" data-pestana="inmutable" hidden>
+  <h2>4 · Inmutabilidad: el estado se sustituye, no se cambia</h2>
+  <div class="explica">
+    <p>📖 Cuando llamas a <code>setGrupos(algo)</code>, React compara lo nuevo con lo que tenía con <code>Object.is</code>, que
+      con arrays y objetos mira si son <b>el mismo</b>, no si tienen lo mismo dentro. Si haces <code>grupos.push(…)</code> y
+      después <code>setGrupos(grupos)</code>, le pasas el mismo array que ya tenía: para React no ha cambiado nada y <b>no
+      repinta</b>. Además has estropeado la foto del render anterior, que ya no dice la verdad.</p>
+    <p>El código de partida tiene tres botones que <b>mutan</b> el estado. Púlsalos: la página no se mueve, pero el
+      <b>🔍 Vigilante del estado</b> compara lo que React tiene en memoria con lo que se ve y te dice qué se ha cambiado por
+      dentro. La forma correcta es crear siempre <b>un array o un objeto nuevo</b>:</p>
+    <table class="tabla">
+      <tr><th>Quiero…</th><th>❌ Muta (no lo ve React)</th><th>✅ Crea uno nuevo</th></tr>
+      <tr><td>Añadir al final</td><td><code>grupos.push(x)</code></td><td><code>[...grupos, x]</code></td></tr>
+      <tr><td>Quitar</td><td><code>grupos.splice(i, 1)</code></td><td><code>grupos.filter((g) =&gt; g.id !== id)</code></td></tr>
+      <tr><td>Cambiar uno</td><td><code>grupo.votos++</code></td><td><code>grupos.map((g) =&gt; g.id === id ? { ...g, votos: g.votos + 1 } : g)</code></td></tr>
+      <tr><td>Ordenar</td><td><code>grupos.sort(…)</code></td><td><code>grupos.toSorted(…)</code></td></tr>
+    </table>
+    <p>Con <code>map</code>, el array es nuevo, pero ojo con el objeto de dentro: si haces <code>g.votos++</code> dentro del
+      <code>map</code>, sigues cambiando el objeto viejo. Por eso el que cambia se copia con <code>{ ...g, votos: … }</code>.</p>
+  </div>
+  <div class="banco" data-banco="inmutable"></div>
+</section>
+
+<!-- ======================= 5 · ESTADO DERIVADO ======================= -->
+<section class="pestana" data-pestana="derivado" hidden>
+  <h2>5 · Estado derivado: lo que se calcula no se guarda</h2>
+  <div class="explica">
+    <p>📖 Si un dato se puede <b>calcular</b> a partir del estado o de las props, no es estado: se calcula en el cuerpo del
+      componente, en cada render, y así está siempre al día. Si lo guardas en otro <code>useState</code>, tienes dos datos
+      que hay que mantener de acuerdo a mano, y el día que se te olvide uno, la página miente.</p>
+    <p>El código de partida es el buscador del cartel y guarda dos estados: el <code>texto</code> y la lista
+      <code>visibles</code>. Escribe una «r»: debería quedar solo Rumba Sur y se siguen viendo
+      los 4. Bórrala: el campo se queda vacío y ahora se ve solo Rumba Sur. La lista <b>va una letra por detrás</b>, porque
+      <code>setVisibles</code> filtra con la foto vieja de <code>texto</code> (pestaña 3). Y si pulsas <b>Borrar</b>, se
+      vacía el campo pero la lista se queda como estaba. El panel <b>🔍 ¿Coinciden?</b> calcula lo que debería verse y te
+      avisa cuando la lista guardada no corresponde al texto.</p>
+    <p>La solución es guardar <b>solo lo que escribe el usuario</b> y calcular lo demás:</p>
+    <p><code>const buscado = texto.trim().toLowerCase();</code><br>
+      <code>const visibles = GRUPOS.filter((g) =&gt; g.nombre.toLowerCase().includes(buscado));</code></p>
+    <p>Calcular en cada render es muy barato para listas como esta. Si de verdad costara (miles de elementos), en la UD10
+      veremos <code>useMemo</code>.</p>
+  </div>
+  <div class="banco" data-banco="derivado"></div>
+</section>
+
+<!-- ======================= 6 · LEVANTAR EL ESTADO ======================= -->
+<section class="pestana" data-pestana="levantar" hidden>
+  <h2>6 · Levantar el estado</h2>
+  <div class="explica">
+    <p>📖 En el código de partida cada <code>TarjetaGrupo</code> guarda su propio <code>favorito</code>. Pulsa varias
+      estrellas: cada tarjeta se acuerda de la suya, pero el contador de <code>App</code> sigue en 0, porque <b>no tiene forma
+      de saberlo</b>: los datos bajan de padres a hijos, nunca suben solos. Y hay otro fallo: marca Levante, escribe «med» en
+      el buscador y bórralo. Levante vuelve sin su estrella: al filtrar, la tarjeta desaparece de la página y <b>su estado
+      desaparece con ella</b>.</p>
+    <p>Cuando <b>dos componentes</b> necesitan el mismo dato, el estado no puede vivir en ninguno de los dos: se <b>sube al
+      padre común</b>, que se lo pasa a los dos por props. Si un hijo tiene que cambiarlo, el padre le pasa también una
+      <b>función</b> cuyo nombre empieza por <code>on</code> (<code>onAlternar</code>), y el hijo la llama para avisar:</p>
+    <div class="flujo">
+      <div class="paso" style="--c: var(--verde)"><b>App guarda</b><code>const [favoritos, setFavoritos] = useState([]);</code></div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--azul)"><b>⬇ Baja el dato</b><code>favorito={favoritos.includes(g.id)}</code></div>
+      <span class="flecha">→</span>
+      <div class="paso" style="--c: var(--ambar)"><b>⬆ Sube el aviso</b><code>onAlternar={alternarFavorito}</code>; la tarjeta llama a <code>onAlternar(grupo.id)</code>.</div>
+    </div>
+    <p>La tarjeta ya no guarda si es favorito: lo <b>recibe</b> y <b>avisa</b>. Así hay una sola fuente de verdad. El panel
+      <b>🌳 Árbol</b> de la derecha enseña cada componente con su <span class="chip estado-c">🧠 estado</span>, las
+      <span class="chip prop">⬇ props</span> que le bajan y las <span class="chip funcion">⬆ funciones on…</span> con las que
+      avisa. Antes de escribir un <code>useState</code>, pregúntate: <b>¿quién más necesita este dato?</b></p>
+  </div>
+  <div class="banco" data-banco="levantar"></div>
+</section>
+
+<!-- ======================= 7 · FORMULARIOS CONTROLADOS ======================= -->
+<section class="pestana" data-pestana="formularios" hidden>
+  <h2>7 · Formularios controlados</h2>
+  <div class="explica">
+    <p>📖 Un campo es <b>controlado</b> cuando su valor lo manda el estado: <code>value={estado}</code> y, al escribir,
+      <code>onChange</code> actualiza el estado. El estado es la única fuente de verdad, así que puedes vaciarlo, validarlo o
+      enseñarlo en otra parte cuando quieras. Un campo <b>no controlado</b> no tiene <code>value</code>: el valor lo guarda
+      el navegador, y React no se entera de lo que hay escrito.</p>
+    <div class="tres">
+      <div class="ficha"><b>⌨️ Texto y desplegable</b><code>value</code> y <code>onChange</code>, y se lee
+        <code>e.target.value</code>. En un <code>&lt;select&gt;</code> van en el propio <code>select</code>; la opción elegida
+        es la que tiene el mismo <code>value</code> que el estado (nunca <code>selected</code> en la opción).</div>
+      <div class="ficha"><b>☑️ Casilla</b>No tiene texto, sino «marcada o no»: se controla con <code>checked</code> (un
+        booleano) y se lee <code>e.target.checked</code>. El error típico es leer <code>e.target.value</code>, que en una
+        casilla vale siempre <code>"on"</code>.</div>
+      <div class="ficha"><b>🧩 Un manejador para varios campos</b>Un objeto con todos los campos y un <code>name</code> en
+        cada uno: <code>setDatos({ ...datos, [e.target.name]: e.target.value })</code>. Sin el <code>...datos</code>, el objeto
+        nuevo solo tiene el campo que acabas de tocar y los demás desaparecen.</div>
+    </div>
+    <p class="ojo">⚠️ Si un campo empieza con <code>value={undefined}</code> (porque la clave no está en el estado inicial) y
+      después recibe un texto, pasa de no controlado a controlado, y React avisa en la consola: <i>A component is changing an
+      uncontrolled input to be controlled</i>; y al revés, <i>…a controlled input to be uncontrolled</i>. React solo lo
+      avisa en los <code>input</code> y solo la primera vez; el panel <b>🎛️ Campos</b> te dice siempre cómo está cada campo,
+      también el <code>select</code>. El código de partida tiene los dos problemas: escribe un nombre, elige un escenario y
+      mira la consola y el panel.</p>
+  </div>
+  <div class="banco" data-banco="formularios"></div>
+</section>
+
+<!-- ======================= 8 · VALIDAR Y EXPRESIONES REGULARES ======================= -->
+<section class="pestana" data-pestana="validar" hidden>
+  <h2>8 · Validar al enviar y expresiones regulares</h2>
+  <div class="explica">
+    <p>📖 El formulario se valida <b>al enviar</b>, en el <code>onSubmit</code> del <code>form</code>: primero
+      <code>e.preventDefault()</code> para que no se recargue la página, luego se comprueba cada campo y, si hay algún error,
+      se guarda el mensaje en el estado y no se envía. <code>noValidate</code> en el <code>form</code> apaga los globos del
+      navegador: los mensajes los pintamos nosotros, con el mismo aspecto en todos los navegadores.</p>
+    <p>Cada mensaje va <b>debajo de su campo</b> y unido a él, como en la UD5: el campo lleva
+      <code>aria-invalid={error !== ""}</code> y <code>aria-describedby="email-error"</code>, y el párrafo del mensaje
+      <code>id="email-error"</code> y <code>role="alert"</code>, para que un lector de pantalla lo lea en cuanto aparece.</p>
+    <p>Para comprobar el formato se usa una <b>expresión regular</b>: un patrón entre barras que se prueba con
+      <code>test</code>. En el <b>probador</b> de abajo escribes el patrón y cada texto de prueba se marca ✓ o ✗ en vivo; la
+      parte del texto que encaja sale resaltada. Prueba «Email sin ^ ni $»: <code>"an a@correo.es"</code> cumple, porque
+      <b>un trozo</b> del texto (<code>a@correo.es</code>) encaja. Por eso los patrones para validar llevan siempre
+      <code>^</code> (principio) y <code>$</code> (final).</p>
+    <table class="tabla">
+      <tr><th>Trozo</th><td><code>^</code> … <code>$</code></td><td><code>[^\s@]+</code></td><td><code>\.</code></td><td><code>[a-z]{2,}</code></td><td><code>\d{5}</code></td><td><code>[67]</code></td><td><code>i</code></td></tr>
+      <tr><th>Significa</th><td>todo el texto, del principio al final</td><td>uno o más caracteres que no sean espacio ni @</td><td>un punto de verdad (sin <code>\</code>, cualquier carácter)</td><td>dos o más letras</td><td>exactamente cinco cifras</td><td>un 6 o un 7</td><td>bandera: sin distinguir mayúsculas</td></tr>
+    </table>
+  </div>
+  <div class="panel probador" id="probador">
+    <h3>🧪 Probador de expresiones regulares</h3>
+    <div class="presets"></div>
+    <div class="linea-patron"><span>/</span><input class="patron" aria-label="Patrón" spellcheck="false"><span>/</span><input class="banderas" aria-label="Banderas" spellcheck="false"></div>
+    <div class="dos">
+      <label>Textos de prueba (uno por línea)<textarea class="textos" spellcheck="false"></textarea></label>
+      <div><ul class="pruebas" aria-live="polite"></ul><p class="error-patron" hidden></p></div>
+    </div>
+  </div>
+  <div class="banco" data-banco="validar"></div>
+</section>
+</main>
+
+<!-- =====================================================================
+     Código de partida de cada pestaña (y las variantes de «Prueba también»).
+     Se pueden cambiar aquí sin tocar el JavaScript.
+     ===================================================================== -->
+<script type="text/plain" id="partida-eventos">
+const GRUPOS = [
+  { id: 1, nombre: "Levante", hora: "23:30" },
+  { id: 2, nombre: "Las Medusas", hora: "21:00" },
+];
+
+function Buscador() {
+  function alEscribir(e) {
+    console.log(e.type, e.target.value);
+  }
+  function alPulsarTecla(e) {
+    if (e.key === "Escape") console.log("Has pulsado Escape");
+  }
+  return <input aria-label="Buscar grupo" placeholder="Busca un grupo…" onChange={alEscribir} onKeyDown={alPulsarTecla} />;
+}
+
+function TarjetaGrupo({ grupo, onAbrir, onComprar }) {
+  function alPulsarEstrella(e) {
+    console.log("★ de " + grupo.nombre);
+  }
+  return (
+    <article className="tarjeta" onClick={() => onAbrir(grupo.nombre)}>
+      <h3>{grupo.nombre}</h3>
+      <p>{grupo.hora}</p>
+      <button type="button" onClick={alPulsarEstrella}>★</button>
+    </article>
+  );
+}
+
+function Boletin() {
+  function alEnviar(e) {
+    console.log("Enviado");
+  }
+  return (
+    <form onSubmit={alEnviar}>
+      <label htmlFor="email">Tu email</label>
+      <input id="email" type="email" />
+      <button type="submit">Apuntarme</button>
+    </form>
+  );
+}
+
+export default function App() {
+  function abrirFicha(nombre) {
+    console.log("Abrir la ficha de " + nombre);
+  }
+  function comprar(id) {
+    console.log("Entradas para el grupo " + id);
+  }
+  return (
+    <main>
+      <Buscador />
+      {GRUPOS.map((g) => (
+        <TarjetaGrupo key={g.id} grupo={g} onAbrir={abrirFicha} onComprar={comprar} />
+      ))}
+      <Boletin />
+    </main>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-estado">
+const PRECIO = 45;
+
+export default function SelectorEntradas() {
+  let cantidad = 0;
+
+  function sumar() {
+    cantidad = cantidad + 1;
+    console.log("cantidad vale", cantidad);
+  }
+
+  return (
+    <section className="tarjeta">
+      <h3>Entradas para Brisa Sur</h3>
+      <button type="button" aria-label="Quitar una entrada">−</button>
+      <output>{cantidad}</output>
+      <button type="button" aria-label="Añadir una entrada" onClick={sumar}>+</button>
+      <p>Total: {cantidad * PRECIO} €</p>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="romper-estado-if">
+import { useState } from "react";
+
+const PRECIO = 45;
+
+export default function SelectorEntradas() {
+  const [vip, setVip] = useState(false);
+  if (vip) {
+    const [regalo, setRegalo] = useState("camiseta");   // ❌ dentro de un if
+  }
+  const [cantidad, setCantidad] = useState(0);
+
+  return (
+    <section className="tarjeta">
+      <h3>Entradas para Brisa Sur</h3>
+      <output>{cantidad}</output>
+      <button type="button" aria-label="Añadir una entrada" onClick={() => setCantidad(cantidad + 1)}>+</button>
+      <button type="button" onClick={() => setVip(true)}>Pasar a VIP</button>
+      <p>Total: {cantidad * PRECIO} €</p>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="romper-estado-pintar">
+import { useState } from "react";
+
+const PRECIO = 45;
+
+export default function SelectorEntradas() {
+  const [cantidad, setCantidad] = useState(0);
+
+  return (
+    <section className="tarjeta">
+      <h3>Entradas para Brisa Sur</h3>
+      <output>{cantidad}</output>
+      <button type="button" aria-label="Añadir una entrada" onClick={setCantidad(cantidad + 1)}>+</button>
+      <p>Total: {cantidad * PRECIO} €</p>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-foto">
+import { useState } from "react";
+
+export default function Contador() {
+  const [n, setN] = useState(0);
+  console.log("render n=" + n);
+
+  function sumarTres() {
+    setN(n + 1);
+    setN(n + 1);
+    setN(n + 1);
+    console.log("tras set n=" + n);
+  }
+
+  return (
+    <section className="tarjeta">
+      <h3>Pulseras vendidas</h3>
+      <output>{n}</output>
+      <button type="button" onClick={sumarTres}>+3</button>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-inmutable">
+import { useState } from "react";
+
+const INICIALES = [
+  { id: 1, nombre: "Levante", votos: 0 },
+  { id: 2, nombre: "Las Medusas", votos: 0 },
+];
+let siguienteId = 3;   // fuera del componente: el id del próximo grupo
+
+export default function Cartel() {
+  const [grupos, setGrupos] = useState(INICIALES);
+
+  function añadir() {
+    grupos.push({ id: siguienteId++, nombre: "Rumba Sur", votos: 0 });
+    setGrupos(grupos);
+  }
+
+  function votar(id) {
+    const grupo = grupos.find((g) => g.id === id);
+    grupo.votos = grupo.votos + 1;
+    setGrupos(grupos);
+  }
+
+  function quitar(id) {
+    const i = grupos.findIndex((g) => g.id === id);
+    grupos.splice(i, 1);
+    setGrupos(grupos);
+  }
+
+  return (
+    <section>
+      <h2>Cartel ({grupos.length} grupos)</h2>
+      <ul>
+        {grupos.map((g) => (
+          <li key={g.id}>
+            <b>{g.nombre}</b> · {g.votos} votos
+            <button type="button" onClick={() => votar(g.id)}>👍 Votar</button>
+            <button type="button" onClick={() => quitar(g.id)}>Quitar</button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={añadir}>Añadir Rumba Sur</button>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-derivado">
+import { useState } from "react";
+
+const GRUPOS = [
+  { id: 1, nombre: "Levante", genero: "Rock" },
+  { id: 2, nombre: "Las Medusas", genero: "Indie pop" },
+  { id: 3, nombre: "Rumba Sur", genero: "Rumba" },
+  { id: 4, nombre: "Niebla", genero: "Electrónica" },
+];
+
+export default function Buscador() {
+  const [texto, setTexto] = useState("");
+  const [visibles, setVisibles] = useState(GRUPOS);   // ⚠️ ¿hace falta guardarlo?
+
+  function alEscribir(e) {
+    setTexto(e.target.value);
+    setVisibles(GRUPOS.filter((g) => g.nombre.toLowerCase().includes(texto.toLowerCase())));
+  }
+
+  return (
+    <section>
+      <label htmlFor="buscar">Buscar grupo</label>{" "}
+      <input id="buscar" value={texto} onChange={alEscribir} />
+      <button type="button" onClick={() => setTexto("")}>Borrar</button>
+      <p>{visibles.length} de {GRUPOS.length} grupos</p>
+      <ul>
+        {visibles.map((g) => (
+          <li key={g.id}>{g.nombre} · {g.genero}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="romper-derivado-inicial">
+import { useState } from "react";
+
+const GRUPOS = [
+  { id: 1, nombre: "Levante", genero: "Rock" },
+  { id: 2, nombre: "Las Medusas", genero: "Indie pop" },
+  { id: 3, nombre: "Rumba Sur", genero: "Rumba" },
+  { id: 4, nombre: "Niebla", genero: "Electrónica" },
+];
+
+export default function Buscador() {
+  const [texto, setTexto] = useState("");
+  // ❌ el valor inicial solo se usa en el PRIMER render
+  const [visibles] = useState(GRUPOS.filter((g) => g.nombre.toLowerCase().includes(texto.toLowerCase())));
+
+  return (
+    <section>
+      <label htmlFor="buscar">Buscar grupo</label>{" "}
+      <input id="buscar" value={texto} onChange={(e) => setTexto(e.target.value)} />
+      <p>{visibles.length} de {GRUPOS.length} grupos</p>
+      <ul>
+        {visibles.map((g) => (
+          <li key={g.id}>{g.nombre} · {g.genero}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-levantar">
+import { useState } from "react";
+
+const GRUPOS = [
+  { id: 1, nombre: "Levante", genero: "Rock" },
+  { id: 2, nombre: "Las Medusas", genero: "Indie pop" },
+  { id: 3, nombre: "Rumba Sur", genero: "Rumba" },
+  { id: 4, nombre: "Niebla", genero: "Electrónica" },
+];
+
+function TarjetaGrupo({ grupo }) {
+  const [favorito, setFavorito] = useState(false);
+  return (
+    <article className="tarjeta">
+      <h3>{grupo.nombre}</h3>
+      <p>{grupo.genero}</p>
+      <button type="button" aria-pressed={favorito} onClick={() => setFavorito(!favorito)}>
+        {favorito ? "★" : "☆"} Favorito
+      </button>
+    </article>
+  );
+}
+
+export default function App() {
+  const [texto, setTexto] = useState("");
+  const visibles = GRUPOS.filter((g) => g.nombre.toLowerCase().includes(texto.toLowerCase()));
+
+  return (
+    <main>
+      <p className="contador">★ 0 favoritos</p>
+      <label htmlFor="buscar">Buscar</label>{" "}
+      <input id="buscar" value={texto} onChange={(e) => setTexto(e.target.value)} />
+      {visibles.map((g) => (
+        <TarjetaGrupo key={g.id} grupo={g} />
+      ))}
+    </main>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-formularios">
+import { useState } from "react";
+
+const ESCENARIOS = ["Escenario Mar", "Carpa Poniente"];
+
+export default function Inscripcion() {
+  const [datos, setDatos] = useState({ nombre: "" });
+
+  function cambiar(e) {
+    setDatos({ [e.target.name]: e.target.value });
+  }
+
+  return (
+    <form>
+      <label htmlFor="nombre">Nombre</label>
+      <input id="nombre" name="nombre" value={datos.nombre} onChange={cambiar} />
+
+      <label htmlFor="escenario">Escenario</label>
+      <select id="escenario" name="escenario" value={datos.escenario} onChange={cambiar}>
+        <option value="">— Elige —</option>
+        {ESCENARIOS.map((nombre) => (
+          <option key={nombre} value={nombre}>{nombre}</option>
+        ))}
+      </select>
+
+      <label><input type="checkbox" /> Quiero el boletín</label>
+
+      <p>Hola, {datos.nombre || "…"}. Escenario: {datos.escenario || "ninguno"}.</p>
+    </form>
+  );
+}
+</script>
+
+<script type="text/plain" id="partida-validar">
+import { useState } from "react";
+
+const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;   // ⚠️ ¿le falta algo?
+
+export default function Boletin() {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [apuntado, setApuntado] = useState("");
+
+  function validar(texto) {
+    if (texto.trim() === "") return "Escribe tu email.";
+    if (!EMAIL.test(texto.trim())) return "El email no es válido.";
+    return "";
+  }
+
+  function alEnviar(e) {
+    e.preventDefault();
+    const mensaje = validar(email);
+    setError(mensaje);
+    if (mensaje) return;
+    setApuntado(email.trim());
+    setEmail("");
+  }
+
+  return (
+    <form noValidate onSubmit={alEnviar}>
+      <label htmlFor="email">Tu email</label>
+      <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      {error && <p className="error">{error}</p>}
+      <button type="submit">Apuntarme</button>
+      {apuntado && <p className="aviso">✅ Apuntado: {apuntado}</p>}
+    </form>
+  );
+}
+</script>
+
+<script>
+const $ = (selector, dentro = document) => dentro.querySelector(selector);
+const $$ = (selector, dentro = document) => [...dentro.querySelectorAll(selector)];
+const h = React.createElement;
+
+function escapar(texto) {
+  return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function codigoDe(id) {
+  return $("#" + id).textContent.trim() + "\n";
+}
+const partida = (id) => codigoDe("partida-" + id);
+
+/* =====================================================================
+   Una «sesión» es todo lo que pasa desde que se pinta el código hasta que se cambia:
+   lo que sale en la consola, cuántas veces React llama a cada componente, los eventos…
+   La página visible tiene la suya y cada comprobación de un reto, otra aparte.
+   ===================================================================== */
+function nuevaSesion() {
+  return {
+    consola: [], veces: {}, registro: [], eventos: [], mutaciones: [], mutados: new WeakSet(),
+    recargas: 0, error: null, errores: new Set(), transiciones: [], hook: 0, alCambiar: null,
+  };
+}
+let sesionActiva = null;   // a la que van los avisos de React y los errores sin atrapar
+
+// Lo que el estado valía cuando React lo guardó, para descubrir si alguien lo cambia por dentro
+const fotos = new WeakMap();
+const esObjeto = (v) => v !== null && typeof v === "object";
+
+// ¿Han cambiado por dentro un array u objeto del estado? Lo apunta una sola vez.
+function vigilarMutacion(sesion, valor, nombre) {
+  if (!esObjeto(valor) || !fotos.has(valor) || sesion.mutados.has(valor)) return;
+  const ahora = JSON.stringify(valor);
+  if (ahora === fotos.get(valor)) return;
+  sesion.mutados.add(valor);
+  sesion.mutaciones.push({ nombre, antes: fotos.get(valor), ahora });
+  sesion.consola.push({ tipo: "error", texto: `🔍 Vigilante: has cambiado «${nombre}» por dentro, sin crear uno nuevo. Antes: ${fotos.get(valor)} · Ahora: ${ahora}` });
+}
+
+// Los avisos de React (console.error / console.warn) van a la consola del laboratorio
+function formatearAviso(args) {
+  let texto = String(args[0]);
+  let i = 1;
+  texto = texto.replace(/%s/g, () => (i < args.length ? String(args[i++]) : ""));
+  return texto.split("\n").filter((l) => !/^\s+at /.test(l)).join("\n")
+    .replace(/\s*(See|More info:) https:\S+( for more information)?\.?/g, "").trim();
+}
+const consolaReal = { error: console.error.bind(console), warn: console.warn.bind(console) };
+console.error = console.warn = (...args) => {
+  if (!sesionActiva) return consolaReal.error(...args);
+  const texto = formatearAviso(args);
+  if (/^The above error occurred|^Consider adding an error boundary/.test(texto)) return;
+  sesionActiva.consola.push({ tipo: "error", texto });
+  sesionActiva.alCambiar?.();
+};
+
+// Un error del código del alumno que nadie atrapa (por ejemplo, en un manejador)
+function registrarError(sesion, error) {
+  if (!error || sesion.errores.has(error)) return;
+  sesion.errores.add(error);
+  sesion.error ??= error;
+  // React reintenta el render que falla: el mismo mensaje se escribe una sola vez
+  const texto = `Uncaught ${error.name}: ${error.message}`;
+  if (sesion.consola.at(-1)?.texto !== texto) sesion.consola.push({ tipo: "error", texto });
+  sesion.alCambiar?.();
+}
+addEventListener("error", (e) => {
+  const pila = e.error?.stack || "";
+  if (!sesionActiva || !(/<anonymous>|__pieza/.test(pila) || /hooks|re-renders|React/.test(e.message))) return;
+  e.preventDefault();   // que no salga también en la consola del navegador
+  registrarError(sesionActiva, e.error);
+});
+
+/* =====================================================================
+   Leer lo que React tiene guardado (como hace React DevTools)
+   ===================================================================== */
+// React cuelga del contenedor su árbol interno («fibras»). Cada fibra de un componente guarda sus props y sus hooks.
+function leerArbol(contenedor) {
+  const clave = Object.keys(contenedor).find((k) => k.startsWith("__reactContainer$"));
+  if (!clave) return [];
+  const salida = [];
+  function recorrer(fibra, hijos) {
+    for (let f = fibra; f; f = f.sibling) {
+      if (typeof f.type === "function" && f.type.delAlumno) {
+        const nodo = { nombre: f.type.displayName, key: f.key, props: f.memoizedProps, estados: estadosDe(f), hijos: [] };
+        hijos.push(nodo);
+        recorrer(f.child, nodo.hijos);
+      } else {
+        recorrer(f.child, hijos);
+      }
+    }
+  }
+  recorrer(contenedor[clave].stateNode.current.child, salida);
+  return salida;
+}
+// Los hooks de una fibra son una lista enlazada; los de useState tienen cola de actualizaciones
+function estadosDe(fibra) {
+  const valores = [];
+  for (let hook = fibra.memoizedState; hook; hook = hook.next) {
+    if (hook.queue && "lastRenderedState" in hook.queue) valores.push(hook.memoizedState);
+  }
+  return valores;
+}
+const aplanar = (nodos, nivel = 0) => nodos.flatMap((n) => [{ ...n, nivel }, ...aplanar(n.hijos, nivel + 1)]);
+
+// Las props que React ha puesto en un elemento del DOM
+function propsDe(el) {
+  const clave = Object.keys(el).find((k) => k.startsWith("__reactProps$"));
+  return clave ? el[clave] : {};
+}
+const esCasilla = (campo) => campo.type === "checkbox" || campo.type === "radio";
+const esControlado = (campo) => (esCasilla(campo) ? propsDe(campo).checked != null : propsDe(campo).value != null);
+
+/* =====================================================================
+   Ayudas para describir valores y elementos
+   ===================================================================== */
+function enUnaLinea(valor, profundidad = 0) {
+  if (typeof valor === "string") return JSON.stringify(valor);
+  if (typeof valor === "function") return `ƒ ${valor.displayName || valor.name || "anónima"}`;
+  if (React.isValidElement(valor)) return `<${valor.type?.displayName || valor.type?.name || valor.type} />`;
+  if (Array.isArray(valor)) {
+    if (profundidad > 1) return `[…${valor.length}]`;
+    return "[" + valor.map((v) => enUnaLinea(v, profundidad + 1)).join(", ") + "]";
+  }
+  if (esObjeto(valor)) {
+    if (profundidad > 1) return "{…}";
+    return "{ " + Object.entries(valor).map(([k, v]) => `${k}: ${enUnaLinea(v, profundidad + 1)}`).join(", ") + " }";
+  }
+  return String(valor);
+}
+function describir(el) {
+  if (!el || !el.localName) return "—";
+  let texto = el.localName;
+  if (el.id) texto += "#" + el.id;
+  else if (el.className && typeof el.className === "string") texto += "." + el.className.split(" ")[0];
+  // El texto, solo de lo que es corto (un botón, un título); de un contenedor basta con la etiqueta
+  const corto = el.localName === "button" || (el.children.length === 0 && !["input", "select", "textarea"].includes(el.localName));
+  const dentro = corto ? el.textContent.trim().slice(0, 14) : "";
+  return dentro ? `${texto} «${dentro}»` : texto;
+}
+
+// Un error del código del alumno, traducido a qué ha pasado y cómo se arregla
+function explicar(error) {
+  const m = String(error?.message ?? error);
+  const linea = error?.loc ? ` (línea ${error.loc.line})` : "";
+  const noDefinido = m.match(/(\w+) is not defined/);
+  const noFuncion = m.match(/(\w+) is not a function/);
+  if (noDefinido && /^use[A-Z]/.test(noDefinido[1]))
+    return [`Usas <code>${noDefinido[1]}</code>, pero este fichero no lo conoce.`,
+            `Es de React: impórtalo arriba con <code>import { ${noDefinido[1]} } from "react";</code>`];
+  if (noDefinido)
+    return [`Usas <code>${noDefinido[1]}</code>, pero no hay nada que se llame así.`,
+            "Revisa que esté escrito igual, con las mismas mayúsculas, y que lo hayas declarado (o recibido como prop)."];
+  if (/Rendered (more|fewer) hooks|change in the order of Hooks/.test(m))
+    return ["Este render ha llamado a los hooks en un orden distinto (o un número distinto de veces) que el anterior, y React se ha descuadrado.",
+            "React reconoce cada <code>useState</code> por su orden. Ponlos todos arriba del todo del componente, nunca dentro de un <code>if</code>, un bucle o una función interna."];
+  if (/Too many re-renders/.test(m))
+    return ["Llamas a un <code>set</code> mientras React pinta: el <code>set</code> pide otro render, que vuelve a llamar al <code>set</code>… y así sin fin.",
+            "Suele ser <code>onClick={setN(n + 1)}</code>. Con paréntesis se llama al pintar; pásale una flecha: <code>onClick={() =&gt; setN(n + 1)}</code>."];
+  if (/Assignment to constant variable/.test(m))
+    return ["Intentas cambiar una constante. Si es el estado (<code>n++</code>, <code>n = …</code>), recuerda que es una <b>foto</b> de este render: no se cambia.",
+            "Pide el valor nuevo a React con su función: <code>setN(n + 1)</code>."];
+  if (/Invalid hook call/.test(m))
+    return ["Llamas a un hook fuera de un componente (o desde una función normal).",
+            "Los hooks solo se llaman en el cuerpo de un componente (o de un hook propio que empiece por <code>use</code>), arriba del todo."];
+  if (noFuncion)
+    return [`Llamas a <code>${noFuncion[1]}</code> como si fuera una función, pero no lo es (probablemente vale <code>undefined</code>).`,
+            "Si es una prop <code>on…</code>, comprueba que el padre la pasa (<code>onAlternar={alternarFavorito}</code>) y que el nombre es el mismo en los dos sitios."];
+  if (/Cannot read properties of undefined \(reading '(type|target|key|preventDefault)'\)/.test(m))
+    return ["El manejador ha recibido <code>undefined</code> en vez del evento: lo has llamado tú, no React.",
+            "Pasa la función sin paréntesis, <code>onChange={alEscribir}</code>, o con una flecha que reciba el evento: <code>onChange={(e) =&gt; …}</code>."];
+  if (/Cannot read properties of undefined/.test(m))
+    return ["Lees una propiedad de algo que vale <code>undefined</code>: " + escapar(m),
+            "Suele ser una prop que no llega o una clave que no está en el estado inicial."];
+  if (/object is not extensible|read only property|Cannot (add|delete) property/.test(m))
+    return ["Intentas cambiar por dentro algo que no se puede cambiar: " + escapar(m),
+            "El estado y las props no se cambian: crea uno nuevo con <code>[...lista, x]</code>, <code>filter</code>, <code>map</code> o <code>{ ...objeto }</code>."];
+  if (/Objects are not valid as a React child/.test(m))
+    return ["Estás pintando un <b>objeto entero</b> entre llaves, y React no sabe pintar objetos.",
+            "Pinta sus propiedades: <code>{g.nombre}</code> en vez de <code>{g}</code>."];
+  if (/Adjacent JSX elements/.test(m))
+    return ["El componente devuelve <b>dos elementos sueltos</b>" + linea + ".",
+            "Envuélvelos en uno, por ejemplo en un fragmento <code>&lt;&gt;…&lt;/&gt;</code>."];
+  if (/Unterminated JSX|Expected corresponding JSX closing tag/.test(m))
+    return ["Hay una etiqueta sin cerrar o mal cerrada" + linea + ".",
+            "Cada <code>&lt;algo&gt;</code> necesita su <code>&lt;/algo&gt;</code>, y las que no llevan nada dentro se cierran así: <code>&lt;input /&gt;</code>."];
+  if (/Unexpected token|Unexpected keyword|Missing semicolon|Identifier .* has already been declared/.test(m))
+    return ["El código tiene un error de escritura" + linea + ": " + escapar(m.split("\n")[0]),
+            "Mira esa línea: suele ser una llave, un paréntesis o una coma que sobra o falta, o una variable declarada dos veces."];
+  return ["El código no se puede ejecutar: " + escapar(m.split("\n")[0]),
+          "Lee el mensaje y mira la línea que indica."];
+}
+
+// Atrapa los errores de un componente para que no se caiga la página entera
+class Barrera extends React.Component {
+  constructor(props) { super(props); this.state = { roto: false }; }
+  static getDerivedStateFromError() { return { roto: true }; }
+  componentDidCatch(error) { registrarError(this.props.sesion, error); }
+  render() { return this.state.roto ? null : this.props.children; }
+}
+
+/* =====================================================================
+   Un plugin de Babel que lee el código antes de ejecutarlo:
+   apunta el nombre de cada estado (const [cantidad, setCantidad] = useState…) y
+   avisa si un hook está dentro de un if, un bucle o una función que no es un componente.
+   ===================================================================== */
+function leerHooks(avisos, nombresEstado) {
+  return () => ({
+    visitor: {
+      CallExpression(path) {
+        const llamada = path.node.callee;
+        if (llamada.type !== "Identifier" || !/^use[A-Z]/.test(llamada.name)) return;
+        const funcion = path.getFunctionParent();
+        let dueño = "";
+        if (funcion?.node.id) dueño = funcion.node.id.name;
+        else if (funcion?.parentPath.isVariableDeclarator()) dueño = funcion.parentPath.node.id.name;
+        dueño = dueño.replace(/__pieza$/, "");
+        const linea = path.node.loc ? ` (línea ${path.node.loc.start.line})` : "";
+        if (!funcion || !/^(use[A-Z]|[A-Z])/.test(dueño)) {
+          avisos.push(`<code>${llamada.name}</code> está dentro de <code>${dueño || "una función sin nombre"}</code>${linea}, que no es un componente: los hooks solo se llaman en el cuerpo de un componente o de un hook propio.`);
+        } else {
+          for (let p = path.parentPath; p && p !== funcion; p = p.parentPath) {
+            if (p.isIfStatement() || p.isConditionalExpression() || p.isLogicalExpression() || p.isLoop() || p.isSwitchStatement()) {
+              avisos.push(`<code>${llamada.name}</code> está dentro de un <code>${p.isLoop() ? "bucle" : "if"}</code>${linea}. React reconoce cada estado <b>por su orden</b>: si un render lo llama y otro no, se descuadra. Ponlo arriba del todo de <code>${dueño}</code>, sin condiciones.`);
+              break;
+            }
+          }
+        }
+        if (llamada.name === "useState") {
+          const decl = path.parentPath;
+          const nombre = decl.isVariableDeclarator() && decl.node.id.type === "ArrayPattern" && decl.node.id.elements[0]?.name;
+          (nombresEstado[dueño] ??= []).push(nombre || "estado");
+        }
+      },
+    },
+  });
+}
+
+/* =====================================================================
+   El banco de trabajo: editor + vista en vivo + consola + paneles + retos.
+   Cada pestaña lo crea con su configuración (ver PESTANAS más abajo).
+   ===================================================================== */
+function crearBanco(contenedor, config) {
+  contenedor.innerHTML = `
+    <div class="mesa">
+      <div class="panel editor">
+        <div class="barra"><b>✍️ Tu código</b><span class="fichero-nombre">${config.fichero}</span>
+          <span class="derecha"><button type="button" class="boton volver">↺ Código de partida</button></span></div>
+        <textarea class="codigo" spellcheck="false" aria-label="Código del componente"></textarea>
+        <div class="romper" hidden>Prueba también:</div>
+        <p class="nota-romper" hidden></p>
+      </div>
+      <div class="lado">
+        <div class="panel">
+          <div class="barra"><b>👀 Así se ve</b><span class="derecha"><small>Úsalo: pulsa, escribe, envía</small></span></div>
+          <p class="padre"></p>
+          <div class="vista"></div>
+          <p class="estado" role="status"></p>
+        </div>
+        <div class="extra-lado"></div>
+        <details class="panel consola" open><summary>🖥️ Consola <small>(lo que verías en F12)</small></summary><ol></ol></details>
+      </div>
+    </div>
+    <div class="abajo"></div>
+    <div class="panel retos"><h3>✍️ Prueba esto</h3></div>`;
+
+  const banco = { config, contenedor, codigo: $("textarea", contenedor), vista: null, sesion: nuevaSesion(), modulo: null };
+  const marco = $(".vista", contenedor);
+  let raiz = null;
+
+  // ---------- Compilar el código del alumno ----------
+  // Devuelve el componente principal (el export default, o App) ya listo para que React lo llame.
+  function compilar(fuente, sesion) {
+    const principal = (fuente.match(/export\s+default\s+function\s+(\w+)/) || fuente.match(/export\s+default\s+(\w+)\s*;/) || [, "App"])[1];
+    // import { useState } from "react"  →  const { useState } = __react;   (en la misma línea, para no mover los números)
+    let js = fuente.replace(/^[ \t]*import\s+(.+?)\s+from\s+["']([^"']+)["'];?[ \t]*$/gm, (todo, que, desde) => {
+      if (desde !== "react") throw new Error(`Importas de «${desde}», pero en el laboratorio todo va en un solo fichero: solo se puede importar de "react".`);
+      const llaves = que.match(/\{([^}]*)\}/);
+      return llaves ? `const {${llaves[1]}} = __react;` : "";
+    });
+    js = js.replace(/^[ \t]*export\s+default\s+\w+\s*;[ \t]*$/gm, "").replace(/export\s+(default\s+)?/g, "");
+    // Cada «function TarjetaGrupo(» pasa a llamarse TarjetaGrupo__pieza y TarjetaGrupo queda envuelta para contar
+    const nombres = [...js.matchAll(/function\s+([A-Z]\w*)\s*\(/g)].map((m) => m[1]);
+    js = js.replace(/function\s+([A-Z]\w*)\s*\(/g, "function $1__pieza(");
+    js += "\n" + nombres.map((n) => `const ${n} = __envolver(${n}__pieza, "${n}");`).join("\n");
+    js += `\nreturn typeof ${principal} === "undefined" ? undefined : ${principal};`;
+
+    const avisos = [];
+    const nombresEstado = {};
+    const traducido = Babel.transform(js, {
+      presets: ["react"], plugins: [leerHooks(avisos, nombresEstado)],
+      sourceType: "script", parserOpts: { allowReturnOutsideFunction: true },
+    }).code;
+
+    const pila = [];   // qué componente se está pintando ahora mismo
+    function envolver(pieza, nombre) {
+      function Componente(props) {
+        sesion.veces[nombre] = (sesion.veces[nombre] || 0) + 1;
+        sesion.registro.push({ tipo: "render", texto: `🎨 React llama a ${nombre}()  (vez n.º ${sesion.veces[nombre]})` });
+        pila.push(nombre);
+        sesion.hook = 0;
+        let resultado;
+        try { resultado = pieza(props); } finally { pila.pop(); }
+        if (resultado === undefined)
+          avisos.push(`<b>${nombre}</b> no devuelve nada: ¿falta el <code>return</code>?`);
+        sesion.alCambiar?.();
+        return resultado ?? null;
+      }
+      Componente.displayName = nombre;
+      Componente.delAlumno = true;
+      return Componente;
+    }
+
+    // useState de React, con un ojo puesto: apunta cada set y vigila que no se cambie el estado por dentro
+    function useState(inicial) {
+      const [valor, set] = React.useState(inicial);
+      const nombre = nombresEstado[pila.at(-1)]?.[sesion.hook++] ?? "estado";
+      const setter = "set" + nombre[0].toUpperCase() + nombre.slice(1);
+      if (esObjeto(valor) && !fotos.has(valor)) fotos.set(valor, JSON.stringify(valor));
+      function cambiar(nuevo) {
+        vigilarMutacion(sesion, valor, nombre);
+        if (typeof nuevo === "function") {
+          sesion.registro.push({ tipo: "set", texto: `${setter}(actualizador)  → a la cola` });
+          set((anterior) => {
+            const resultado = nuevo(anterior);
+            sesion.registro.push({ tipo: "cola", texto: `   ↳ el actualizador recibe ${enUnaLinea(anterior)} y devuelve ${enUnaLinea(resultado)}` });
+            return resultado;
+          });
+        } else {
+          sesion.registro.push({ tipo: "set", texto: `${setter}(${enUnaLinea(nuevo)})  → a la cola` });
+          set(nuevo);
+        }
+        sesion.alCambiar?.();
+      }
+      return [valor, cambiar];
+    }
+
+    // createElement que espía los manejadores de las etiquetas HTML para el panel de eventos
+    function crear(tipo, props, ...hijos) {
+      if (typeof tipo === "string" && props) {
+        for (const clave of Object.keys(props)) {
+          if (/^on[A-Z]/.test(clave) && typeof props[clave] === "function") props[clave] = espiar(props[clave], clave, tipo);
+        }
+      }
+      return React.createElement(tipo, props, ...hijos);
+    }
+    function espiar(manejador, clave, etiqueta) {
+      return function (e) {
+        const fila = { manejador: `${clave} en <${etiqueta}>`, tipo: e?.type, target: describir(e?.target), currentTarget: describir(e?.currentTarget), key: e?.key };
+        if (e?.target && "value" in e.target && e.target.localName !== "button") fila.valor = esCasilla(e.target) ? `checked: ${e.target.checked}` : JSON.stringify(e.target.value);
+        sesion.eventos.push(fila);
+        try { return manejador.apply(this, arguments); } finally {
+          fila.preventDefault = e?.defaultPrevented;
+          fila.stop = e?.isPropagationStopped?.();
+          sesion.alCambiar?.();
+        }
+      };
+    }
+
+    const consola = {
+      log: (...a) => { sesion.consola.push({ tipo: "log", texto: a.map((x) => (typeof x === "string" ? x : enUnaLinea(x))).join(" ") }); sesion.alCambiar?.(); },
+      error: (...a) => { sesion.consola.push({ tipo: "error", texto: a.join(" ") }); sesion.alCambiar?.(); },
+    };
+    consola.warn = consola.error;
+    function alerta(texto) {
+      sesion.consola.push({ tipo: "log", texto: `🔔 alert(${JSON.stringify(String(texto))})` });
+      sesion.alCambiar?.();
+    }
+
+    const deReact = { ...React, createElement: crear, useState };
+    const modulo = new Function("React", "__react", "__envolver", "console", "alert", '"use strict";\n' + traducido);
+    const Principal = modulo(deReact, deReact, envolver, consola, alerta);
+    return { Principal, nombre: principal, avisos, nombresEstado };
+  }
+
+  // ---------- Montar el código en un contenedor (el visible o uno escondido para los retos) ----------
+  function montar(caja, sesion) {
+    const otraRaiz = ReactDOM.createRoot(caja);
+    // Después del listener de React: si el formulario se envía sin preventDefault, lo paramos y avisamos
+    caja.addEventListener("submit", (e) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      sesion.recargas++;
+      sesion.consola.push({ tipo: "error", texto: "🔄 El formulario se ha enviado y el navegador habría RECARGADO la página (perdiendo todo). Falta e.preventDefault() en el manejador de onSubmit." });
+      sesion.alCambiar?.();
+    });
+    return otraRaiz;
+  }
+
+  function decir(html, tipo) {
+    const estado = $(".estado", contenedor);
+    estado.className = "estado " + tipo;
+    estado.innerHTML = html;
+  }
+
+  // ---------- Pintar (cada vez que cambia el código, desde cero) ----------
+  function pintar() {
+    clearTimeout(programado);
+    raiz?.unmount();
+    marco.innerHTML = "";
+    banco.vista = document.createElement("div");
+    marco.append(banco.vista);
+    const sesion = (banco.sesion = nuevaSesion());
+    sesion.alCambiar = programar;
+    sesionActiva = sesion;
+    raiz = montar(banco.vista, sesion);
+    for (const tipo of ["click", "input", "change", "submit"]) {
+      banco.vista.addEventListener(tipo, (e) => {
+        if (tipo === "change" && e.target.localName !== "select") return;
+        const que = tipo === "input" ? `${describir(e.target)} ← ${JSON.stringify(e.target.value)}` : describir(e.target);
+        sesion.registro.push({ tipo: "evento", texto: `👆 ${tipo} en ${que}` });
+      }, true);
+      banco.vista.addEventListener(tipo, programar);
+    }
+    banco.vista.addEventListener("keydown", programar);
+
+    try {
+      banco.modulo = compilar(banco.codigo.value, sesion);
+      if (!banco.modulo.Principal) throw new Error(`No encuentro el componente ${banco.modulo.nombre}.`);
+    } catch (e) {
+      banco.modulo = null;
+      sesion.error = e;
+    }
+    $(".padre", contenedor).innerHTML = `El laboratorio pinta: <code>&lt;${escapar(banco.modulo?.nombre || "App")} /&gt;</code>`;
+    if (banco.modulo) {
+      ReactDOM.flushSync(() => raiz.render(h(Barrera, { sesion }, h(banco.modulo.Principal))));
+    }
+    actualizar();
+  }
+
+  // Los paneles se repintan un momento después de cada render o evento, todos juntos
+  let programado;
+  function programar() {
+    clearTimeout(programado);
+    programado = setTimeout(actualizar, 30);
+  }
+
+  function actualizar() {
+    const sesion = banco.sesion;
+    const arbol = banco.modulo ? leerArbol(banco.vista) : [];
+    // ¿Alguien ha cambiado el estado por dentro sin pasar por el set?
+    for (const nodo of aplanar(arbol)) {
+      const nombres = banco.modulo.nombresEstado[nodo.nombre] || [];
+      nodo.estados.forEach((v, i) => vigilarMutacion(sesion, v, nombres[i] || "estado"));
+    }
+    // ¿Algún campo ha pasado de no controlado a controlado, o al revés?
+    for (const campo of $$("input, select, textarea", banco.vista)) {
+      const ahora = esControlado(campo);
+      if (campo.controladoAntes !== undefined && campo.controladoAntes !== ahora)
+        sesion.transiciones.push(`El campo <code>${escapar(describir(campo))}</code> ha pasado de ${campo.controladoAntes ? "controlado a <b>no controlado</b>" : "no controlado a <b>controlado</b>"}: su <code>${esCasilla(campo) ? "checked" : "value"}</code> ${ahora ? "valía <code>undefined</code> y ahora tiene un valor" : "ahora vale <code>undefined</code>"}.`);
+      campo.controladoAntes = ahora;
+    }
+    banco.arbol = arbol;
+    config.despues?.(banco, contenedor);
+    explicarResultado();
+    pintarConsola();
+  }
+
+  function explicarResultado() {
+    const sesion = banco.sesion;
+    if (sesion.error) {
+      const [que, como] = explicar(sesion.error);
+      return decir(`❌ <b>Qué ha pasado:</b> ${que}<br>🔧 <b>Cómo se arregla:</b> ${como}`, "mal");
+    }
+    const avisos = [...new Set(banco.modulo.avisos)];
+    if (sesion.recargas) avisos.push("El formulario se ha enviado sin <code>e.preventDefault()</code>: el navegador habría recargado la página y se perdería el estado.");
+    for (const m of sesion.mutaciones) avisos.push(`Has cambiado <code>${m.nombre}</code> por dentro (mira el 🔍 Vigilante): React no se entera y la página no se actualiza.`);
+    avisos.push(...new Set(sesion.transiciones));
+    avisos.push(...(config.avisos?.(banco) || []));
+    if (avisos.length) decir("⚠️ " + avisos.join("<br>⚠️ "), "aviso");
+    else decir("✅ Se ha pintado sin errores. Úsalo: pulsa, escribe, envía.", "bien");
+  }
+
+  function pintarConsola() {
+    const lista = $(".consola ol", contenedor);
+    const ultimas = banco.sesion.consola.slice(-40);
+    lista.innerHTML = ultimas.length
+      ? ultimas.map((l) => `<li class="${l.tipo}">${escapar(l.texto)}</li>`).join("")
+      : '<li class="vacia">Nada en la consola.</li>';
+    lista.scrollTop = lista.scrollHeight;
+  }
+
+  // ---------- Probar el código a escondidas, desde cero, para comprobar los retos ----------
+  banco.probar = function () {
+    const caja = document.createElement("div");
+    caja.hidden = true;
+    document.body.append(caja);
+    const sesion = nuevaSesion();
+    sesionActiva = sesion;
+    const otraRaiz = montar(caja, sesion);
+    const prueba = {
+      caja, sesion,
+      logs: () => sesion.consola.filter((l) => l.tipo === "log").map((l) => l.texto),
+      arbol: () => aplanar(leerArbol(caja)),
+      cerrar() { otraRaiz.unmount(); caja.remove(); sesionActiva = banco.sesion; },
+    };
+    try {
+      const { Principal } = compilar(banco.codigo.value, sesion);
+      ReactDOM.flushSync(() => otraRaiz.render(h(Barrera, { sesion }, h(Principal))));
+    } catch (e) {
+      sesion.error = e;
+    }
+    return prueba;
+  };
+  banco.pintar = pintar;
+
+  // ---------- Editor ----------
+  let espera;
+  function ponerCodigo(texto) {
+    banco.codigo.value = texto;
+    // Que se vea el código entero, sin barra de desplazamiento
+    banco.codigo.style.height = Math.max(440, texto.split("\n").length * 21.7 + 24) + "px";
+  }
+  ponerCodigo(partida(config.id));
+  banco.codigo.addEventListener("input", () => {
+    clearTimeout(espera);
+    espera = setTimeout(pintar, 350);
+  });
+  banco.codigo.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || e.shiftKey) return;
+    e.preventDefault();
+    banco.codigo.setRangeText("  ", banco.codigo.selectionStart, banco.codigo.selectionEnd, "end");
+  });
+  $(".volver", contenedor).addEventListener("click", () => {
+    ponerCodigo(partida(config.id));
+    $(".nota-romper", contenedor).hidden = true;
+    pintar();
+  });
+
+  // Botones «Prueba también»: cambian el código para ver un error o una trampa
+  if (config.romper) {
+    const zona = $(".romper", contenedor);
+    zona.hidden = false;
+    for (const r of config.romper) {
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "boton";
+      boton.textContent = r.texto;
+      boton.addEventListener("click", () => {
+        ponerCodigo(r.codigo ? codigoDe(r.codigo) : r.cambiar(partida(config.id)));
+        const nota = $(".nota-romper", contenedor);
+        nota.innerHTML = r.explica;
+        nota.hidden = false;
+        pintar();
+      });
+      zona.append(boton);
+    }
+  }
+
+  if (config.extraLado) $(".extra-lado", contenedor).innerHTML = config.extraLado;
+  if (config.extraAbajo) $(".abajo", contenedor).innerHTML = config.extraAbajo;
+  config.preparar?.(banco, contenedor);
+
+  // ---------- Retos ----------
+  const zonaRetos = $(".retos", contenedor);
+  config.retos.forEach((reto, i) => {
+    const caja = document.createElement("div");
+    caja.className = "reto";
+    caja.innerHTML = `<p><b>${i + 1}.</b> ${reto.texto}</p>
+      <button type="button" class="boton primario">✅ Comprobar</button><output></output>`;
+    const salida = $("output", caja);
+    const boton = $("button", caja);
+    boton.addEventListener("click", async () => {
+      boton.disabled = true;
+      salida.className = "";
+      salida.textContent = "";
+      let respuesta;
+      try { respuesta = await reto.comprobar(banco); } catch (e) { respuesta = "El comprobador no ha podido leer tu página: " + escapar(e.message); }
+      boton.disabled = false;
+      if (respuesta === true || respuesta?.bien) {
+        salida.className = "bien";
+        salida.innerHTML = "✅ ¡Hecho! " + (respuesta.texto || "");
+      } else {
+        salida.className = "mal";
+        salida.innerHTML = "❌ Todavía no. 💡 " + respuesta;
+      }
+    });
+    zonaRetos.append(caja);
+  });
+
+  pintar();
+  return banco;
+}
+
+/* =====================================================================
+   Ayudas para los comprobadores de los retos: usan la página como una persona
+   ===================================================================== */
+const textoDe = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+const sinComentarios = (codigo) => codigo.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+const pausa = () => new Promise((listo) => setTimeout(listo, 0));
+
+async function pulsar(el) { el.click(); await pausa(); }
+async function escribir(campo, texto) {
+  const prototipo = campo.localName === "textarea" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(prototipo, "value").set.call(campo, texto);
+  campo.dispatchEvent(new Event("input", { bubbles: true }));
+  await pausa();
+}
+async function elegir(select, valor) {
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(select, valor);
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+  await pausa();
+}
+async function enviar(form) { form.requestSubmit(); await pausa(); }
+const botonQueDice = (dentro, texto) => $$("button", dentro).find((b) => `${b.textContent} ${b.getAttribute("aria-label") || ""}`.includes(texto));
+const tarjetaDe = (dentro, nombre) => $$("article", dentro).find((a) => textoDe($("h3", a)) === nombre);
+
+// Prueba el código en una página escondida y nueva, y la cierra al acabar
+async function conPrueba(banco, revisar) {
+  const prueba = banco.probar();
+  try {
+    if (prueba.sesion.error) return "Tu código da un error: " + explicar(prueba.sesion.error)[0];
+    const respuesta = await revisar(prueba);
+    if (prueba.sesion.error) return "Al usarlo ha saltado un error: " + explicar(prueba.sesion.error)[0];
+    return respuesta;
+  } finally {
+    prueba.cerrar();
+  }
+}
+
+/* =====================================================================
+   Paneles que comparten varias pestañas
+   ===================================================================== */
+const PANEL_MEMORIA = `<div class="panel caja-extra"><h4>🧠 Memoria del componente <small style="font-weight:normal">(lo que guarda React)</small></h4><ul class="memoria"></ul></div>`;
+
+function pintarMemoria(banco, contenedor) {
+  const lista = $(".memoria", contenedor);
+  if (!banco.modulo) { lista.innerHTML = '<li class="nada">(arregla primero el error)</li>'; return; }
+  lista.innerHTML = aplanar(banco.arbol).map((n) => {
+    const nombres = banco.modulo.nombresEstado[n.nombre] || [];
+    const estados = n.estados.length
+      ? n.estados.map((v, i) => `<span class="chip estado-c">${escapar(nombres[i] || "estado")} = ${escapar(enUnaLinea(v))}</span>`).join("")
+      : '<span class="chip sin">sin estado: no recuerda nada entre renders</span>';
+    return `<li style="padding-left:${n.nivel * 16}px"><span class="comp">${n.nombre}</span>${n.key != null ? `<span class="clave">key=${escapar(n.key)}</span>` : ""}${estados}</li>`;
+  }).join("") || '<li class="nada">(nada pintado)</li>';
+}
+
+function pintarContador(banco, contenedor, nombre) {
+  const n = banco.sesion.veces[nombre] || 0;
+  const numero = $(".numero", contenedor);
+  if (numero.textContent !== String(n)) {
+    numero.textContent = n;
+    numero.classList.remove("salta");
+    void numero.offsetWidth;
+    numero.classList.add("salta");
+  }
+  $(".quien", contenedor).textContent = nombre;
+  $(".veces", contenedor).textContent = n === 1 ? "1 vez" : `${n} veces`;
+}
+
+/* =====================================================================
+   Las ocho pestañas
+   ===================================================================== */
+// Los grupos del buscador (pestaña 5), para saber qué debería verse con cada texto
+const GRUPOS_CARTEL = [
+  { nombre: "Levante", genero: "Rock" }, { nombre: "Las Medusas", genero: "Indie pop" },
+  { nombre: "Rumba Sur", genero: "Rumba" }, { nombre: "Niebla", genero: "Electrónica" },
+];
+
+const PESTANAS = {
+  // ---------------- 1 · El objeto evento ----------------
+  eventos: {
+    fichero: "src/App.jsx",
+    extraLado: `<div class="panel caja-extra"><h4>📡 Eventos <small style="font-weight:normal">(lo que recibe cada manejador)</small>
+      <button type="button" class="boton vaciar-eventos">🧹 Vaciar</button></h4><div class="lista-eventos"></div></div>`,
+    preparar(banco, contenedor) {
+      $(".vaciar-eventos", contenedor).addEventListener("click", () => { banco.sesion.eventos = []; banco.config.despues(banco, contenedor); });
+    },
+    despues(banco, contenedor) {
+      const filas = banco.sesion.eventos.slice(-8).reverse();
+      $(".lista-eventos", contenedor).innerHTML = filas.length
+        ? `<table class="eventos"><tr><th>manejador</th><th>e.type</th><th>e.target</th><th>e.currentTarget</th><th>e.key / valor</th><th>prevent / stop</th></tr>` +
+          filas.map((f, i) => `<tr class="${i === 0 ? "nuevo" : ""}"><td>${escapar(f.manejador)}</td><td>${escapar(f.tipo)}</td><td>${escapar(f.target)}</td><td>${escapar(f.currentTarget)}</td>` +
+            `<td>${escapar([f.key, f.valor].filter(Boolean).join(" · ") || "—")}</td><td>${f.preventDefault ? '<span class="si">prevent</span>' : "—"} ${f.stop ? '<span class="si">stop</span>' : ""}</td></tr>`).join("") + "</table>"
+        : '<p class="nada">Todavía no ha llegado ningún evento. Escribe en el buscador o pulsa algo.</p>';
+    },
+    retos: [
+      {
+        texto: `<b>Que no se recargue.</b> Envía el formulario del boletín: el laboratorio avisa de que el navegador habría
+          recargado la página. Arréglalo en <code>alEnviar</code> con <code>e.preventDefault()</code>, en la primera línea.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const form = $("form", p.caja);
+          if (!form) return "No encuentro el formulario del boletín.";
+          const campo = $("input", form);
+          if (campo) await escribir(campo, "ana@correo.es");
+          await enviar(form);
+          if (p.sesion.recargas) return "Al enviar, el navegador sigue recargando la página. Escribe <code>e.preventDefault();</code> en la primera línea de <code>alEnviar</code>.";
+          if (!p.logs().some((t) => /Enviado/.test(t))) return "El envío ya no recarga, pero no sale «Enviado» en la consola: ¿has quitado el <code>console.log</code>?";
+          return { bien: true, texto: "Mira el panel 📡: el <code>submit</code> sale ahora con <b>prevent</b>." };
+        }),
+      },
+      {
+        texto: `<b>Que la estrella no abra la ficha.</b> Pulsa ★: sale «★ de Levante» y, detrás, «Abrir la ficha de Levante»,
+          porque el clic sube del botón al <code>article</code>. Haz que la estrella pare la burbuja; pulsar el resto de la
+          tarjeta tiene que seguir abriendo la ficha.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const tarjeta = tarjetaDe(p.caja, "Levante");
+          const estrella = tarjeta && botonQueDice(tarjeta, "★");
+          if (!estrella) return "No encuentro la tarjeta de Levante con su botón ★.";
+          await pulsar(estrella);
+          if (!p.logs().includes("★ de Levante")) return "Al pulsar ★ ya no sale «★ de Levante»: el botón tiene que seguir haciendo lo suyo.";
+          if (p.logs().some((t) => /Abrir la ficha/.test(t))) return "Al pulsar ★ se sigue abriendo la ficha. En <code>alPulsarEstrella(e)</code>, llama a <code>e.stopPropagation()</code>.";
+          await pulsar($("h3", tarjeta));
+          if (!p.logs().includes("Abrir la ficha de Levante")) return "Ahora pulsar el título de la tarjeta no abre la ficha. El <code>stopPropagation</code> va solo en el manejador de la estrella.";
+          return { bien: true, texto: "En el panel 📡, el clic de la estrella sale con <b>stop</b> y ya no llega al <code>article</code>." };
+        }),
+      },
+      {
+        texto: `<b>Pasar un dato.</b> <code>App</code> ya le pasa a cada tarjeta <code>onComprar={comprar}</code>. Añade en
+          <code>TarjetaGrupo</code> un botón «Entradas» que, al pulsarlo, llame a <code>onComprar(grupo.id)</code>
+          (que no abra también la ficha).`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          if (p.logs().some((t) => /Entradas para el grupo/.test(t))) return "Sale «Entradas para el grupo…» sin pulsar nada: has escrito <code>onClick={onComprar(grupo.id)}</code>, que la llama al pintar. Usa una flecha: <code>onClick={() =&gt; onComprar(grupo.id)}</code>.";
+          const tarjeta = tarjetaDe(p.caja, "Las Medusas");
+          const boton = tarjeta && botonQueDice(tarjeta, "Entradas");
+          if (!boton) return "No veo ningún botón «Entradas» en la tarjeta de Las Medusas.";
+          await pulsar(boton);
+          if (!p.logs().includes("Entradas para el grupo 2")) return "Al pulsar «Entradas» de Las Medusas tiene que salir «Entradas para el grupo 2». ¿Le pasas <code>grupo.id</code>?";
+          if (p.logs().some((t) => /Abrir la ficha/.test(t))) return "Funciona, pero también se abre la ficha: para la burbuja con <code>(e) =&gt; { e.stopPropagation(); onComprar(grupo.id); }</code>.";
+          return { bien: true, texto: "La flecha no se ejecuta al pintar: se la queda React y la llama al pulsar, con el dato que tú le has puesto." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "★ dentro de un <span>", cambiar: (c) => c.replace("onClick={alPulsarEstrella}>★</button>", "onClick={alPulsarEstrella}><span>★</span></button>")
+          .replace('console.log("★ de " + grupo.nombre);', 'console.log("★ de " + grupo.nombre);\n    console.log("target:", e.target.localName, "· currentTarget:", e.currentTarget.localName);'),
+        explica: "La estrella va ahora en un <code>&lt;span&gt;</code> dentro del botón. Púlsala: <code>e.target</code> es el <code>span</code> (donde ocurrió el clic) y <code>e.currentTarget</code> es el <code>button</code> (el que tiene el manejador). Por eso, para leer algo del botón, se usa <code>currentTarget</code>." },
+      { texto: "onChange={alEscribir()}", cambiar: (c) => c.replace("onChange={alEscribir}", "onChange={alEscribir()}"),
+        explica: "Con paréntesis, <code>alEscribir()</code> se ejecuta <b>al pintar</b>, la llamas tú y sin evento: <code>e</code> vale <code>undefined</code> y <code>e.type</code> rompe." },
+    ],
+  },
+
+  // ---------------- 2 · useState ----------------
+  estado: {
+    fichero: "src/componentes/SelectorEntradas.jsx",
+    extraLado: `<div class="panel contador"><span class="numero">0</span>
+      <p>React ha llamado a tu función <b class="quien">SelectorEntradas</b> <b class="veces">0 veces</b>.<br>
+      <small>Cada <code>set</code> pide otra llamada. Una variable normal no pide nada.</small></p></div>` + PANEL_MEMORIA,
+    despues(banco, contenedor) {
+      pintarContador(banco, contenedor, banco.modulo?.nombre || "SelectorEntradas");
+      pintarMemoria(banco, contenedor);
+    },
+    retos: [
+      {
+        texto: `<b>Que + funcione.</b> Cambia <code>let cantidad = 0</code> por estado:
+          <code>const [cantidad, setCantidad] = useState(0);</code> (con su <code>import</code>) y, en <code>sumar</code>,
+          <code>setCantidad(cantidad + 1)</code>. Al pulsar + dos veces, la página tiene que decir 2 y «Total: 90 €».`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          if (!/useState\s*\(/.test(sinComentarios(banco.codigo.value))) return "Todavía no usas <code>useState</code>.";
+          const mas = botonQueDice(p.caja, "Añadir una entrada");
+          if (!mas) return "No encuentro el botón + (con <code>aria-label=\"Añadir una entrada\"</code>).";
+          await pulsar(mas);
+          await pulsar(mas);
+          const visto = textoDe($("output", p.caja));
+          if (visto !== "2") return `Tras pulsar + dos veces, el <code>output</code> dice «${escapar(visto)}» y tendría que decir 2. ¿Llamas a <code>setCantidad(cantidad + 1)</code> en <code>sumar</code>?`;
+          if (!textoDe(p.caja).includes("Total: 90 €")) return "El número sube, pero el total no dice «Total: 90 €».";
+          return { bien: true, texto: "Mira la 🧠 memoria: el valor vive en React, no en tu función." };
+        }),
+      },
+      {
+        texto: `<b>El botón −.</b> Haz que quite una entrada, sin bajar nunca de 0.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const mas = botonQueDice(p.caja, "Añadir una entrada");
+          const menos = botonQueDice(p.caja, "Quitar una entrada");
+          if (!mas || !menos) return "Necesito los dos botones, con sus <code>aria-label</code> «Añadir una entrada» y «Quitar una entrada».";
+          await pulsar(menos);
+          if (textoDe($("output", p.caja)) !== "0") return `Con 0 entradas, pulsar − deja «${escapar(textoDe($("output", p.caja)))}». No puede bajar de 0: <code>if (cantidad &gt; 0)</code> o <code>Math.max(0, …)</code>.`;
+          await pulsar(mas); await pulsar(mas); await pulsar(menos);
+          if (textoDe($("output", p.caja)) !== "1") return "Tras +, + y −, tendría que quedar 1. ¿Tiene el botón − su <code>onClick</code>?";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>Un segundo estado.</b> Añade <code>const [vip, setVip] = useState(false);</code> y un botón «Pasar a VIP»
+          que lo active. Con VIP, cada entrada cuesta 90 € en vez de 45: calcula el precio en el cuerpo,
+          <code>const precio = vip ? 90 : PRECIO;</code>. Mira cómo la 🧠 memoria guarda los dos.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const estados = p.arbol()[0]?.estados || [];
+          if (estados.length < 2) return "La memoria del componente solo tiene un estado. Añade el de <code>vip</code>.";
+          const mas = botonQueDice(p.caja, "Añadir una entrada");
+          const vip = botonQueDice(p.caja, "VIP");
+          if (!mas || !vip) return "No encuentro el botón + o el botón «Pasar a VIP».";
+          await pulsar(mas);
+          if (!textoDe(p.caja).includes("Total: 45 €")) return "Con una entrada normal, el total tiene que ser «Total: 45 €».";
+          await pulsar(vip);
+          if (!textoDe(p.caja).includes("Total: 90 €")) return "Tras pulsar «Pasar a VIP», una entrada tiene que costar 90 € («Total: 90 €»).";
+          return { bien: true, texto: "Dos <code>useState</code>, dos cajones en la memoria. React los distingue por el orden en que los llamas." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "useState dentro de un if", codigo: "romper-estado-if",
+        explica: "Ya avisa antes de ejecutarlo: hay un <code>useState</code> dentro de un <code>if</code>. Pulsa «Pasar a VIP»: en ese render, React encuentra <b>tres</b> hooks donde antes había dos, no sabe cuál es cuál y lanza un error. Por eso los hooks van siempre arriba del todo y sin condiciones." },
+      { texto: "onClick={setCantidad(cantidad + 1)}", codigo: "romper-estado-pintar",
+        explica: "Sin flecha, <code>setCantidad(cantidad + 1)</code> se ejecuta <b>al pintar</b>: pide otro render, que vuelve a llamarla, que pide otro… React lo corta con <i>Too many re-renders</i>." },
+    ],
+  },
+
+  // ---------------- 3 · La foto y el actualizador ----------------
+  foto: {
+    fichero: "src/componentes/Contador.jsx",
+    extraLado: `<div class="panel caja-extra"><h4>📜 Registro <small style="font-weight:normal">(eventos, set y renders, en orden)</small>
+      <button type="button" class="boton vaciar-registro">🧹 Vaciar</button></h4><ol class="registro"></ol></div>`,
+    preparar(banco, contenedor) {
+      $(".vaciar-registro", contenedor).addEventListener("click", () => { banco.sesion.registro = []; banco.config.despues(banco, contenedor); });
+    },
+    despues(banco, contenedor) {
+      const lista = $(".registro", contenedor);
+      const lineas = banco.sesion.registro.slice(-40);
+      lista.innerHTML = lineas.map((l) => `<li class="${l.tipo}">${escapar(l.texto)}</li>`).join("") || '<li class="nada">(vacío)</li>';
+      lista.scrollTop = lista.scrollHeight;
+    },
+    retos: [
+      {
+        texto: `<b>Que +3 sume 3.</b> Usa el actualizador en los tres <code>set</code>: <code>setN((v) =&gt; v + 1)</code>.
+          Mira en el 📜 Registro qué recibe y devuelve cada uno.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const boton = botonQueDice(p.caja, "+3");
+          if (!boton) return "No encuentro el botón «+3».";
+          await pulsar(boton);
+          const visto = textoDe($("output", p.caja));
+          if (visto === "1") return "Tras un clic sale 1: los tres <code>setN(n + 1)</code> usan la misma foto (<code>n</code> vale 0). Pásale una función: <code>setN((v) =&gt; v + 1)</code>.";
+          if (visto !== "3") return `Tras un clic tendría que salir 3 y sale «${escapar(visto)}».`;
+          await pulsar(boton);
+          if (textoDe($("output", p.caja)) !== "6") return "El primer clic da 3, pero el segundo no da 6.";
+          return { bien: true, texto: "Cada actualizador recibe lo que dejó el anterior: 0 → 1 → 2 → 3." };
+        }),
+      },
+      {
+        texto: `<b>Reiniciar.</b> Añade un botón «Reiniciar» que vuelva a poner <code>n</code> a 0. Aquí no hace falta
+          el actualizador: el valor nuevo no depende del anterior.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const mas = botonQueDice(p.caja, "+3");
+          const reiniciar = botonQueDice(p.caja, "Reiniciar");
+          if (!reiniciar) return "No encuentro el botón «Reiniciar».";
+          await pulsar(mas);
+          await pulsar(reiniciar);
+          if (textoDe($("output", p.caja)) !== "0") return "Tras +3 y «Reiniciar», el contador tendría que volver a 0: <code>setN(0)</code>.";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>El valor nuevo, ya.</b> Añade un botón «+10 y avisar» que sume 10 y escriba en la consola
+          <code>"Ahora hay " + …</code> con el valor <b>nuevo</b> (desde 0, «Ahora hay 10»). Pista: si lees <code>n</code>
+          después del <code>set</code>, sigue siendo la foto vieja.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const boton = botonQueDice(p.caja, "+10");
+          if (!boton) return "No encuentro el botón «+10 y avisar».";
+          await pulsar(boton);
+          const avisos = p.logs().filter((t) => t.startsWith("Ahora hay"));
+          if (textoDe($("output", p.caja)) !== "10") return "Tras pulsar «+10 y avisar» desde 0, el contador tendría que decir 10.";
+          if (avisos.includes("Ahora hay 0")) return "La consola dice «Ahora hay 0»: es la foto vieja. Calcula antes <code>const nuevo = n + 10;</code> y usa <code>nuevo</code> en el <code>set</code> y en el mensaje.";
+          if (!avisos.includes("Ahora hay 10")) return "No sale «Ahora hay 10» en la consola.";
+          await pulsar(boton);
+          if (!p.logs().includes("Ahora hay 20")) return "El segundo clic tendría que escribir «Ahora hay 20».";
+          return { bien: true, texto: "La constante <code>nuevo</code> tiene el valor que va a tener el estado; <code>n</code> no lo tendrá hasta el render siguiente." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "n++", cambiar: (c) => c.replace("    setN(n + 1);\n    setN(n + 1);\n    setN(n + 1);\n", "    setN(n++);\n"),
+        explica: "<code>n</code> es una <code>const</code>: es la foto de este render y no se puede cambiar. Al pulsar sale <i>Assignment to constant variable</i>. El estado solo se cambia pidiéndoselo a React con <code>setN</code>." },
+      { texto: "en un bucle", cambiar: (c) => c.replace("    setN(n + 1);\n    setN(n + 1);\n    setN(n + 1);\n", "    for (let i = 0; i < 3; i++) {\n      setN(n + 1);\n    }\n"),
+        explica: "Lo mismo con un bucle: las tres vueltas piden <code>setN(0 + 1)</code>. Fíjate en el 📜 Registro: tres peticiones a la cola y <b>un solo</b> render (<i>batching</i>)." },
+    ],
+  },
+
+  // ---------------- 4 · Inmutabilidad ----------------
+  inmutable: {
+    fichero: "src/componentes/Cartel.jsx",
+    extraLado: `<div class="panel caja-extra"><h4>🔍 Vigilante del estado</h4><div class="vigilante"></div></div>`,
+    despues(banco, contenedor) {
+      const zona = $(".vigilante", contenedor);
+      if (!banco.modulo) { zona.innerHTML = '<p class="nada">(arregla primero el error)</p>'; return; }
+      const nodo = aplanar(banco.arbol)[0];
+      const lista = nodo?.estados.find(Array.isArray);
+      const enPantalla = $$("li", banco.vista).map((li) => textoDe($("b", li)) + " · " + (li.textContent.match(/(\d+) votos/)?.[1] ?? "?"));
+      const enMemoria = lista ? lista.map((g) => `${g.nombre} · ${g.votos}`) : [];
+      const distinto = enPantalla.join() !== enMemoria.join();
+      zona.innerHTML = `<div class="comparar">
+          <div class="${distinto ? "distinto" : ""}"><b>🧠 En la memoria de React</b>${enMemoria.map(escapar).join("<br>") || "—"}</div>
+          <div class="${distinto ? "distinto" : ""}"><b>👀 En la pantalla</b>${enPantalla.map(escapar).join("<br>") || "—"}</div></div>` +
+        (banco.sesion.mutaciones.length
+          ? `<ul class="avisos">${banco.sesion.mutaciones.map((m) => `<li>Has cambiado <code>${m.nombre}</code> por dentro. React compara con <code>Object.is</code>, ve el mismo array y no repinta.</li>`).join("")}</ul>`
+          : '<p class="nada">Nadie ha cambiado el estado por dentro.</p>');
+    },
+    retos: [
+      {
+        texto: `<b>Añadir sin mutar.</b> En <code>añadir</code>, crea el grupo nuevo en una constante y pasa un array nuevo:
+          <code>setGrupos([...grupos, nuevo])</code>. El título tiene que decir «3 grupos».`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          await pulsar(botonQueDice(p.caja, "Añadir"));
+          if (p.sesion.mutaciones.length) return "Se sigue cambiando el array por dentro (el <code>push</code>). Quítalo y crea uno nuevo con <code>[...grupos, nuevo]</code>.";
+          if ($$("li", p.caja).length !== 3 || !/3 grupos/.test(textoDe($("h2", p.caja)))) return "Tras pulsar «Añadir Rumba Sur», tendría que haber 3 grupos en la lista y en el título.";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>Quitar sin mutar.</b> En <code>quitar</code>, usa <code>filter</code> para quedarte con todos menos ese:
+          <code>setGrupos(grupos.filter((g) =&gt; g.id !== id))</code>.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const li = $$("li", p.caja).find((x) => /Levante/.test(x.textContent));
+          await pulsar(botonQueDice(li, "Quitar"));
+          if (p.sesion.mutaciones.length) return "Se sigue cambiando el array por dentro (el <code>splice</code>). Usa <code>filter</code>, que devuelve uno nuevo.";
+          const quedan = $$("li", p.caja).map((x) => textoDe($("b", x)));
+          if (quedan.join() !== "Las Medusas") return `Tras quitar Levante tendría que quedar solo Las Medusas, y queda: ${escapar(quedan.join(", ") || "nada")}.`;
+          return true;
+        }),
+      },
+      {
+        texto: `<b>Votar sin mutar.</b> En <code>votar</code>, crea un array nuevo con <code>map</code> y, para el grupo votado,
+          un objeto nuevo: <code>{ ...g, votos: g.votos + 1 }</code>. Los demás se quedan como están.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const medusas = () => $$("li", p.caja).find((x) => /Las Medusas/.test(x.textContent));
+          await pulsar(botonQueDice(medusas(), "Votar"));
+          await pulsar(botonQueDice(medusas(), "Votar"));
+          if (p.sesion.mutaciones.length) return "Se sigue cambiando el estado por dentro. Ojo: si haces <code>g.votos++</code> dentro del <code>map</code>, el array es nuevo pero el objeto es el viejo. Crea uno nuevo con <code>{ ...g, votos: g.votos + 1 }</code>.";
+          if (!/2 votos/.test(medusas().textContent)) return "Tras votar dos veces a Las Medusas, tendría que decir «2 votos».";
+          if (!/Levante · 0 votos/.test(textoDe(p.caja))) return "Levante tiene que seguir con 0 votos: solo cambia el grupo votado.";
+          return { bien: true, texto: "Array nuevo y objeto nuevo solo para el que cambia. El vigilante no ha visto ninguna mutación." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "push + [...grupos]", cambiar: (c) => c.replace("    setGrupos(grupos);\n  }\n\n  function votar", "    setGrupos([...grupos]);\n  }\n\n  function votar"),
+        explica: "Ahora <code>añadir</code> hace <code>push</code> y luego pasa una copia: la página se actualiza, así que parece que funciona. Pero el <code>push</code> ha cambiado la foto del render anterior, y el vigilante lo detecta. Se crea el nuevo sin tocar el viejo: <code>[...grupos, nuevo]</code>." },
+      { texto: "ordenar con sort", cambiar: (c) => c.replace('      <button type="button" onClick={añadir}>Añadir Rumba Sur</button>', '      <button type="button" onClick={añadir}>Añadir Rumba Sur</button>\n      <button type="button" onClick={() => setGrupos(grupos.sort((a, b) => a.nombre.localeCompare(b.nombre)))}>Ordenar A-Z</button>'),
+        explica: "<code>sort</code> ordena <b>el mismo</b> array y lo devuelve: <code>setGrupos</code> recibe lo que ya tenía y no repinta, aunque la memoria ya esté ordenada (compara las dos columnas del vigilante). Usa <code>grupos.toSorted(…)</code>, que devuelve uno nuevo." },
+    ],
+  },
+
+  // ---------------- 5 · Estado derivado ----------------
+  derivado: {
+    fichero: "src/componentes/Buscador.jsx",
+    extraLado: `<div class="panel caja-extra"><h4>🔍 ¿Coinciden?</h4><div class="coinciden"></div></div>` + PANEL_MEMORIA,
+    avisos(banco) {
+      return banco.desincronizado ? ["La lista que se ve no corresponde al texto del buscador: mira el panel 🔍 ¿Coinciden?"] : [];
+    },
+    despues(banco, contenedor) {
+      pintarMemoria(banco, contenedor);
+      const zona = $(".coinciden", contenedor);
+      const campo = $("input", banco.vista);
+      if (!campo) { zona.innerHTML = '<p class="nada">(no hay buscador)</p>'; return; }
+      const buscado = campo.value.trim().toLowerCase();
+      const encaja = (g, en) => g[en].toLowerCase().includes(buscado);
+      // Tienen que verse todos los que encajan por nombre; si buscas también por género, pueden salir más
+      const deberian = GRUPOS_CARTEL.filter((g) => encaja(g, "nombre")).map((g) => g.nombre);
+      const sobranSiSalen = GRUPOS_CARTEL.filter((g) => !encaja(g, "nombre") && !encaja(g, "genero")).map((g) => g.nombre);
+      const seVen = $$("li", banco.vista).map((li) => li.textContent.split(" · ")[0].trim());
+      const estados = aplanar(banco.arbol)[0]?.estados.length || 0;
+      banco.desincronizado = deberian.some((n) => !seVen.includes(n)) || seVen.some((n) => sobranSiSalen.includes(n));
+      zona.innerHTML = `<p style="margin:0 0 4px">Texto buscado: <code>${escapar(JSON.stringify(campo.value))}</code></p>
+        <div class="comparar"><div><b>Debería verse (por nombre)</b>${deberian.map(escapar).join("<br>") || "ninguno"}</div>
+        <div class="${banco.desincronizado ? "distinto" : ""}"><b>Se ve</b>${seVen.map(escapar).join("<br>") || "ninguno"}</div></div>
+        <p style="margin:0;font-size:14px">${banco.desincronizado ? "❌ <b>Desincronizado.</b> Lo guardado no se ha recalculado con el texto actual." : "✅ Coinciden."}
+        Estados guardados: <b>${estados}</b>${estados > 1 ? " — ¿se puede calcular alguno a partir del otro?" : "."}</p>`;
+    },
+    retos: [
+      {
+        texto: `<b>Un solo estado.</b> Quita el <code>useState</code> de <code>visibles</code> y calcúlalo en el cuerpo a partir de
+          <code>texto</code>. Al escribir «med» tiene que verse solo Las Medusas («1 de 4 grupos»), y al pulsar Borrar, los 4.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const campo = $("input", p.caja);
+          await escribir(campo, "med");
+          const nombres = () => $$("li", p.caja).map((li) => li.textContent.split(" · ")[0].trim());
+          if (nombres().join() !== "Las Medusas") return `Con «med» se ve: ${escapar(nombres().join(", "))}. Si guardas <code>visibles</code> en el estado, se filtra con la foto vieja del texto. Calcúlalo en el cuerpo.`;
+          if (!textoDe(p.caja).includes("1 de 4 grupos")) return "La lista está bien, pero el párrafo no dice «1 de 4 grupos».";
+          const borrar = botonQueDice(p.caja, "Borrar");
+          if (borrar) {
+            await pulsar(borrar);
+            if ($$("li", p.caja).length !== 4) return "Tras pulsar Borrar tienen que volver los 4 grupos.";
+          }
+          if ((p.arbol()[0]?.estados.length || 0) > 1) return "Funciona, pero sigues guardando más de un estado. Lo único que hay que guardar es el texto.";
+          return { bien: true, texto: "Un estado y lo demás calculado: imposible que se desincronicen." };
+        }),
+      },
+      {
+        texto: `<b>Buscar también por género.</b> Que «rock» encuentre a Levante y «pop» a Las Medusas, sin importar
+          mayúsculas.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const campo = $("input", p.caja);
+          const nombres = () => $$("li", p.caja).map((li) => li.textContent.split(" · ")[0].trim()).join();
+          await escribir(campo, "rock");
+          if (nombres() !== "Levante") return `Con «rock» tendría que salir solo Levante, y sale: ${escapar(nombres() || "nada")}. Añade al <code>filter</code>: <code>|| g.genero.toLowerCase().includes(buscado)</code>.`;
+          await escribir(campo, "POP");
+          if (nombres() !== "Las Medusas") return "Con «POP» tendría que salir Las Medusas: pasa el texto a minúsculas antes de comparar.";
+          await escribir(campo, "lev");
+          if (nombres() !== "Levante") return "Por nombre tiene que seguir funcionando: con «lev», Levante.";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>Cuando no hay ninguno.</b> Si ningún grupo coincide, pinta <code>&lt;p className="vacio"&gt;</code> con el
+          texto «Ningún grupo coincide con «xyz»» (con lo escrito), en vez de la lista vacía.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const campo = $("input", p.caja);
+          await escribir(campo, "xyz");
+          if (!textoDe(p.caja).includes("Ningún grupo coincide con «xyz»")) return "Con «xyz» no veo «Ningún grupo coincide con «xyz»». Usa <code>visibles.length === 0</code> en una condición.";
+          await escribir(campo, "lev");
+          if (/Ningún grupo coincide/.test(textoDe(p.caja))) return "Con «lev» sí hay grupos: el mensaje no debe salir.";
+          return { bien: true, texto: "El mensaje también es derivado: sale de <code>visibles.length</code>, que sale de <code>texto</code>." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "useState(filtro…)", codigo: "romper-derivado-inicial",
+        explica: "Aquí la lista se calcula, pero dentro de <code>useState(…)</code>. El valor inicial <b>solo se usa en el primer render</b>: después React devuelve lo que tenga guardado. Escribe lo que quieras: la lista no cambia nunca. Lo derivado va en una constante normal." },
+    ],
+  },
+
+  // ---------------- 6 · Levantar el estado ----------------
+  levantar: {
+    fichero: "src/App.jsx",
+    extraLado: `<div class="panel caja-extra"><h4>🌳 Árbol: dónde vive cada estado</h4>
+      <p class="leyenda"><span class="chip estado-c">🧠 estado</span><span class="chip prop">⬇ prop que baja</span><span class="chip funcion">⬆ función para avisar</span></p>
+      <div class="arbol-estado"></div></div>`,
+    despues(banco, contenedor) {
+      const zona = $(".arbol-estado", contenedor);
+      if (!banco.modulo) { zona.innerHTML = '<p class="nada">(arregla primero el error)</p>'; return; }
+      const dibujar = (nodos) => nodos.map((n) => {
+        const nombres = banco.modulo.nombresEstado[n.nombre] || [];
+        const chips = [
+          ...n.estados.map((v, i) => `<span class="chip estado-c">🧠 ${escapar(nombres[i] || "estado")} = ${escapar(enUnaLinea(v, 1))}</span>`),
+          ...Object.entries(n.props).filter(([k]) => k !== "children").map(([k, v]) => typeof v === "function"
+            ? `<span class="chip funcion">⬆ ${escapar(k)}</span>`
+            : `<span class="chip prop">⬇ ${escapar(k)}=${escapar(enUnaLinea(v, 2).slice(0, 30))}</span>`),
+        ];
+        return `<div class="nodo ${n.estados.length ? "con-estado" : ""}"><span class="comp">&lt;${n.nombre}&gt;</span>` +
+          (n.key != null ? ` <span class="clave">key=${escapar(n.key)}</span>` : "") +
+          `<div class="datos-nodo">${chips.join("") || '<span class="chip sin">ni estado ni props</span>'}</div>` +
+          (n.hijos.length ? `<div class="hijos">${dibujar(n.hijos)}</div>` : "") + "</div>";
+      }).join("");
+      zona.innerHTML = dibujar(banco.arbol);
+    },
+    retos: [
+      {
+        texto: `<b>Sube el estado.</b> Quita el <code>useState</code> de la tarjeta. En <code>App</code>, guarda
+          <code>favoritos</code> (un array de ids) y una función <code>alternarFavorito(id)</code> que lo añada o lo quite sin
+          mutar. Pásale a cada tarjeta <code>favorito={favoritos.includes(g.id)}</code> y <code>onAlternar={alternarFavorito}</code>,
+          y en la tarjeta llama a <code>onAlternar(grupo.id)</code>. El contador dice <code>★ {favoritos.length} favoritos</code>.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          await pulsar(botonQueDice(tarjetaDe(p.caja, "Levante"), "Favorito"));
+          await pulsar(botonQueDice(tarjetaDe(p.caja, "Niebla"), "Favorito"));
+          const tarjetas = p.arbol().filter((n) => n.nombre === "TarjetaGrupo");
+          if (tarjetas.some((t) => t.estados.length)) return "Las tarjetas siguen guardando estado (mira el 🌳 árbol). El estado tiene que vivir en <code>App</code>.";
+          if (!tarjetas.every((t) => typeof t.props.favorito === "boolean" && typeof t.props.onAlternar === "function")) return "Cada tarjeta tiene que recibir <code>favorito</code> (un booleano) y <code>onAlternar</code> (una función).";
+          if (!/★ 2 favoritos/.test(textoDe($(".contador", p.caja)))) return `Tras marcar Levante y Niebla, el contador tendría que decir «★ 2 favoritos» y dice «${escapar(textoDe($(".contador", p.caja)))}».`;
+          await pulsar(botonQueDice(tarjetaDe(p.caja, "Levante"), "Favorito"));
+          if (!/★ 1 favoritos/.test(textoDe($(".contador", p.caja)))) return "Al volver a pulsar Levante tiene que quitarse: «★ 1 favoritos».";
+          return { bien: true, texto: "El dato baja (⬇ favorito) y el aviso sube (⬆ onAlternar). Una sola fuente de verdad: <code>App</code>." };
+        }),
+      },
+      {
+        texto: `<b>Que sobreviva al filtro.</b> Marca Levante, escribe «med» en el buscador y bórralo: Levante tiene que
+          volver con su ★. (Si has hecho el reto 1, ya debería pasar. ¿Por qué?)`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          await pulsar(botonQueDice(tarjetaDe(p.caja, "Levante"), "Favorito"));
+          const campo = $("input", p.caja);
+          await escribir(campo, "med");
+          if (tarjetaDe(p.caja, "Levante")) return "Con «med» Levante no debería verse.";
+          await escribir(campo, "");
+          const boton = botonQueDice(tarjetaDe(p.caja, "Levante"), "Favorito");
+          if (!boton || !boton.textContent.includes("★")) return "Levante ha vuelto sin su ★: al desaparecer, la tarjeta se llevó su estado. Súbelo a <code>App</code> (reto 1).";
+          return { bien: true, texto: "El estado vive en <code>App</code>, que nunca desaparece: las tarjetas solo lo enseñan." };
+        }),
+      },
+      {
+        texto: `<b>Otro que necesita el dato.</b> Debajo del contador, pinta «Tus favoritos: Levante, Niebla» con los nombres de
+          los favoritos (en el orden del cartel), calculados a partir de <code>favoritos</code>.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          await pulsar(botonQueDice(tarjetaDe(p.caja, "Niebla"), "Favorito"));
+          await pulsar(botonQueDice(tarjetaDe(p.caja, "Levante"), "Favorito"));
+          if (!textoDe(p.caja).includes("Tus favoritos: Levante, Niebla")) return "Tras marcar Niebla y Levante, no veo «Tus favoritos: Levante, Niebla». Filtra <code>GRUPOS</code> con <code>favoritos.includes(g.id)</code>, saca los nombres con <code>map</code> y únelos con <code>join(\", \")</code>.";
+          return { bien: true, texto: "Como el dato está arriba, cualquier parte de <code>App</code> puede usarlo." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "key con el índice", cambiar: (c) => c.replace("{visibles.map((g) => (\n        <TarjetaGrupo key={g.id}", "{visibles.map((g, i) => (\n        <TarjetaGrupo key={i}"),
+        explica: "Con <code>key={i}</code>, React reconoce cada tarjeta por su <b>posición</b>. Marca Levante (posición 0) y escribe «med»: ahora Las Medusas ocupa la posición 0 y <b>hereda la estrella</b> de Levante. El estado local va pegado a la <code>key</code>: por eso tiene que ser el <code>id</code>." },
+    ],
+  },
+
+  // ---------------- 7 · Formularios controlados ----------------
+  formularios: {
+    fichero: "src/componentes/Inscripcion.jsx",
+    extraLado: `<div class="panel caja-extra"><h4>🎛️ Campos</h4><ul class="campos"></ul></div>` + PANEL_MEMORIA,
+    despues(banco, contenedor) {
+      pintarMemoria(banco, contenedor);
+      $(".campos", contenedor).innerHTML = $$("input, select", banco.vista).map((campo) => {
+        const valor = esCasilla(campo) ? `checked = ${campo.checked}` : `valor = ${JSON.stringify(campo.value)}`;
+        const controlado = esControlado(campo);
+        const p = propsDe(campo);
+        const bloqueado = controlado && !p.onChange && !p.readOnly ? " · ⚠️ sin <code>onChange</code>: no se puede cambiar" : "";
+        return `<li><code>${escapar(describir(campo))}</code> ${controlado ? '<span class="chip estado-c">controlado por el estado</span>' : '<span class="chip sin">no controlado: lo guarda el navegador</span>'}
+          <span class="clave">${escapar(valor)}</span>${bloqueado}</li>`;
+      }).join("") || '<li class="nada">(no hay campos)</li>';
+    },
+    retos: [
+      {
+        texto: `<b>Todo en el estado inicial.</b> El desplegable empieza no controlado, porque <code>datos.escenario</code> vale
+          <code>undefined</code>. Pon todas las claves en el estado inicial: <code>{ nombre: "", escenario: "" }</code>.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const select = $("select", p.caja);
+          if (!select) return "No encuentro el <code>select</code>.";
+          if (!esControlado(select)) return "Al empezar, el <code>select</code> recibe <code>value={undefined}</code>: no está controlado. Añade <code>escenario: \"\"</code> al estado inicial.";
+          await elegir(select, "Carpa Poniente");
+          if (!textoDe(p.caja).includes("Escenario: Carpa Poniente")) return "Al elegir «Carpa Poniente», el párrafo tendría que decir «Escenario: Carpa Poniente».";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>Que no se pierdan los demás.</b> Escribe un nombre y elige un escenario: el nombre desaparece, porque
+          <code>cambiar</code> crea un objeto solo con el campo tocado. Copia los demás con <code>...datos</code>.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          await escribir($("#nombre", p.caja), "Ana");
+          await elegir($("select", p.caja), "Carpa Poniente");
+          if (!textoDe(p.caja).includes("Hola, Ana. Escenario: Carpa Poniente.")) return `El párrafo dice «${escapar(textoDe($("p", p.caja)))}» y tendría que decir «Hola, Ana. Escenario: Carpa Poniente.». En <code>cambiar</code>: <code>setDatos({ ...datos, [e.target.name]: e.target.value })</code>.`;
+          if ($("#nombre", p.caja).value !== "Ana") return "El campo del nombre se ha vaciado.";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>La casilla, controlada.</b> Añade <code>boletin: false</code> al estado, controla la casilla con
+          <code>checked</code> y <code>e.target.checked</code>, y pinta «📬 Te enviaremos el boletín» solo cuando esté marcada.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const casilla = $("input[type=checkbox]", p.caja);
+          if (!casilla) return "No encuentro la casilla.";
+          if (!esControlado(casilla)) return "La casilla no está controlada: ponle <code>checked={datos.boletin}</code> y su <code>onChange</code>.";
+          await pulsar(casilla);
+          if (!textoDe(p.caja).includes("📬 Te enviaremos el boletín")) return "Al marcarla tiene que salir «📬 Te enviaremos el boletín».";
+          await pulsar($("input[type=checkbox]", p.caja));
+          if (textoDe(p.caja).includes("Te enviaremos")) return "Al desmarcarla, el mensaje tiene que irse. ¿Lees <code>e.target.value</code>? En una casilla vale siempre \"on\": usa <code>e.target.checked</code>.";
+          return { bien: true, texto: "Una casilla es un booleano: <code>checked</code> para pintarla y <code>e.target.checked</code> para leerla." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "value sin onChange", cambiar: (c) => c.replace('value={datos.nombre} onChange={cambiar} />', 'value={datos.nombre} />'),
+        explica: "Con <code>value</code> y sin <code>onChange</code>, el campo queda <b>bloqueado</b>: escribe y verás que no cambia nada, porque React vuelve a ponerle el valor del estado. React lo avisa en la consola. Si de verdad es de solo lectura, se pone <code>readOnly</code>." },
+      { texto: "casilla con e.target.value", cambiar: (c) => c.replace('const [datos, setDatos] = useState({ nombre: "" });', 'const [datos, setDatos] = useState({ nombre: "" });\n  const [boletin, setBoletin] = useState(false);')
+          .replace("<label><input type=\"checkbox\" /> Quiero el boletín</label>", "<label><input type=\"checkbox\" checked={boletin} onChange={(e) => setBoletin(e.target.value)} /> Quiero el boletín</label>\n      <p>boletin vale {JSON.stringify(boletin)}</p>"),
+        explica: "Marca la casilla: <code>boletin</code> pasa a valer <code>\"on\"</code>. Desmárcala: sigue valiendo <code>\"on\"</code> (un texto, que cuenta como verdadero) y la casilla ya no se desmarca nunca. En una casilla se lee <code>e.target.checked</code>." },
+    ],
+  },
+
+  // ---------------- 8 · Validar y expresiones regulares ----------------
+  validar: {
+    fichero: "src/componentes/Boletin.jsx",
+    extraLado: PANEL_MEMORIA,
+    despues(banco, contenedor) { pintarMemoria(banco, contenedor); },
+    retos: [
+      {
+        texto: `<b>Las anclas.</b> Prueba a apuntar <code>an a@correo.es</code>: lo acepta, porque el patrón no tiene
+          <code>^</code> ni <code>$</code>. Añádeselos para que el email entero tenga que cumplirlo.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const campo = $("#email", p.caja);
+          await escribir(campo, "an a@correo.es");
+          await enviar($("form", p.caja));
+          if (/Apuntado/.test(textoDe(p.caja))) return "«an a@correo.es» se sigue aceptando. El patrón tiene que empezar por <code>^</code> y acabar en <code>$</code>: <code>/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i</code>.";
+          if (!/no es válido/.test(textoDe(p.caja))) return "Con «an a@correo.es» tiene que salir «El email no es válido.».";
+          await escribir($("#email", p.caja), "ana@correo.es");
+          if ($("#cp", p.caja)) await escribir($("#cp", p.caja), "11001");   // por si ya has hecho el reto 3
+          await enviar($("form", p.caja));
+          if (!/Apuntado: ana@correo.es/.test(textoDe(p.caja))) return "Ahora «ana@correo.es», que es válido, tiene que apuntarse.";
+          return { bien: true, texto: "Con <code>^</code> y <code>$</code>, el patrón describe el texto entero, no un trozo." };
+        }),
+      },
+      {
+        texto: `<b>El error, unido a su campo.</b> Al enviar vacío, el campo tiene que llevar <code>aria-invalid="true"</code>
+          y <code>aria-describedby="email-error"</code>, y el mensaje <code>id="email-error"</code> y <code>role="alert"</code>.
+          Con un email válido, <code>aria-invalid</code> vuelve a <code>false</code>.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          await enviar($("form", p.caja));
+          const campo = $("#email", p.caja);
+          if (campo.getAttribute("aria-invalid") !== "true") return "Tras enviar vacío, el campo no tiene <code>aria-invalid=\"true\"</code>: <code>aria-invalid={error !== \"\"}</code>.";
+          const id = campo.getAttribute("aria-describedby");
+          const mensaje = id && p.caja.querySelector("#" + CSS.escape(id));
+          if (!mensaje) return "El campo tiene que apuntar a su mensaje: <code>aria-describedby=\"email-error\"</code> y el párrafo del error con <code>id=\"email-error\"</code>.";
+          if (!/Escribe tu email/.test(textoDe(mensaje))) return "El elemento al que apunta <code>aria-describedby</code> no es el del mensaje de error.";
+          if (mensaje.getAttribute("role") !== "alert") return "Al mensaje le falta <code>role=\"alert\"</code>, para que un lector de pantalla lo lea al aparecer.";
+          await escribir($("#email", p.caja), "ana@correo.es");
+          await enviar($("form", p.caja));
+          if ($("#email", p.caja).getAttribute("aria-invalid") === "true") return "Con un email válido, <code>aria-invalid</code> tiene que volver a <code>false</code>.";
+          return true;
+        }),
+      },
+      {
+        texto: `<b>Un segundo campo.</b> Añade el código postal (<code>id="cp"</code>), con su propio estado y su error debajo
+          (<code>id="cp-error"</code>): «El código postal tiene que tener 5 cifras.» si no cumple <code>/^\\d{5}$/</code>.
+          Solo se apunta si los dos campos están bien.`,
+        comprobar: (banco) => conPrueba(banco, async (p) => {
+          const cp = $("#cp", p.caja);
+          if (!cp) return "No encuentro el campo del código postal con <code>id=\"cp\"</code>.";
+          await escribir($("#email", p.caja), "ana@correo.es");
+          await escribir(cp, "1100");
+          await enviar($("form", p.caja));
+          if (/Apuntado/.test(textoDe(p.caja))) return "Con el código postal «1100» no debería apuntarse.";
+          const error = $("#cp-error", p.caja);
+          if (!error || !/5 cifras/.test(textoDe(error))) return "Con «1100» tiene que salir, en <code>id=\"cp-error\"</code>, «El código postal tiene que tener 5 cifras.».";
+          await escribir($("#cp", p.caja), "11001");
+          await enviar($("form", p.caja));
+          if (!/Apuntado/.test(textoDe(p.caja))) return "Con «ana@correo.es» y «11001», todo es válido y tendría que apuntarse.";
+          if ($("#cp-error", p.caja)) return "Con el código postal ya válido, su mensaje de error tiene que desaparecer.";
+          return { bien: true, texto: "Cada campo, su patrón, su mensaje y sus atributos ARIA." };
+        }),
+      },
+    ],
+    romper: [
+      { texto: "sin e.preventDefault()", cambiar: (c) => c.replace("    e.preventDefault();\n", ""),
+        explica: "Envía el formulario: el navegador recargaría la página (aquí lo para el laboratorio) y se perdería el estado: lo escrito, el error, todo. Por eso va en la primera línea." },
+      { texto: "sin noValidate", cambiar: (c) => c.replace("<form noValidate onSubmit", "<form onSubmit"),
+        explica: "Sin <code>noValidate</code>, como el campo es <code>type=\"email\"</code>, el navegador valida antes que tú: escribe «ana» y envía, y el formulario <b>no llega</b> a tu <code>alEnviar</code> (el navegador enseña su globo, distinto en cada uno)." },
+    ],
+  },
+};
+
+/* =====================================================================
+   El probador de expresiones regulares (pestaña 8)
+   ===================================================================== */
+const PATRONES = [
+  { nombre: "Email", patron: "^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$", banderas: "i",
+    textos: ["ana@correo.es", "ANA@Correo.ES", "ana@correo", "an a@correo.es", "¡hola ana@correo.es!"] },
+  { nombre: "Email sin ^ ni $", patron: "[^\\s@]+@[^\\s@]+\\.[a-z]{2,}", banderas: "i",
+    textos: ["ana@correo.es", "ana@correo", "an a@correo.es", "¡hola ana@correo.es!"] },
+  { nombre: "Código postal", patron: "^\\d{5}$", banderas: "", textos: ["11001", "1100", "110011", "11 001", "Cádiz"] },
+  { nombre: "Móvil", patron: "^[67]\\d{8}$", banderas: "", textos: ["612345678", "712345678", "912345678", "61234567", "612 345 678"] },
+  { nombre: "DNI (formato)", patron: "^\\d{8}[A-Z]$", banderas: "", textos: ["12345678Z", "12345678z", "1234567Z", "12345678ZZ"] },
+];
+
+function prepararProbador() {
+  const caja = $("#probador");
+  const patron = $(".patron", caja);
+  const banderas = $(".banderas", caja);
+  const textos = $(".textos", caja);
+  const presets = $(".presets", caja);
+  presets.innerHTML = PATRONES.map((p, i) => `<button type="button" class="boton" data-i="${i}">${escapar(p.nombre)}</button>`).join("");
+
+  function probar() {
+    const error = $(".error-patron", caja);
+    let expresion;
+    try {
+      expresion = new RegExp(patron.value, banderas.value.replace(/g/g, ""));
+      error.hidden = true;
+    } catch (e) {
+      error.hidden = false;
+      error.textContent = "El patrón tiene un error: " + e.message;
+      $(".pruebas", caja).innerHTML = "";
+      return;
+    }
+    $(".pruebas", caja).innerHTML = textos.value.split("\n").filter((t) => t !== "").map((texto) => {
+      const encaje = texto.match(expresion);
+      let marcado = escapar(texto);
+      if (encaje && encaje[0] !== "") {
+        const i = encaje.index;
+        marcado = escapar(texto.slice(0, i)) + "<mark>" + escapar(encaje[0]) + "</mark>" + escapar(texto.slice(i + encaje[0].length));
+      }
+      const nota = encaje && encaje[0] !== texto ? '<span class="nota">solo encaja un trozo</span>' : "";
+      return `<li class="${encaje ? "cumple" : "no-cumple"}"><span>${encaje ? "✓" : "✗"}</span><span>${marcado}</span>${nota}</li>`;
+    }).join("");
+  }
+
+  function usar(i) {
+    const p = PATRONES[i];
+    patron.value = p.patron;
+    banderas.value = p.banderas;
+    textos.value = p.textos.join("\n");
+    $$("button", presets).forEach((b) => b.classList.toggle("activa", Number(b.dataset.i) === i));
+    probar();
+  }
+  presets.addEventListener("click", (e) => { if (e.target.dataset.i) usar(Number(e.target.dataset.i)); });
+  for (const campo of [patron, banderas, textos]) {
+    campo.addEventListener("input", () => {
+      $$("button", presets).forEach((b) => b.classList.remove("activa"));
+      probar();
+    });
+  }
+  usar(0);
+}
+
+/* =====================================================================
+   Pestañas, tema y arranque
+   ===================================================================== */
+const bancos = {};
+function abrir(id) {
+  if (!PESTANAS[id]) id = "eventos";
+  for (const s of $$(".pestana")) s.hidden = s.dataset.pestana !== id;
+  for (const b of $$("nav [data-ir]")) b.setAttribute("aria-selected", String(b.dataset.ir === id));
+  if (!bancos[id]) {
+    const contenedor = $(`[data-banco="${id}"]`);
+    bancos[id] = crearBanco(contenedor, { id, ...PESTANAS[id] });
+  }
+  sesionActiva = bancos[id].sesion;
+  history.replaceState(null, "", "#" + id);
+}
+for (const b of $$("nav [data-ir]")) b.addEventListener("click", () => { abrir(b.dataset.ir); scrollTo(0, 0); });
+
+{
+  const boton = $("#tema");
+  const pintarBoton = () => {
+    const oscuro = document.documentElement.dataset.tema === "oscuro";
+    boton.textContent = oscuro ? "☀️" : "🌙";
+    boton.title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+  };
+  boton.addEventListener("click", () => {
+    const oscuro = document.documentElement.dataset.tema !== "oscuro";
+    document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+    const scheme = oscuro ? "slate" : "default";
+    try { localStorage.setItem(CLAVE_TEMA, JSON.stringify({ index: oscuro ? 1 : 0, color: { media: "", scheme, primary: "custom", accent: "custom" } })); } catch {}
+    pintarBoton();
+  });
+  pintarBoton();
+}
+
+prepararProbador();
+abrir(location.hash.slice(1));
+</script>
+</body>
+</html>

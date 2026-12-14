@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UD8 · useState por dentro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;600&display=swap">
+<script>
+  // Mismo tema que los apuntes: Material guarda la elección en «<raíz de la web>.__palette»
+  const CLAVE_TEMA = new URL("../", location.href).pathname + ".__palette";
+  function temaGuardado() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_TEMA))?.color?.scheme; } catch { return null; }
+  }
+  const esquema = temaGuardado() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "slate" : "default");
+  document.documentElement.dataset.tema = esquema === "slate" ? "oscuro" : "claro";
+</script>
+<style>
+  :root {
+    --asig: #ea4335; --asig-osc: #c5221f;
+    --franja: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%);
+    --rojo: #ea4335; --azul: #1a73e8; --verde: #188038; --ambar: #f9ab00; --morado: #8430ce;
+    --rojo-t: #a50e0e; --azul-t: #1a73e8; --verde-t: #188038; --morado-t: #8430ce; --ambar-t: #7a5200;
+    --texto: #202124; --suave: #5f6368; --borde: #dadce0; --fondo: #fff; --superficie: #fff; --gris: #f1f3f4;
+    --azul-claro: #e8f0fe; --verde-claro: #e6f4ea; --rojo-claro: #fce8e6; --ambar-claro: #fef7e0; --morado-claro: #f3e8fd;
+    --sombra: rgb(0 0 0 / .18);
+    --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  :root[data-tema="oscuro"] {
+    --rojo-t: #f28b82; --azul-t: #8ab4f8; --verde-t: #81c995; --morado-t: #d7aefb; --ambar-t: #fdd663;
+    --texto: #e3e5ea; --suave: #a0a6b4; --borde: #3d4252; --fondo: #1e2129; --superficie: #262a35; --gris: #2e3240;
+    --azul-claro: rgb(138 180 248 / .16); --verde-claro: rgb(129 201 149 / .16); --rojo-claro: rgb(242 139 130 / .16);
+    --ambar-claro: rgb(253 214 99 / .14); --morado-claro: rgb(215 174 251 / .16);
+    --sombra: rgb(0 0 0 / .5);
+    color-scheme: dark;
+  }
+  /* El contenido va en rem: a 1280 px de ancho sale a unos 16 px y a 1920 px, a unos 20 (proyector) */
+  html { font-size: clamp(15px, calc(0.6vw + 8px), 22px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.45 Roboto, system-ui, "Segoe UI", sans-serif; transition: background .2s, color .2s; color: var(--texto); background: var(--fondo); }
+  button, input, select, textarea { font: inherit; }
+  a { color: var(--azul-t); }
+  code { font-family: var(--mono); font-size: .92em; }
+
+  /* ---------- Cabecera (igual que los laboratorios) ---------- */
+  header { background: var(--asig); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .15); border-bottom: 4px solid transparent; border-image: var(--franja) 1; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; position: sticky; top: 0; z-index: 15; }
+  header h1 { font-size: 1.2rem; font-weight: 500; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav button { font: inherit; font-size: .95rem; border: 0; border-radius: 1rem; padding: .25rem .75rem; background: rgb(255 255 255 / .2); color: #fff; cursor: pointer; }
+  nav button:hover { background: rgb(255 255 255 / .3); }
+  nav button[aria-current="true"] { background: var(--superficie); color: var(--rojo-t); font-weight: 700; }
+  header .volver, header .tema { color: #fff; text-decoration: none; font-size: .95rem; display: inline-flex; align-items: center; gap: 4px; border-radius: 1rem; padding: .25rem .65rem; }
+  header .volver:hover, header .tema:hover { background: rgb(255 255 255 / .2); }
+  header .tema { border: 0; background: none; cursor: pointer; font-size: 1.25rem; padding: 2px 8px; margin-left: auto; }
+
+  main { padding: .5rem 1.2rem 0; }
+  .mando { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .mando h2 { font-size: 1.35rem; font-weight: 500; margin: 0 .6rem 0 .2rem; flex: 1 1 auto; }
+  .mando h2 small { color: var(--suave); font-weight: 400; font-size: .8em; margin-right: .3rem; }
+  .teclas { font-size: .8rem; color: var(--suave); }
+  .boton { border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 6px; padding: .25rem .8rem; cursor: pointer; }
+  .boton:hover { background: var(--gris); }
+  .boton.primario { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 500; }
+  .boton.primario:hover { background: #1765cc; }
+  .boton:disabled { opacity: .45; cursor: default; }
+  select.boton { padding: .2rem .4rem; }
+  .vel { font-size: .85rem; color: var(--suave); display: inline-flex; align-items: center; gap: .3rem; }
+  #explica { min-height: 2.9em; background: var(--gris); border-left: 6px solid var(--asig); padding: .4rem .8rem; border-radius: 4px; margin: .4rem 0 .5rem; font-size: 1.05rem; }
+
+  /* ---------- Escena ---------- */
+  .escena { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: .9rem; align-items: start; }
+  .fila-der { display: grid; gap: .8rem; margin-bottom: .8rem; }
+  .fila-der.arriba { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+  .fila-der.abajo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); margin-bottom: 0; }
+  .caja { border: 1px solid var(--borde); border-top: 3px solid var(--c, var(--borde)); border-radius: 8px; padding: .45rem .7rem .6rem; background: var(--superficie); min-height: 7rem; transition: box-shadow .3s; }
+  .titulo { margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--suave); display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+  .titulo .chip { text-transform: none; letter-spacing: 0; }
+  .vacio { color: var(--suave); font-style: italic; font-size: .9rem; padding: .3rem 0; margin: 0; }
+  .chip[hidden] { display: none; }
+  .chip { display: inline-block; font: 600 .78rem var(--mono); padding: 1px .55rem; border-radius: 10px; color: #fff; background: var(--azul); white-space: nowrap; }
+  .chip.morado { background: var(--morado); }
+
+  /* Código */
+  pre { background: #202124; color: #e8eaed; padding: .45rem 0; border-radius: 6px; margin: 0; font: .86rem/1.48 var(--mono); counter-reset: linea; }
+  :root[data-tema="oscuro"] pre, :root[data-tema="oscuro"] .consola { background: #14161c; border: 1px solid var(--borde); }
+  .l { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: start; padding-right: .5rem; border-left: 4px solid transparent; white-space: pre-wrap; word-break: break-word; transition: background .25s; }
+  .l::before { counter-increment: linea; content: counter(linea); text-align: right; padding-right: .7em; color: #80868b; }
+  .l.activa { background: #5c4a12; border-left-color: var(--ambar); }
+  .l.hecha { background: #2d3a2f; border-left-color: #81c995; }
+  .l.nueva .txt { background: rgb(197 138 249 / .25); border-radius: 3px; }
+  .l .nota-l { font: 500 .68rem Roboto, system-ui, sans-serif; color: #3c2a00; background: #fdd663; border-radius: 8px; padding: 1px .45rem; margin: .15rem 0 0 .4rem; white-space: nowrap; }
+  .l .nota-l.mal { background: #f6aea9; color: #5c0b07; }
+  .l .nota-l.bien { background: #a8dab5; color: #0d3b1c; }
+  .kw { color: #c58af9; } .str { color: #81c995; } .tag { color: #8ab4f8; }
+  .bloque-codigo + .bloque-codigo { margin-top: .6rem; }
+  .bloque-codigo[hidden] { display: none; }
+  /* Con dos ficheros (paso 7), el código un poco más pequeño para que quepa en 720 px de alto */
+  .escena.dos pre { font-size: .8rem; }
+  .bloque-codigo .titulo { margin-bottom: .2rem; }
+  .antes { font: .9em var(--mono); color: var(--rojo-t); margin-right: .3rem; }
+  .antes::after { content: "→"; margin-left: .3rem; color: var(--suave); }
+
+  /* Fuera del componente, y dentro la memoria de React */
+  #fuera { border: 1px dashed var(--suave); background: var(--gris); }
+  #fuera > p { margin: 0 0 .4rem; font-size: .8rem; color: var(--suave); }
+  .icono-fila { display: flex; justify-content: space-between; gap: .5rem; font: .85rem var(--mono); padding: .15rem .45rem; border-radius: 6px; background: var(--superficie); margin-bottom: .4rem; border: 1px solid var(--borde); }
+  .icono-fila[hidden] { display: none; }
+  #react { --c: var(--morado); min-height: 0; }
+  #react.nueva { box-shadow: 0 0 0 4px color-mix(in srgb, var(--morado) 30%, transparent); }
+  .hueco { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .6rem; align-items: center; font: .9rem var(--mono); padding: .15rem .45rem; border-radius: 6px; background: var(--morado-claro); border: 1px solid color-mix(in srgb, var(--morado) 45%, transparent); }
+  .hueco .nom { font-weight: 600; }
+  .hueco .num { grid-column: 1 / -1; font: .7rem Roboto, system-ui, sans-serif; color: var(--suave); }
+  .hueco .val { word-break: break-word; }
+  .var .tipo { font: .72rem Roboto, system-ui, sans-serif; color: var(--suave); text-align: right; }
+  .ref { font: 600 .7rem Roboto, system-ui, sans-serif; border-radius: 8px; padding: 0 .4rem; background: var(--morado); color: #fff; margin-left: .3rem; white-space: nowrap; }
+  .ref.b { background: var(--verde); }
+  .cola { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .78rem; color: var(--suave); margin-top: .35rem; min-height: 1.5rem; }
+  .pedido { font: 600 .76rem var(--mono); padding: 0 .45rem; border-radius: 10px; background: var(--ambar-claro); border: 1px solid var(--ambar); color: var(--texto); white-space: nowrap; transition: opacity .3s; }
+  .pedido.hecho { opacity: .35; text-decoration: line-through; }
+  .proceso { font: .85rem var(--mono); margin-top: .3rem; color: var(--morado-t); }
+  .proceso b { color: var(--texto); }
+  .compara { font: .8rem var(--mono); border-radius: 6px; padding: .15rem .45rem; margin-top: .3rem; }
+  .compara span { display: block; font: .75rem Roboto, system-ui, sans-serif; }
+  .compara.igual { background: var(--rojo-claro); color: var(--rojo-t); }
+  .compara.distinto { background: var(--verde-claro); color: var(--verde-t); }
+  .r-nota { font-size: .8rem; color: var(--suave); margin: .35rem 0 0; }
+
+  /* Memoria de la llamada */
+  #memoria { --c: var(--azul); }
+  #memoria.nueva { box-shadow: 0 0 0 4px color-mix(in srgb, var(--azul) 28%, transparent); }
+  .var { display: grid; grid-template-columns: 7.3em minmax(0, 1fr) auto; gap: .4rem; align-items: center; font: .86rem var(--mono); padding: .1rem .45rem; border-radius: 6px; margin-top: .2rem; background: var(--ambar-claro); }
+  .var.fn { background: var(--gris); }
+  .var .nom { font-weight: 600; }
+  .var .val { word-break: break-word; }
+  .var.cero { background: var(--rojo-claro); box-shadow: inset 0 0 0 2px var(--rojo); }
+  .var.cero .tipo, .var.foto .tipo { color: var(--rojo-t); font-weight: 700; }
+  .var.foto { box-shadow: inset 0 0 0 2px var(--ambar); }
+  .se-borra { animation: borrar .9s ease-in forwards; }
+  @keyframes borrar { to { opacity: 0; transform: translateY(4px); } }
+
+  /* El objeto que devuelve */
+  #objeto { --c: var(--morado); }
+  .obj { border: 1px solid color-mix(in srgb, var(--morado) 45%, transparent); border-radius: 6px; padding: .3rem .5rem .45rem; font: .8rem/1.3 var(--mono); background: var(--morado-claro); }
+  .lo { padding: 1px .3rem; border-radius: 4px; }
+  .lo.suave { color: var(--suave); }
+  .hijo { display: flex; flex-wrap: wrap; gap: .15rem .45rem; align-items: baseline; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--morado) 30%, transparent); border-radius: 6px; padding: .15rem .4rem; margin: .2rem 0 0 .8rem; }
+  .tipo-obj { color: var(--morado-t); font-weight: 600; }
+  .cambiado { background: var(--ambar-claro); box-shadow: inset 0 0 0 1px var(--ambar); }
+  .dif { font: 500 .68rem Roboto, system-ui, sans-serif; border-radius: 8px; padding: 0 .4rem; margin-left: auto; white-space: nowrap; }
+  .dif.igual { background: var(--gris); color: var(--suave); }
+  .dif.cambia { background: var(--ambar); color: #3c2a00; }
+
+  /* La página (DOM real): se ve siempre en claro, como una página */
+  #dom { --c: var(--verde); }
+  .navegador { border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; }
+  .barra-nav { background: var(--gris); font: .72rem var(--mono); color: var(--suave); padding: .15rem .5rem; display: flex; gap: .3rem; align-items: center; border-bottom: 1px solid var(--borde); }
+  .barra-nav i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--borde); display: inline-block; }
+  .lienzo { padding: .6rem; min-height: 6.2rem; background: #fff; color: #202124; }
+  .lienzo .vacio { color: #5f6368; }
+  .lienzo button { position: relative; border: 0; border-radius: 6px; padding: .2rem .8rem; background: var(--rojo); color: #fff; font-weight: 700; }
+  .p-sel { display: flex; align-items: center; gap: 2rem; margin-top: .9rem; }
+  .p-sel output { position: relative; font: 600 1.5rem var(--mono); min-width: 2.6rem; text-align: center; border: 1px solid #dadce0; border-radius: 8px; padding: 0 .6rem; background: #fff8e7; }
+  .p-fav { display: flex; align-items: center; gap: .7rem; margin-top: .9rem; }
+  .p-fav p, .p-app p { position: relative; margin: 0; font-weight: 500; width: max-content; }
+  .p-app { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem .5rem; margin-top: .9rem; }
+  .p-app article { position: relative; border: 1px solid #dadce0; border-radius: 8px; padding: .2rem .3rem .2rem .55rem; background: #fff8e7; display: flex; justify-content: space-between; align-items: center; gap: .3rem; }
+  .p-app h3 { margin: 0; font-size: 1rem; font-weight: 500; }
+  .p-app article button { background: #fff; border: 1px solid #dadce0; color: #e37400; font-size: 1.15rem; line-height: 1.2; padding: 0 .4rem; }
+  .marca { position: absolute; left: 50%; top: -.85rem; transform: translateX(-50%); font: 500 .66rem Roboto, system-ui, sans-serif; white-space: nowrap; border-radius: 8px; padding: 0 .35rem; z-index: 1; }
+  .marca.cambia { background: var(--ambar); color: #3c2a00; }
+  .marca.igual { background: #c4eed0; color: #0d652d; }
+  .destello { animation: destello 1.6s; }
+  @keyframes destello { 0%, 45% { outline: 3px solid var(--ambar); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
+  /* El clic en el botón de la página: un anillo que se abre y el botón que se hunde un poco */
+  .clic { animation: clic .6s ease-out; }
+  @keyframes clic { 0% { box-shadow: 0 0 0 0 rgb(26 115 232 / .7); transform: scale(.95); } 30% { transform: none; } 100% { box-shadow: 0 0 0 10px rgb(26 115 232 / 0); } }
+  .resumen-dom { font-size: .85rem; margin: .4rem 0 0; }
+  .resumen-dom.ojo { background: var(--rojo-claro); color: var(--rojo-t); border-radius: 6px; padding: .3rem .5rem; }
+  .consola { margin-top: .4rem; background: #202124; color: #e8eaed; border-radius: 6px; padding: .2rem .6rem; font: .86rem var(--mono); }
+  .consola[hidden] { display: none; }
+  .consola div::before { content: "› "; color: #9aa0a6; }
+  .consola .nuevo { color: #fdd663; }
+
+  .aparece { animation: aparece .35s ease-out; }
+  @keyframes aparece { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .oculto { visibility: hidden; }
+
+  /* Ficha que vuela de un sitio a otro */
+  .ficha-vuela { position: fixed; z-index: 30; pointer-events: none; font: 600 .9rem var(--mono); padding: .25rem .6rem; border-radius: 6px; background: var(--azul); color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / .3); white-space: nowrap; }
+  .ficha-vuela.react { background: var(--morado); }
+  .ficha-vuela.aviso { background: var(--ambar); color: #3c2a00; }
+
+  /* Explicación para el alumnado (tecla E) */
+  .guia > summary { cursor: pointer; padding: .25rem .8rem; font-weight: 700; color: var(--azul-t); background: var(--azul-claro); border: 1px solid color-mix(in srgb, var(--azul) 45%, transparent); border-radius: 6px; list-style: none; }
+  .guia > summary::-webkit-details-marker { display: none; }
+  .guia > summary small { font-weight: 400; color: var(--suave); }
+  .guia[open] > summary { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .guia[open] > summary small { color: #fff; }
+  .guia-cuerpo { position: fixed; z-index: 20; left: 1.2rem; right: 1.2rem; top: calc(var(--alto-cab, 50px) + 3.2rem); max-height: calc(100vh - var(--alto-cab, 50px) - 4.2rem); overflow: auto; background: var(--superficie); border: 1px solid var(--borde); border-top: 3px solid var(--azul); border-radius: 8px; box-shadow: 0 12px 40px var(--sombra); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .3rem 1.6rem; padding: .3rem 1.1rem .8rem; font-size: 1rem; }
+  @media (max-width: 860px) { .guia-cuerpo, .escena, .fila-der.arriba, .fila-der.abajo { grid-template-columns: 1fr; } }
+  .guia h4 { margin: .7rem 0 .2rem; font-size: 1rem; }
+  .guia p { margin: .2rem 0 .5rem; }
+  .guia ul, .guia ol { margin: .2rem 0 .5rem; padding-left: 1.3rem; }
+  .guia li { margin-bottom: .3rem; }
+  .respuesta > summary { cursor: pointer; color: var(--azul-t); font-size: .9rem; }
+  .respuesta[open] { background: var(--verde-claro); border-radius: 6px; padding: 2px 10px 4px; }
+  .respuesta[open] > summary { color: var(--verde-t); }
+  .llevas { grid-column: 1 / -1; background: var(--ambar-claro); border-left: 6px solid var(--ambar); border-radius: 4px; padding: .45rem .7rem; }
+  .llevas .apuntes { display: block; margin-top: .2rem; color: var(--suave); font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="volver" id="volver" href="../unidades/ud08/" title="Volver a los apuntes de la UD8">← Apuntes</a>
+  <h1>UD8 · useState por dentro</h1>
+  <nav aria-label="Pasos">
+    <button type="button" data-ir="0">0 · El let</button>
+    <button type="button" data-ir="1">1 · useState</button>
+    <button type="button" data-ir="2">2 · Clic</button>
+    <button type="button" data-ir="3">3 · Llamada 2</button>
+    <button type="button" data-ir="4">4 · Foto</button>
+    <button type="button" data-ir="5">5 · Actualizador</button>
+    <button type="button" data-ir="6">6 · No mutar</button>
+    <button type="button" data-ir="7">7 · Levantar</button>
+  </nav>
+  <button class="tema" id="tema" type="button"></button>
+</header>
+
+<main>
+  <div class="mando">
+    <h2 id="titulo"></h2>
+    <span class="teclas">← → o espacio</span>
+    <details class="guia">
+      <summary>📖 Qué estás viendo <small>(E)</small></summary>
+      <div class="guia-cuerpo">
+        <div>
+          <h4>💡 La idea</h4>
+          <p>Las variables de un componente no recuerdan nada: cada vez que React llama a la función, empiezan de cero (UD7). <code>useState</code> guarda el dato en <b>la memoria de React</b>, que vive <b>fuera de la llamada</b> y sobrevive de una llamada a la siguiente.</p>
+          <p>En cada llamada, <code>useState</code> te da una <b>copia</b> del valor (una foto, que no cambia durante esa llamada) y una función <code>set</code>. El <code>set</code> no cambia tu variable: <b>apunta</b> el valor nuevo en React y le pide otra llamada. En esa llamada nueva llega la foto nueva.</p>
+          <h4>🎨 Qué significa cada dibujo</h4>
+          <ul>
+            <li><b>Línea amarilla</b> del código: la que se está ejecutando. <b>Verde</b>: ya ejecutada. <b>Morado</b>: lo que ha cambiado respecto al paso anterior.</li>
+            <li><b>🧠 La memoria de React</b>: un hueco por cada <code>useState</code>, en orden. Debajo, la <b>cola</b> de cambios que han pedido los <code>set</code>.</li>
+            <li><b>Memoria de esta llamada</b>: las variables de una llamada. Amarillo, el valor del estado (la foto); gris, las funciones.</li>
+            <li><b>Lo que devuelve</b> y <b>la página</b>: como en la UD7. <i>≠ cambia</i> es lo que React toca en la página.</li>
+            <li><b>La consola</b>: salidas reales, comprobadas con React 19.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>🧪 Piensa la respuesta antes de abrirla</h4>
+          <ol>
+            <li><p>Antes del paso 2: si justo después de <code>setCantidad(cantidad + 1)</code> escribes <code>console.log(cantidad)</code>, ¿qué sale?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>0. <code>setCantidad</code> no cambia la variable de esta llamada: apunta el 1 en React. La variable vale 1 en la llamada siguiente.</p></details></li>
+            <li><p>Antes del paso 5: si <code>cantidad</code> vale 5 y el botón hace tres veces <code>setCantidad(cantidad + 1)</code>, ¿cuánto vale después? ¿Y con <code>(c) =&gt; c + 1</code>?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>Con el primero, 6: son tres veces «pon 6». Con el actualizador, 8: React encadena 5 → 6 → 7 → 8.</p></details></li>
+            <li><p>Antes del paso 7: si cada tarjeta tuviera su propio <code>useState(false)</code> para la estrella, ¿podría el resumen contar los favoritos?</p><details class="respuesta"><summary>Ver la respuesta</summary><p>No. Ese estado estaría dentro de cada tarjeta y el resumen no puede leerlo. Si dos componentes necesitan el dato, el estado sube a su padre común.</p></details></li>
+          </ol>
+        </div>
+        <div class="llevas"><b>🎒 Lo que te tienes que llevar.</b> El estado vive en React, fuera de tu función. Cada llamada recibe una foto del valor; <code>set</code> apunta el cambio y pide otra llamada. Si el valor nuevo depende del anterior, usa el actualizador. Con arrays y objetos, da uno <b>nuevo</b>: nunca cambies el que hay. Si dos componentes necesitan el mismo dato, el estado sube al padre y los avisos suben por funciones <code>onAlgo</code>.
+          <span class="apuntes">📚 Apuntes de la UD8: apartados 3 (useState), 4 (el render, la foto y el actualizador), 5 (inmutabilidad) y 7 (levantar el estado).</span></div>
+      </div>
+    </details>
+    <label class="vel">Animaciones <select class="boton" id="vel"><option value="1.7">lentas</option><option value="1" selected>normales</option><option value="0.5">rápidas</option></select></label>
+    <button class="boton" type="button" id="b-inicio" title="Volver al principio (Inicio)">⏮</button>
+    <button class="boton" type="button" id="b-atras">◀ Atrás</button>
+    <button class="boton primario" type="button" id="b-siguiente">Siguiente ▶</button>
+  </div>
+  <p id="explica"></p>
+
+  <div class="escena">
+    <div>
+      <div class="bloque-codigo">
+        <h3 class="titulo" id="titulo-a"></h3>
+        <pre id="codigo-a"></pre>
+      </div>
+      <div class="bloque-codigo" id="bloque-b" hidden>
+        <h3 class="titulo" id="titulo-b"></h3>
+        <pre id="codigo-b"></pre>
+      </div>
+    </div>
+
+    <div>
+      <div class="fila-der arriba">
+        <div class="caja" id="fuera">
+          <h3 class="titulo">Fuera del componente</h3>
+          <p>Lo que hay aquí no se borra al terminar una llamada.</p>
+          <div class="icono-fila" id="grupos" hidden><span>GRUPOS:</span><span>[Levante, Brisa]</span></div>
+          <div class="caja" id="react">
+            <h3 class="titulo">🧠 La memoria de React (estado) <span class="chip morado" id="r-comp" hidden></span></h3>
+            <div id="r-cuerpo"></div>
+          </div>
+        </div>
+        <div class="caja" id="memoria">
+          <h3 class="titulo">Memoria de esta llamada <span class="chip" id="m-num" hidden></span></h3>
+          <div id="m-cuerpo"></div>
+        </div>
+      </div>
+      <div class="fila-der abajo">
+        <div class="caja" id="objeto">
+          <h3 class="titulo">Lo que devuelve: un objeto</h3>
+          <div id="o-cuerpo"></div>
+        </div>
+        <div class="caja" id="dom">
+          <h3 class="titulo">La página (DOM real)</h3>
+          <div class="navegador">
+            <div class="barra-nav"><i></i><i></i><i></i> localhost:5173</div>
+            <div class="lienzo" id="lienzo"></div>
+          </div>
+          <p class="resumen-dom" id="d-resumen"></p>
+          <div class="consola" id="consola" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+
+// ---------- El código que se enseña ----------
+const SELECTOR = [
+  'import { useState } from "react";',
+  "",
+  "function SelectorEntradas() {",
+  "  const [cantidad, setCantidad] = useState(0);",
+  '  console.log("render, cantidad =", cantidad);',
+  "  function sumar() {",
+  "    setCantidad(cantidad + 1);",
+  '    console.log("tras set:", cantidad);',
+  "  }",
+  "  return (",
+  "    <>",
+  "      <output>{cantidad}</output>",
+  "      <button onClick={sumar}>+</button>",
+  "    </>",
+  "  );",
+  "}",
+];
+// La misma función, con tres «set» seguidos (líneas 7, 8 y 9)
+const conTresSet = (set) => [...SELECTOR.slice(0, 6), set, set, set, ...SELECTOR.slice(7)];
+
+const FAVORITOS = (marcar) => [
+  'import { useState } from "react";',
+  "",
+  "function Favoritos() {",
+  "  const [favoritos, setFavoritos] = useState([1]);",
+  '  console.log("render, favoritos:", favoritos.length);',
+  "  function marcar(id) {",
+  ...marcar,
+  "  }",
+  "  return (",
+  "    <>",
+  "      <p>Favoritos: {favoritos.length}</p>",
+  "      <button onClick={() => marcar(2)}>★ Brisa</button>",
+  "    </>",
+  "  );",
+  "}",
+];
+
+const CODIGO = {
+  let: { titulo: "SelectorEntradas.jsx · con un let (UD7)", notas: { 2: "en CADA llamada vale 0" }, nuevas: [], lineas: [
+    "function SelectorEntradas() {",
+    "  let cantidad = 0;",
+    "  function sumar() {",
+    "    cantidad++;",
+    "    console.log(cantidad);",
+    "  }",
+    "  return (",
+    "    <>",
+    "      <output>{cantidad}</output>",
+    "      <button onClick={sumar}>+</button>",
+    "    </>",
+    "  );",
+    "}",
+  ] },
+  estado: { titulo: "SelectorEntradas.jsx · con useState", notas: { 4: "el 0 solo cuenta la 1.ª vez" }, nuevas: [1, 4, 7], lineas: SELECTOR },
+  // El mismo código, sin marcar lo nuevo (pasos 2 y 3)
+  igual: { titulo: "SelectorEntradas.jsx · con useState", notas: { 4: "el 0 solo cuenta la 1.ª vez" }, nuevas: [], lineas: SELECTOR },
+  foto: { titulo: "SelectorEntradas.jsx · tres set seguidos", notas: { 4: "el 0 solo cuenta la 1.ª vez" }, nuevas: [7, 8, 9],
+    lineas: conTresSet("    setCantidad(cantidad + 1);") },
+  actualizador: { titulo: "SelectorEntradas.jsx · con el actualizador", notas: { 7: "función: la llama React" }, nuevas: [7, 8, 9],
+    lineas: conTresSet("    setCantidad((c) => c + 1);") },
+  push: { titulo: "Favoritos.jsx · ❌ cambiando el array", notas: { 7: "cambia el array A", 8: "le da el mismo A" }, mal: true, nuevas: [7, 8],
+    lineas: FAVORITOS(["    favoritos.push(id);", "    setFavoritos(favoritos);"]) },
+  copia: { titulo: "Favoritos.jsx · ✅ con un array nuevo", notas: { 7: "array B, nuevo" }, bien: true, nuevas: [7],
+    lineas: FAVORITOS(["    setFavoritos([...favoritos, id]);"]) },
+  app: { titulo: "App.jsx · el estado, arriba (GRUPOS está fuera)", notas: {}, nuevas: [2], lineas: [
+    "function App() {",
+    "  const [favoritos, setFavoritos] = useState([1]);",
+    "  function alternar(id) {",
+    "    setFavoritos((fs) => fs.includes(id)",
+    "      ? fs.filter((f) => f !== id) : [...fs, id]);",
+    "  }",
+    "  return (",
+    "    <>",
+    "      {GRUPOS.map((g) => (",
+    "        <TarjetaGrupo key={g.id} {...g} onAlternar={alternar}",
+    "          favorito={favoritos.includes(g.id)} />",
+    "      ))}",
+    "      <Resumen total={favoritos.length} />",
+    "    </>",
+    "  );",
+    "}",
+  ] },
+  tarjeta: { titulo: "TarjetaGrupo.jsx y Resumen.jsx · los hijos", notas: { 4: "avisa hacia arriba" }, nuevas: [4], lineas: [
+    "function TarjetaGrupo({ id, nombre, favorito, onAlternar }) {",
+    "  return (",
+    "    <article><h3>{nombre}</h3>",
+    "      <button onClick={() => onAlternar(id)}>",
+    '        {favorito ? "★" : "☆"}</button>',
+    "    </article>",
+    "  );",
+    "}",
+    "const Resumen = ({ total }) => <p>Favoritos: {total}</p>;",
+  ] },
+};
+
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const TOKEN = /("[^"]*"|`[^`]*`)|\b(import|from|const|let|function|return)\b|(<\/?[A-Za-z]\w*|<\/?>|(?<!=)\/?>)/g;
+function colorear(texto) {
+  let html = "";
+  let desde = 0;
+  for (const m of texto.matchAll(TOKEN)) {
+    html += esc(texto.slice(desde, m.index));
+    const clase = m[1] ? "str" : m[2] ? "kw" : "tag";
+    html += `<span class="${clase}">${esc(m[0])}</span>`;
+    desde = m.index + m[0].length;
+  }
+  return html + esc(texto.slice(desde));
+}
+
+// Pinta un bloque de código: «a» arriba, «b» debajo (solo en el paso 7)
+function pintarCodigo(bloque, v, activas = [], hechas = []) {
+  const c = CODIGO[v];
+  $(`#titulo-${bloque}`).textContent = c.titulo;
+  $(`#codigo-${bloque}`).innerHTML = c.lineas.map((texto, i) => {
+    const n = i + 1;
+    const clases = ["l"];
+    if (activas.includes(n)) clases.push("activa");
+    else if (hechas.includes(n)) clases.push("hecha");
+    if (c.nuevas.includes(n)) clases.push("nueva");
+    const tono = c.mal ? " mal" : c.bien ? " bien" : "";
+    const nota = c.notas[n] ? `<span class="nota-l${tono}">${c.notas[n]}</span>` : "";
+    return `<span class="${clases.join(" ")}" data-n="${n}"><span class="txt">${colorear(texto) || " "}</span>${nota}</span>`;
+  }).join("");
+}
+const linea = (n, bloque = "a") => $(`#codigo-${bloque} [data-n="${n}"]`);
+
+// ---------- La memoria de React ----------
+// r = { comp, nombre, valor, antes, ref, nuevo, cola, hechos, proceso, compara: [[clase, comparación, qué pasa]], nota }
+function pintarReact(r) {
+  const chip = $("#r-comp");
+  const cuerpo = $("#r-cuerpo");
+  chip.hidden = !r;
+  if (!r) {
+    cuerpo.innerHTML = '<p class="vacio">Vacía: este componente no usa <code>useState</code>, así que React no guarda nada suyo.</p>';
+    return;
+  }
+  chip.textContent = r.comp;
+  const antes = r.antes ? `<span class="antes">${esc(r.antes)}</span>` : "";
+  const ref = (letra) => (letra ? `<span class="ref${letra === "B" ? " b" : ""}">array ${letra}</span>` : "");
+  const cola = (r.cola || []).map((p, i) => `<span class="pedido${i < (r.hechos || 0) ? " hecho" : ""}">${esc(p)}</span>`).join("");
+  cuerpo.innerHTML = `
+    <div class="hueco" id="r-hueco"><span class="num">hueco 1 · ${r.nuevo ? "recién creado" : "sigue aquí entre llamadas"}</span>` +
+    `<span class="nom">${r.nombre}</span><span class="val">${antes}${esc(r.valor)}${ref(r.ref)}</span></div>
+    <div class="cola" id="r-cola">cola: ${cola || "vacía"}</div>` +
+    (r.proceso ? `<div class="proceso">${r.proceso}</div>` : "") +
+    (r.compara || []).map(([clase, comparacion, pasa]) => `<div class="compara ${clase}">${comparacion}<span>${pasa}</span></div>`).join("") +
+    (r.nota ? `<p class="r-nota">${r.nota}</p>` : "");
+}
+
+// ---------- Memoria de la llamada ----------
+// m = { vacia } o { num, vars: [{ nom, val, tipo, clase }] }
+function pintarMemoria(m) {
+  const num = $("#m-num");
+  const cuerpo = $("#m-cuerpo");
+  $("#memoria").classList.remove("nueva");
+  num.hidden = !m.num;
+  if (m.vacia) {
+    cuerpo.innerHTML = `<p class="vacio">${m.vacia}</p>`;
+    return;
+  }
+  num.textContent = `llamada nº ${m.num}`;
+  cuerpo.innerHTML = "";
+  for (const v of m.vars) agregarVar(v, false);
+}
+
+function agregarVar(v, animar = true) {
+  const fila = document.createElement("div");
+  fila.className = "var" + (v.clase ? " " + v.clase : "") + (animar ? " aparece" : "");
+  fila.dataset.nom = v.nom;
+  fila.innerHTML = `<span class="nom">${v.nom}</span><span class="val">${v.val}</span><span class="tipo">${v.tipo}</span>`;
+  $("#m-cuerpo").append(fila);
+  return fila;
+}
+
+// Las variables de cada componente
+const vCantidad = (n, tipo = "foto de esta llamada", clase = "") => ({ nom: "cantidad", val: String(n), tipo, clase });
+const vSet = (nom) => ({ nom, val: "ƒ", tipo: "la da React", clase: "fn" });
+const vFuncion = (nom) => ({ nom, val: "ƒ", tipo: "función nueva", clase: "fn" });
+const varsSelector = (n, tipo, clase) => [vCantidad(n, tipo, clase), vSet("setCantidad"), vFuncion("sumar")];
+const varsFavoritos = (valor, letra) => [
+  { nom: "favoritos", val: `${valor} <span class="ref${letra === "B" ? " b" : ""}">array ${letra}</span>`, tipo: "foto" },
+  vSet("setFavoritos"), vFuncion("marcar"),
+];
+const varsApp = (valor) => [{ nom: "favoritos", val: valor, tipo: "foto" }, vSet("setFavoritos"), vFuncion("alternar")];
+
+// ---------- El objeto que devuelve el JSX ----------
+// o = { tipo: "selector" | "favoritos" | "app", ..., antes: {…} si se compara con el anterior }
+function pintarObjeto(o) {
+  const cuerpo = $("#o-cuerpo");
+  if (!o) {
+    cuerpo.innerHTML = '<p class="vacio">Todavía no ha devuelto nada.</p>';
+    return;
+  }
+  const comparar = !!o.antes;
+  const marca = (cambia) => (comparar ? `<span class="dif ${cambia ? "cambia" : "igual"}">${cambia ? "≠ cambia" : "= igual"}</span>` : "");
+  const viejo = (v) => `<span class="antes">${esc(String(v))}</span>`;
+  const hijo = (cambia, partes) => `<div class="hijo${cambia ? " cambiado" : ""}">${partes}${marca(cambia)}</div>`;
+  let hijos = "";
+  if (o.tipo === "selector") {
+    const cambia = comparar && o.antes.valor !== o.valor;
+    hijos = hijo(cambia, `<span class="tipo-obj">type: "output"</span><span>children: ${cambia ? viejo(o.antes.valor) : ""}${o.valor}</span>`) +
+      hijo(false, '<span class="tipo-obj">type: "button"</span><span>onClick: sumar</span><span>children: "+"</span>');
+  }
+  if (o.tipo === "favoritos") {
+    const cambia = comparar && o.antes.total !== o.total;
+    hijos = hijo(cambia, `<span class="tipo-obj">type: "p"</span><span>children: ["Favoritos: ", ${cambia ? viejo(o.antes.total) : ""}${o.total}]</span>`) +
+      hijo(false, '<span class="tipo-obj">type: "button"</span><span>children: "★ Brisa"</span>');
+  }
+  if (o.tipo === "app") {
+    ["Levante", "Brisa"].forEach((nombre, i) => {
+      const cambia = comparar && o.antes.favs[i] !== o.favs[i];
+      hijos += hijo(cambia, `<span class="tipo-obj">type: TarjetaGrupo</span><span>nombre: "${nombre}"</span><span>favorito: ${cambia ? viejo(o.antes.favs[i]) : ""}${o.favs[i]}</span>`);
+    });
+    const cambia = comparar && o.antes.total !== o.total;
+    hijos += hijo(cambia, `<span class="tipo-obj">type: Resumen</span><span>total: ${cambia ? viejo(o.antes.total) : ""}${o.total}</span>`);
+  }
+  cuerpo.innerHTML = `
+    <div class="obj">
+      <div class="lo"><span class="tipo-obj">type: Fragment</span> <span class="suave">(el &lt;&gt;)</span></div>
+      <div class="lo suave">children: [</div>
+      ${hijos}
+      <div class="lo suave">]</div>
+    </div>`;
+}
+
+// ---------- La página ----------
+// d = { tipo, valor | total | favs, cambios: [claves], nota, ojo }
+function pintarDom(d) {
+  const lienzo = $("#lienzo");
+  const resumen = $("#d-resumen");
+  resumen.className = "resumen-dom";
+  if (!d) {
+    lienzo.innerHTML = '<p class="vacio">&lt;div id="root"&gt; vacío: aún no hay nada pintado.</p>';
+    resumen.textContent = "";
+    return;
+  }
+  const cambios = d.cambios;
+  const marca = (k) => (cambios ? `<span class="marca ${cambios.includes(k) ? "cambia" : "igual"}">${cambios.includes(k) ? "cambiado" : "✓ sin tocar"}</span>` : "");
+  if (d.tipo === "selector") {
+    lienzo.innerHTML = `<div class="p-sel">Entradas: <output data-k="output">${d.valor}${marca("output")}</output>
+      <button type="button" data-k="button" tabindex="-1">+${marca("button")}</button></div>`;
+  }
+  if (d.tipo === "favoritos") {
+    lienzo.innerHTML = `<div class="p-fav"><p data-k="p">Favoritos: ${d.total}${marca("p")}</p>
+      <button type="button" data-k="button" tabindex="-1">★ Brisa${marca("button")}</button></div>`;
+  }
+  if (d.tipo === "app") {
+    const tarjeta = (nombre, fav, k) => `<article data-k="${k}">${marca(k)}<h3>${nombre}</h3><button type="button" tabindex="-1">${fav ? "★" : "☆"}</button></article>`;
+    lienzo.innerHTML = `<div class="p-app">${tarjeta("Levante", d.favs[0], "t1")}${tarjeta("Brisa", d.favs[1], "t2")}
+      <p data-k="resumen">Favoritos: ${d.total}${marca("resumen")}</p></div>`;
+  }
+  resumen.innerHTML = d.nota || "";
+  if (d.ojo) resumen.classList.add("ojo");
+}
+
+function pintarConsola(lineas) {
+  const consola = $("#consola");
+  consola.hidden = lineas.length === 0;
+  consola.innerHTML = lineas.map((t) => `<div>${esc(t)}</div>`).join("");
+}
+function escribirEnConsola(texto) {
+  const consola = $("#consola");
+  consola.hidden = false;
+  const fila = document.createElement("div");
+  fila.textContent = texto;
+  fila.className = "nuevo aparece";
+  consola.append(fila);
+}
+
+// ---------- Los pasos ----------
+const PASOS = [
+  { titulo: "El let que vuelve a 0 (UD7)",
+    texto: "Un <code>let</code> dentro del componente. Cada clic sube la variable (la consola cuenta 1, 2), pero el <code>&lt;output&gt;</code> sigue en 0: nadie avisa a React. Y cuando React vuelve a llamar, <code>cantidad</code> empieza otra vez en 0. Hace falta guardar el dato <b>fuera de la llamada</b>." },
+  { titulo: "useState: el dato se guarda en React",
+    texto: "Primera llamada. <code>useState(0)</code> le pide a React un hueco en <b>su</b> memoria, fuera de la llamada, y lo pone a 0. React devuelve un array de dos cosas que se desestructuran: <code>cantidad</code>, una <b>copia</b> del valor para esta llamada (una foto), y <code>setCantidad</code>, la función para cambiarlo." },
+  { titulo: "Clic: setCantidad apunta el cambio",
+    texto: "El manejador hace <code>setCantidad(cantidad + 1)</code>, es decir, <code>setCantidad(0 + 1)</code>. El 1 va a la <b>memoria de React</b>, a la cola, y React apunta que tiene que volver a llamar. La variable <code>cantidad</code> de esta llamada <b>no cambia</b>: el <code>console.log</code> de después escribe 0." },
+  { titulo: "React vuelve a llamar con el valor nuevo",
+    texto: "Llamada nº 2: su memoria se crea de nuevo, pero esta vez <code>useState(0)</code> no pone 0. El hueco ya existe: React aplica la cola y devuelve <b>1</b>. El objeto nuevo solo se diferencia en el <code>&lt;output&gt;</code>, y es lo único que React toca en la página." },
+  { titulo: "El estado es una foto",
+    texto: "Empezamos otra vez en 0 y el botón hace tres veces <code>setCantidad(cantidad + 1)</code>. Las tres leen la foto de esta llamada: tres veces <code>0 + 1</code>, o sea, «pon 1». React junta los tres en <b>una sola llamada</b> y el resultado es <b>1</b>, no 3." },
+  { titulo: "El actualizador: (c) => c + 1",
+    texto: "Ahora le pasamos una <b>función</b>: <code>setCantidad((c) =&gt; c + 1)</code>. React la apunta en la cola y, en la llamada siguiente, a cada una le da lo que dejó la anterior: 0 → 1 → 2 → 3. Si el valor nuevo depende del anterior, actualizador." },
+  { titulo: "No se cambia: se sustituye",
+    texto: "Con <code>push</code> cambias el array que guarda React (el A) y luego le pasas <b>el mismo</b>. React compara con <code>Object.is(A, A)</code>, le sale igual y <b>no vuelve a llamar</b>: la página sigue en 1. Con <code>[...favoritos, id]</code> le das un <b>array nuevo</b> (el B): sale distinto y pinta." },
+  { titulo: "Levantar el estado",
+    texto: "La tarjeta y el resumen necesitan el mismo dato, así que el estado vive en su padre, <code>App</code>. El clic en ☆ <b>sube</b> como aviso por <code>onAlternar(2)</code>, App cambia su estado, React la vuelve a llamar y las props nuevas <b>bajan</b> a los dos hijos." },
+];
+const ULTIMO = PASOS.length - 1;
+
+const NOTA_0 = "Dos clics: la consola cuenta 1 y 2, pero el output sigue en 0. Y en la siguiente llamada, <code>cantidad</code> vuelve a valer 0.";
+const NOTA_2 = "La página aún dice 0: React vuelve a llamar cuando termina el manejador.";
+const NOTA_3 = "React solo ha tocado el <b>&lt;output&gt;</b>. El botón, igual que estaba.";
+const NOTA_4 = "Un clic, tres «pon 1» y una sola llamada: vale 1, no 3.";
+const NOTA_5 = "Un clic, tres funciones encadenadas y una sola llamada: vale 3.";
+const NOTA_6_MAL = "Con push: ninguna llamada nueva (la consola no escribe nada) y la página sigue en 1.";
+const NOTA_6 = "Con el array nuevo, React vuelve a llamar y la página pasa a 2.";
+const NOTA_7 = "La tarjeta no guarda nada: recibe <code>favorito</code> y avisa. App tiene el único estado.";
+
+// Lo de la izquierda que ya se ha ejecutado al acabar la llamada
+const HECHAS_SELECTOR = [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16];
+
+// Cómo queda todo al terminar cada paso (lo que se ve al ir hacia atrás o saltar)
+const FINAL = [
+  { a: ["let"], react: null,
+    memoria: { num: 2, vars: [{ nom: "cantidad", val: "0", tipo: "¡otra vez 0!", clase: "cero" }, vFuncion("sumar")] },
+    objeto: { tipo: "selector", valor: 0 }, dom: { tipo: "selector", valor: 0, nota: NOTA_0, ojo: true }, consola: ["1", "2"] },
+  { a: ["estado", [], HECHAS_SELECTOR], react: { comp: "SelectorEntradas", nombre: "cantidad", valor: "0", nuevo: true },
+    memoria: { num: 1, vars: varsSelector(0) },
+    objeto: { tipo: "selector", valor: 0 }, dom: { tipo: "selector", valor: 0 }, consola: ["render, cantidad = 0"] },
+  { a: ["igual", [], [7, 8]], react: { comp: "SelectorEntradas", nombre: "cantidad", valor: "0", cola: ["poner 1"], nota: "Hay un cambio apuntado: React volverá a llamar." },
+    memoria: { num: 1, vars: varsSelector(0, "la foto: sigue en 0", "foto") },
+    objeto: { tipo: "selector", valor: 0 }, dom: { tipo: "selector", valor: 0, nota: NOTA_2, ojo: true },
+    consola: ["render, cantidad = 0", "tras set: 0"] },
+  { a: ["igual", [], HECHAS_SELECTOR], react: { comp: "SelectorEntradas", nombre: "cantidad", valor: "1", antes: "0", proceso: "0 → poner 1 → <b>1</b>" },
+    memoria: { num: 2, vars: varsSelector(1, "useState da 1") },
+    objeto: { tipo: "selector", valor: 1, antes: { valor: 0 } }, dom: { tipo: "selector", valor: 1, cambios: ["output"], nota: NOTA_3 },
+    consola: ["render, cantidad = 0", "tras set: 0", "render, cantidad = 1"] },
+  { a: ["foto", [], [7, 8, 9, 10]], react: { comp: "SelectorEntradas", nombre: "cantidad", valor: "1", antes: "0", cola: ["poner 1", "poner 1", "poner 1"], hechos: 3, proceso: "0 → 1 → 1 → <b>1</b>" },
+    memoria: { num: 2, vars: varsSelector(1, "useState da 1") },
+    objeto: { tipo: "selector", valor: 1, antes: { valor: 0 } }, dom: { tipo: "selector", valor: 1, cambios: ["output"], nota: NOTA_4, ojo: true },
+    consola: ["render, cantidad = 0", "tras set: 0", "render, cantidad = 1"] },
+  { a: ["actualizador", [], [7, 8, 9, 10]], react: { comp: "SelectorEntradas", nombre: "cantidad", valor: "3", antes: "0", cola: ["c => c + 1", "c => c + 1", "c => c + 1"], hechos: 3, proceso: "0 → 1 → 2 → <b>3</b>" },
+    memoria: { num: 2, vars: varsSelector(3, "useState da 3") },
+    objeto: { tipo: "selector", valor: 3, antes: { valor: 0 } }, dom: { tipo: "selector", valor: 3, cambios: ["output"], nota: NOTA_5 },
+    consola: ["render, cantidad = 0", "tras set: 0", "render, cantidad = 3"] },
+  { a: ["copia", [], [7]], react: { comp: "Favoritos", nombre: "favoritos", valor: "[1, 2]", ref: "B",
+      compara: [["igual", "Object.is(A, A) → true", "con push: es el mismo array, no llama"], ["distinto", "Object.is(A, B) → false", "con [...]: es otro array, llama"]] },
+    memoria: { num: 2, vars: varsFavoritos("[1, 2]", "B") },
+    objeto: { tipo: "favoritos", total: 2, antes: { total: 1 } }, dom: { tipo: "favoritos", total: 2, cambios: ["p"], nota: NOTA_6 },
+    consola: ["render, favoritos: 1", "render, favoritos: 2"] },
+  { a: ["app", [], [1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]], b: ["tarjeta"], grupos: true,
+    react: { comp: "App", nombre: "favoritos", valor: "[1, 2]", antes: "[1]", proceso: "[1] → fs => [...fs, 2] → <b>[1, 2]</b>" },
+    memoria: { num: 2, vars: varsApp("[1, 2]") },
+    objeto: { tipo: "app", favs: [true, true], total: 2, antes: { favs: [true, false], total: 1 } },
+    dom: { tipo: "app", favs: [true, true], total: 2, cambios: ["t2", "resumen"], nota: NOTA_7 }, consola: [] },
+];
+
+function pintarTodo(e) {
+  pintarCodigo("a", ...e.a);
+  $("#bloque-b").hidden = !e.b;
+  $(".escena").classList.toggle("dos", !!e.b);
+  if (e.b) pintarCodigo("b", ...e.b);
+  $("#grupos").hidden = !e.grupos;
+  pintarReact(e.react);
+  pintarMemoria(e.memoria);
+  pintarObjeto(e.objeto);
+  pintarDom(e.dom);
+  pintarConsola(e.consola);
+}
+const montarEstado = (n) => pintarTodo(FINAL[n]);
+
+// ---------- Animaciones ----------
+let VEL = 1;
+$("#vel").addEventListener("change", (e) => { VEL = Number(e.target.value); e.target.blur(); });
+
+// Si el profesor pulsa otra tecla a mitad de animación, la animación se corta
+class Cortada extends Error {}
+let turno = 0;
+function espera(ms) {
+  const mio = turno;
+  return new Promise((ok, mal) => setTimeout(() => (mio === turno ? ok() : mal(new Cortada())), ms * VEL));
+}
+
+async function volar(desde, hacia, html, clase = "", ms = 900) {
+  const mio = turno;
+  const a = desde.getBoundingClientRect();
+  const b = hacia.getBoundingClientRect();
+  const ficha = document.createElement("div");
+  ficha.className = "ficha-vuela " + clase;
+  ficha.innerHTML = html;
+  ficha.style.left = a.left + "px";
+  ficha.style.top = a.top + "px";
+  document.body.append(ficha);
+  const dx = b.left - a.left;
+  const dy = b.top - a.top;
+  const vuelo = ficha.animate([
+    { transform: "translate(0, 0) scale(1)" },
+    { transform: `translate(${dx / 2}px, ${dy / 2 - 24}px) scale(1.05)`, offset: 0.5 },
+    { transform: `translate(${dx}px, ${dy}px) scale(1)` },
+  ], { duration: ms * VEL, easing: "ease-in-out" });
+  await vuelo.finished.catch(() => {});
+  ficha.remove();
+  if (mio !== turno) throw new Cortada();
+}
+
+function destellar(el) {
+  if (!el) return;
+  el.classList.remove("destello");
+  void el.offsetWidth;
+  el.classList.add("destello");
+}
+
+function pulsar(boton) {
+  boton.classList.remove("clic");
+  void boton.offsetWidth;
+  boton.classList.add("clic");
+}
+
+// La memoria de la llamada anterior se tira y se abre la de una llamada nueva
+async function nuevaLlamada(num, conBorrado = true) {
+  if (conBorrado) {
+    $("#m-cuerpo").classList.add("se-borra");
+    await espera(900);
+    $("#m-cuerpo").classList.remove("se-borra");
+  }
+  pintarMemoria({ num, vars: [] });
+  $("#memoria").classList.add("nueva", "aparece");
+  setTimeout(() => $("#memoria").classList.remove("aparece"), 400);
+  await espera(500);
+}
+
+// useState devuelve [valor, set]: la ficha vuela del hueco a la memoria de la llamada
+async function devuelveUseState(vars, texto) {
+  await volar($("#r-hueco"), $("#m-cuerpo"), texto, "react", 1000);
+  agregarVar(vars[0]);
+  await espera(250);
+  agregarVar(vars[1]);
+  await espera(500);
+  $("#memoria").classList.remove("nueva");
+}
+
+// return: el objeto aparece pieza a pieza y React lo lleva a la página
+async function devuelve(o, d, mensaje) {
+  pintarObjeto(o);
+  const piezas = [...document.querySelectorAll("#o-cuerpo .lo, #o-cuerpo .hijo")];
+  piezas.forEach((p) => p.classList.add("oculto"));
+  for (const p of piezas) {
+    p.classList.remove("oculto");
+    p.classList.add("aparece");
+    if (p.classList.contains("cambiado")) destellar(p);
+    await espera(220);
+  }
+  await espera(700);
+  await volar($("#o-cuerpo"), $("#lienzo"), mensaje, "react", 1000);
+  pintarDom(d);
+  (d.cambios || []).forEach((k) => destellar($(`#lienzo [data-k="${k}"]`)));
+  if (!d.cambios) $("#lienzo").firstElementChild.classList.add("aparece");
+}
+
+// Pasos 4 y 5: un clic con tres «set» y la llamada siguiente
+async function tresSet(v, ficha, pedido, cadena, final) {
+  const inicio = { a: [v], react: { comp: "SelectorEntradas", nombre: "cantidad", valor: "0", nota: "Página recargada: empezamos otra vez en 0." },
+    memoria: { num: 1, vars: varsSelector(0) }, objeto: { tipo: "selector", valor: 0 }, dom: { tipo: "selector", valor: 0 }, consola: ["render, cantidad = 0"] };
+  pintarTodo(inicio);
+  CODIGO[v].nuevas.forEach((n) => destellar(linea(n)));
+  await espera(1800);
+  pulsar($('#lienzo [data-k="button"]'));
+  await espera(600);
+  const react = { ...inicio.react, nota: "", cola: [] };
+  for (const n of [7, 8, 9]) {
+    pintarCodigo("a", v, [n], [7, 8, 9].filter((x) => x < n));
+    await volar(linea(n), $("#r-cola"), ficha, "", 800);
+    react.cola = [...react.cola, pedido];
+    pintarReact(react);
+    $("#r-cola").lastElementChild.classList.add("aparece");
+    await espera(300);
+  }
+  pintarCodigo("a", v, [10], [7, 8, 9]);
+  destellar($('#m-cuerpo [data-nom="cantidad"]'));
+  escribirEnConsola("tras set: 0");
+  await espera(1200);
+
+  // La llamada siguiente: useState aplica la cola, uno detrás de otro
+  pintarCodigo("a", v, [], [7, 8, 9, 10]);
+  await nuevaLlamada(2);
+  pintarCodigo("a", v, [4], [3]);
+  await espera(500);
+  react.proceso = "0";
+  for (let i = 0; i < 3; i++) {
+    react.hechos = i + 1;
+    react.proceso += ` → ${i === 2 ? `<b>${cadena[i]}</b>` : cadena[i]}`;
+    pintarReact(react);
+    await espera(800);
+  }
+  pintarReact({ ...react, valor: String(final), antes: "0" });
+  destellar($("#r-hueco"));
+  await espera(600);
+  await devuelveUseState(varsSelector(final, `useState da ${final}`), `[${final}, ƒ setCantidad]`);
+  pintarCodigo("a", v, [5], [3, 4]);
+  escribirEnConsola(`render, cantidad = ${final}`);
+  await espera(600);
+  agregarVar(vFuncion("sumar"));
+  pintarCodigo("a", v, [12, 13, 14, 15, 16, 17, 18], [3, 4, 5, 6]);
+  await espera(400);
+  await devuelve({ tipo: "selector", valor: final, antes: { valor: 0 } }, { tipo: "selector", valor: final, cambios: ["output"] }, "Solo las diferencias");
+  await espera(1200);
+}
+
+const ANIMAR = [
+  null,
+  // 1 · La primera llamada con useState
+  async () => {
+    pintarTodo({ a: ["estado"], react: null, memoria: { vacia: "Aún no se ha llamado a SelectorEntradas." }, objeto: null, dom: null, consola: [] });
+    CODIGO.estado.nuevas.forEach((n) => destellar(linea(n)));
+    await espera(1500);
+    pintarCodigo("a", "estado", [3]);
+    await nuevaLlamada(1, false);
+    pintarCodigo("a", "estado", [4], [3]);
+    await espera(700);
+    await volar(linea(4), $("#r-cuerpo"), "useState(0)", "react", 1100);
+    pintarReact({ comp: "SelectorEntradas", nombre: "cantidad", valor: "0", nuevo: true, nota: "Primera vez: React crea el hueco con el 0." });
+    $("#react").classList.add("nueva");
+    destellar($("#r-hueco"));
+    await espera(1300);
+    $("#react").classList.remove("nueva");
+    await devuelveUseState(varsSelector(0), "[0, ƒ setCantidad]");
+    pintarCodigo("a", "estado", [5], [3, 4]);
+    escribirEnConsola("render, cantidad = 0");
+    await espera(900);
+    pintarCodigo("a", "estado", [6], [3, 4, 5]);
+    agregarVar(vFuncion("sumar"));
+    await espera(700);
+    pintarCodigo("a", "estado", [10, 11, 12, 13, 14, 15, 16], [3, 4, 5, 6]);
+    await espera(400);
+    await devuelve({ tipo: "selector", valor: 0 }, { tipo: "selector", valor: 0 }, "React crea los elementos");
+    await espera(800);
+  },
+  // 2 · Clic: el set apunta el cambio en React
+  async () => {
+    pulsar($('#lienzo [data-k="button"]'));
+    pintarCodigo("a", "igual", [6]);
+    await espera(900);
+    pintarCodigo("a", "igual", [7], [6]);
+    await espera(600);
+    await volar(linea(7), $("#r-cola"), "setCantidad(0 + 1)", "", 1200);
+    pintarReact({ comp: "SelectorEntradas", nombre: "cantidad", valor: "0", cola: ["poner 1"], nota: "Hay un cambio apuntado: React volverá a llamar." });
+    $("#r-cola").lastElementChild.classList.add("aparece");
+    destellar($("#r-cola"));
+    await espera(1400);
+    pintarCodigo("a", "igual", [8], [6, 7]);
+    pintarMemoria({ num: 1, vars: varsSelector(0, "la foto: sigue en 0", "foto") });
+    destellar($('#m-cuerpo [data-nom="cantidad"]'));
+    await espera(700);
+    escribirEnConsola("tras set: 0");
+    await espera(800);
+    $("#d-resumen").innerHTML = NOTA_2;
+    $("#d-resumen").classList.add("ojo", "aparece");
+    await espera(600);
+  },
+  // 3 · La llamada nº 2: useState devuelve 1
+  async () => {
+    await nuevaLlamada(2);
+    pintarCodigo("a", "igual", [4], [3]);
+    await espera(600);
+    await volar(linea(4), $("#r-hueco"), "useState(0)", "react", 1000);
+    pintarReact({ comp: "SelectorEntradas", nombre: "cantidad", valor: "0", cola: ["poner 1"], hechos: 1, proceso: "0 → poner 1 → <b>1</b>", nota: "El hueco ya existe: el 0 se ignora y se aplica la cola." });
+    await espera(1500);
+    pintarReact({ comp: "SelectorEntradas", nombre: "cantidad", valor: "1", antes: "0", proceso: "0 → poner 1 → <b>1</b>" });
+    destellar($("#r-hueco"));
+    await espera(700);
+    await devuelveUseState(varsSelector(1, "useState da 1"), "[1, ƒ setCantidad]");
+    pintarCodigo("a", "igual", [5], [3, 4]);
+    escribirEnConsola("render, cantidad = 1");
+    await espera(800);
+    pintarCodigo("a", "igual", [6], [3, 4, 5]);
+    agregarVar(vFuncion("sumar"));
+    await espera(500);
+    pintarCodigo("a", "igual", [10, 11, 12, 13, 14, 15, 16], [3, 4, 5, 6]);
+    await espera(400);
+    await devuelve({ tipo: "selector", valor: 1, antes: { valor: 0 } }, { tipo: "selector", valor: 1, cambios: ["output"], nota: NOTA_3 }, "Solo las diferencias");
+    await espera(1200);
+  },
+  // 4 · La foto: tres veces «pon 1»
+  () => tresSet("foto", "setCantidad(0 + 1)", "poner 1", [1, 1, 1], 1),
+  // 5 · El actualizador: 0 → 1 → 2 → 3
+  () => tresSet("actualizador", "setCantidad(c => c + 1)", "c => c + 1", [1, 2, 3], 3),
+  // 6 · push frente a un array nuevo
+  async () => {
+    const reactA = { comp: "Favoritos", nombre: "favoritos", valor: "[1]", ref: "A" };
+    const inicio = { a: ["push"], react: reactA, memoria: { num: 1, vars: varsFavoritos("[1]", "A") },
+      objeto: { tipo: "favoritos", total: 1 }, dom: { tipo: "favoritos", total: 1 }, consola: ["render, favoritos: 1"] };
+    pintarTodo(inicio);
+    CODIGO.push.nuevas.forEach((n) => destellar(linea(n)));
+    await espera(1800);
+    pulsar($('#lienzo [data-k="button"]'));
+    pintarCodigo("a", "push", [7], [6]);
+    await espera(700);
+    await volar(linea(7), $("#r-hueco"), "push(2) en el array A", "aviso", 1000);
+    pintarReact({ ...reactA, valor: "[1, 2]", nota: "Has cambiado a escondidas el array que guarda React." });
+    pintarMemoria({ num: 1, vars: varsFavoritos("[1, 2]", "A") });
+    destellar($("#r-hueco"));
+    destellar($('#m-cuerpo [data-nom="favoritos"]'));
+    await espera(1600);
+    pintarCodigo("a", "push", [8], [6, 7]);
+    await volar(linea(8), $("#r-hueco"), "setFavoritos(A)", "", 1000);
+    pintarReact({ ...reactA, valor: "[1, 2]", compara: [["igual", "Object.is(A, A) → true", "es el mismo array: no llama"]] });
+    $("#r-cuerpo .compara").classList.add("aparece");
+    await espera(1200);
+    pintarDom({ tipo: "favoritos", total: 1, nota: NOTA_6_MAL, ojo: true });
+    $("#d-resumen").classList.add("aparece");
+    await espera(3000);
+
+    // Lo arreglamos y recargamos la página
+    pintarTodo({ ...inicio, a: ["copia"], react: { ...reactA, nota: "Arreglado y recargado: otra vez [1]." } });
+    CODIGO.copia.nuevas.forEach((n) => destellar(linea(n)));
+    await espera(1800);
+    pulsar($('#lienzo [data-k="button"]'));
+    pintarCodigo("a", "copia", [7], [6]);
+    await espera(700);
+    await volar(linea(7), $("#r-hueco"), "setFavoritos(B) · B = [1, 2]", "", 1100);
+    pintarReact({ ...reactA, compara: [["distinto", "Object.is(A, B) → false", "es otro array: llama"]] });
+    $("#r-cuerpo .compara").classList.add("aparece");
+    await espera(1300);
+    pintarReact({ ...reactA, valor: "[1, 2]", ref: "B", compara: [["distinto", "Object.is(A, B) → false", "es otro array: llama"]] });
+    destellar($("#r-hueco"));
+    await espera(800);
+    await nuevaLlamada(2);
+    pintarCodigo("a", "copia", [4], [3]);
+    const vars = varsFavoritos("[1, 2]", "B");
+    await devuelveUseState(vars, "[B, ƒ setFavoritos]");
+    pintarCodigo("a", "copia", [5], [3, 4]);
+    escribirEnConsola("render, favoritos: 2");
+    await espera(700);
+    agregarVar(vars[2]);
+    pintarCodigo("a", "copia", [9, 10, 11, 12, 13, 14, 15], [3, 4, 5, 6]);
+    await devuelve({ tipo: "favoritos", total: 2, antes: { total: 1 } }, { tipo: "favoritos", total: 2, cambios: ["p"], nota: NOTA_6 }, "Solo las diferencias");
+    await espera(1200);
+  },
+  // 7 · Levantar el estado
+  async () => {
+    const reactApp = { comp: "App", nombre: "favoritos", valor: "[1]" };
+    pintarTodo({ a: ["app"], b: ["tarjeta"], grupos: true, react: reactApp, memoria: { num: 1, vars: varsApp("[1]") },
+      objeto: { tipo: "app", favs: [true, false], total: 1 }, dom: { tipo: "app", favs: [true, false], total: 1 }, consola: [] });
+    destellar(linea(2));
+    destellar(linea(4, "b"));
+    await espera(2000);
+
+    // Sube el aviso: de la página a la tarjeta y de la tarjeta a App
+    const estrella = $('#lienzo [data-k="t2"] button');
+    pulsar(estrella);
+    await espera(500);
+    await volar(estrella, linea(4, "b"), "clic en ☆ de Brisa", "aviso", 1000);
+    pintarCodigo("b", "tarjeta", [4]);
+    await espera(800);
+    await volar(linea(4, "b"), linea(3), "onAlternar(2)", "aviso", 1100);
+    pintarCodigo("b", "tarjeta", [], [4]);
+    pintarCodigo("a", "app", [3, 4, 5]);
+    await espera(900);
+    await volar(linea(4), $("#r-cola"), "fs => [...fs, 2]", "", 1000);
+    pintarReact({ ...reactApp, cola: ["fs => [...fs, 2]"] });
+    $("#r-cola").lastElementChild.classList.add("aparece");
+    await espera(1100);
+
+    // React vuelve a llamar a App
+    pintarCodigo("a", "app", [], [3, 4, 5]);
+    await nuevaLlamada(2);
+    pintarCodigo("a", "app", [2], [1]);
+    pintarReact({ ...reactApp, cola: ["fs => [...fs, 2]"], hechos: 1, proceso: "[1] → fs => [...fs, 2] → <b>[1, 2]</b>" });
+    await espera(1300);
+    pintarReact({ ...reactApp, valor: "[1, 2]", antes: "[1]", proceso: "[1] → fs => [...fs, 2] → <b>[1, 2]</b>" });
+    destellar($("#r-hueco"));
+    await espera(600);
+    const vars = varsApp("[1, 2]");
+    await devuelveUseState(vars, "[[1, 2], ƒ setFavoritos]");
+    agregarVar(vars[2]);
+    pintarCodigo("a", "app", [7, 8, 9, 10, 11, 12, 13, 14, 15, 16], [1, 2]);
+    await espera(500);
+
+    // Bajan las props nuevas a los dos hijos
+    await devuelve({ tipo: "app", favs: [true, true], total: 2, antes: { favs: [true, false], total: 1 } },
+      { tipo: "app", favs: [true, true], total: 2, cambios: ["t2", "resumen"], nota: NOTA_7 }, "Bajan props nuevas");
+    await espera(1400);
+  },
+];
+
+// ---------- Navegación ----------
+let paso = 0;
+let animando = false;
+
+function mostrar(n) {
+  turno++;
+  animando = false;
+  document.querySelectorAll(".ficha-vuela").forEach((f) => f.remove());
+  paso = n;
+  $("#titulo").innerHTML = `<small>Paso ${n} de ${ULTIMO} ·</small> ${PASOS[n].titulo}`;
+  $("#explica").innerHTML = PASOS[n].texto;
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.ir === String(n)));
+  $("#b-atras").disabled = n === 0;
+  $("#b-siguiente").disabled = n === ULTIMO;
+  history.replaceState(null, "", "#" + n);
+}
+
+function irA(n) {
+  mostrar(n);
+  montarEstado(n);
+}
+
+async function siguiente() {
+  if (animando) return irA(paso);            // a mitad de animación: la termina de golpe
+  if (paso === ULTIMO) return;
+  const n = paso + 1;
+  irA(paso);                                 // parte del estado limpio del paso actual
+  mostrar(n);
+  animando = true;
+  const mio = turno;
+  try {
+    await ANIMAR[n]();
+    montarEstado(n);
+  } catch (e) {
+    if (!(e instanceof Cortada)) throw e;
+  }
+  if (mio === turno) animando = false;
+}
+
+function anterior() {
+  if (paso > 0) irA(paso - 1);
+}
+
+$("#b-siguiente").addEventListener("click", siguiente);
+$("#b-atras").addEventListener("click", anterior);
+$("#b-inicio").addEventListener("click", () => irA(0));
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+  const n = Number(b.dataset.ir);
+  if (n === paso + 1 && !animando) siguiente();
+  else irA(n);
+}));
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); siguiente(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
+  else if (e.key === "Home") { e.preventDefault(); irA(0); }
+  else if (e.key >= "0" && e.key <= String(ULTIMO)) irA(Number(e.key));
+  else if (e.key === "Escape") $(".guia").open = false;
+  else if (e.key === "e" || e.key === "E") {
+    const guia = $(".guia");
+    guia.open = !guia.open;
+  }
+});
+// Que el espacio no vuelva a pulsar el último botón con foco
+document.querySelectorAll("button").forEach((b) => b.addEventListener("keydown", (e) => { if (e.key === " ") e.preventDefault(); }));
+
+// ---------- Tema claro / oscuro, compartido con los apuntes ----------
+{
+  const boton = $("#tema");
+  const pintar = () => {
+    const oscuro = document.documentElement.dataset.tema === "oscuro";
+    boton.textContent = oscuro ? "☀️" : "🌙";
+    boton.title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+  };
+  boton.addEventListener("click", () => {
+    const oscuro = document.documentElement.dataset.tema !== "oscuro";
+    document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+    const scheme = oscuro ? "slate" : "default";
+    try { localStorage.setItem(CLAVE_TEMA, JSON.stringify({ index: oscuro ? 1 : 0, color: { media: "", scheme, primary: "custom", accent: "custom" } })); } catch {}
+    pintar();
+    boton.blur();
+  });
+  pintar();
+}
+
+// La explicación (E) se abre justo debajo de la cabecera, mida lo que mida
+const altoCabecera = () => document.documentElement.style.setProperty("--alto-cab", $("header").offsetHeight + "px");
+addEventListener("resize", altoCabecera);
+altoCabecera();
+
+const pasoDeLaUrl = () => (/^#[0-7]$/.test(location.hash) ? Number(location.hash.slice(1)) : 0);
+// Los apuntes enlazan pasos concretos: …/ud8-estado-por-dentro.html#4
+addEventListener("hashchange", () => irA(pasoDeLaUrl()));
+irA(pasoDeLaUrl());
+</script>
+</body>
+</html>
