@@ -95,7 +95,7 @@ nav:
           - "UD6 · Asincronía y almacenamiento": unidades/ud06-2-repaso-examen/
       - Prácticas:
           - "P2 · Tablero de tareas (kanban)": practicas/p2-tablero/
-          - "P3 · Forja de héroes (React)": practicas/p3-forja/
+          - "P3 · El viaje de la Compañía: la Compañía se forma (UD7–UD10)": practicas/p3-compania/
   # - 🟡 2.ª Evaluación (React):
   #     - "UD 7: React Core, JSX y Arquitectura Frontend (RA5)":
   #         - "Visión General": unidades/ud07.md
@@ -134,5 +134,7 @@ nav:
   #         - "13.4 CI/CD Pipelines y Seguridad Web (XSS, CSP, Cookies)": empresa/4-cicd-seguridad.md
   - Referencia Tecnológica:
       - "Árbol tecnológico completo": https://jmfiorisies.github.io/tech/
+      - "Git": https://jmfiorisies.github.io/tech/git/
+      - "GitHub Actions": https://jmfiorisies.github.io/tech/github-actions/
       - "Docker": https://jmfiorisies.github.io/tech/docker/
   - "🏠 Portal docente": https://jmfiorisies.github.io/
